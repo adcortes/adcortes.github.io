@@ -1,0 +1,57 @@
+---
+/*
+ * The page itself: section order and nothing else.
+ *
+ * Both Round 2 explorations render this exact component and the same content
+ * files. The entire difference between them is which identity stylesheet the
+ * page loads — so no copy can drift between the two, and the comparison is
+ * about typography, colour and hierarchy alone.
+ *
+ * Earlier work is no longer a section: it renders inside Selected work as a
+ * compact subsection, which is where it belongs at its weight.
+ */
+import Masthead from "./Masthead.astro";
+import Section from "./Section.astro";
+import Profile from "./Profile.astro";
+import Work from "./Work.astro";
+import Experience from "./Experience.astro";
+import Contact from "./Contact.astro";
+import SiteFooter from "./SiteFooter.astro";
+
+import { profile } from "../content/profile";
+import { work } from "../content/work";
+import { experience } from "../content/experience";
+import { contact } from "../content/contact";
+---
+
+<div class="page">
+  <Masthead />
+
+  <main class="page__main" id="content">
+    <Section id="profile" label={profile.label}>
+      <Profile />
+    </Section>
+
+    <Section id="work" label={work.label}>
+      <Work />
+    </Section>
+
+    <Section id="experience" label={experience.label}>
+      <Experience />
+    </Section>
+
+    <Section id="contact" label={contact.label}>
+      <Contact />
+    </Section>
+  </main>
+
+  <SiteFooter />
+</div>
+
+{
+  /*
+   * Capabilities stays absent. With Profile, Selected work and Experience
+   * written as evidence, it would restate their stack lines. Cheap to add back
+   * if it earns its place.
+   */
+}

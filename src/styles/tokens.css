@@ -1,0 +1,58 @@
+/*
+ * Structural tokens — shared by both Round 2 identity explorations.
+ *
+ * Only what does not belong to a visual identity lives here: the spacing
+ * scale, layout dimensions and line heights. Colour, typeface, type sizes,
+ * weights and letter-spacing are set by src/styles/identity-*.css, because
+ * those are precisely what Round 2 is comparing.
+ *
+ * THE TOKEN CONTRACT. An identity stylesheet must define every one of these,
+ * or something on the page falls back to an inherited value:
+ *
+ *   colour   --bg --text --text-muted --text-faint --rule --rule-strong
+ *            --surface --accent --accent-text --focus
+ *   type     --font-body --font-display --font-meta
+ *   sizes    --fs-name --fs-role --fs-lead --fs-body --fs-project --fs-org
+ *            --fs-label --fs-small --fs-tiny
+ *   weights  --fw-regular --fw-medium --fw-semibold --fw-title
+ *   tracking --ls-name --ls-title --ls-label --ls-meta
+ */
+
+:root {
+  /* --- line height. Shared: rhythm is structure, not identity. --- */
+  --lh-tight: 1.15;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+
+  /* --- spacing scale --- */
+  --space-3xs: 0.1875rem;
+  --space-2xs: 0.3125rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 2.75rem;
+  --space-3xl: 4rem;
+
+  /* --- layout --- */
+
+  /* Wider than Round 1: the two-column index needs room for a real content
+     column once the label column is taken out of it. */
+  --page-max: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  /* The standing label column down the left edge. */
+  --label-column: 7.5rem;
+  --column-gap: clamp(1.5rem, 3.5vw, 3rem);
+
+  /* Prose measure, and the wider measure project text and bullets use. */
+  --measure: 38rem;
+  --measure-wide: 44rem;
+
+  /* Tightened from Round 1 — the page read as too long. */
+  --section-gap: clamp(2rem, 4.5vw, 3.25rem);
+
+  --portrait-size: clamp(5rem, 13vw, 7rem);
+  --artwork-column: clamp(13rem, 20vw, 18rem);
+}

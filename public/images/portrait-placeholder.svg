@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Placeholder portrait">
+  <!--
+    Round 1 stand-in for the final photograph. Square, so the circular crop in
+    the masthead is exercised at the real dimensions. Deliberately plain: a
+    recognisable figure silhouette and nothing more, in the neutral greys of
+    the Round 1 scaffold.
+  -->
+  <rect width="320" height="320" fill="#ececec"/>
+  <circle cx="160" cy="124" r="52" fill="#cfcfcf"/>
+  <path d="M40 320c0-66.3 53.7-120 120-120s120 53.7 120 120Z" fill="#cfcfcf"/>
+  <text x="160" y="300" fill="#8a8a8a" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle">placeholder</text>
+</svg>

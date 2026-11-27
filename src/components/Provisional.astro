@@ -1,0 +1,16 @@
+---
+/*
+ * Round 1 review aid: marks content that stands in for something not yet
+ * decided or supplied, so a placeholder can never be mistaken for approved
+ * copy. Removed along with the explore routes once a layout is chosen.
+ */
+interface Props {
+  note: string;
+}
+
+const { note } = Astro.props;
+---
+
+<p class="provisional">
+  <span class="provisional__flag">Provisional</span> — {note}
+</p>

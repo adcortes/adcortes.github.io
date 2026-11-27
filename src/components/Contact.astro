@@ -1,0 +1,19 @@
+---
+/*
+ * A plain closing: what she is open to, and how to reach her. No pitch line.
+ */
+import LinkList from "./LinkList.astro";
+import { contact } from "../content/contact";
+---
+
+<div class="contact prose measure">
+  {contact.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+</div>
+
+<LinkList links={contact.links} class="contact__links" />
+
+<style>
+  .contact__links {
+    margin-top: var(--space-lg);
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import { footer } from "../content/site";
+---
+
+<footer class="site-footer">
+  <p class="site-footer__line">{footer.accessibility}</p>
+  <p class="site-footer__line">{footer.builtWith}</p>
+  <p class="site-footer__line">{footer.copyright}</p>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--rule);
+    color: var(--text-faint);
+    font-size: var(--fs-tiny);
+    line-height: var(--lh-snug);
+  }
+
+  .site-footer__line + .site-footer__line {
+    margin-top: var(--space-2xs);
+  }
+</style>

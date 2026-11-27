@@ -1,0 +1,59 @@
+---
+/*
+ * The shared document: reset, tokens and element defaults only.
+ *
+ * The structure (layout.css) and the identity stylesheet are imported by the
+ * page, not here — each Round 2 exploration loads exactly one of
+ * identity-1.css / identity-2.css, so the two cannot collide and neither
+ * carries dead rules from the other. When an identity is chosen, both of its
+ * stylesheets move into this import list and the explore routes are deleted.
+ *
+ * Canonical and Open Graph URLs are derived from `site` in astro.config.mjs
+ * rather than written by hand, so they cannot drift from the deployment.
+ */
+import "../styles/reset.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+
+import { meta } from "../content/site";
+
+interface Props {
+  /** Recorded on <html> so it is obvious which variant is on screen. */
+  variant: "1" | "2";
+  /** Appended to the document title; exploration rounds only. */
+  variantLabel?: string;
+  /** Working drafts should not be indexed. */
+  noindex?: boolean;
+}
+
+const { variant, variantLabel, noindex = false } = Astro.props;
+
+const title = variantLabel ? `${meta.title} — ${variantLabel}` : meta.title;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={meta.lang} data-identity={variant}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Both identities define a dark palette, so form controls and scrollbars
+        should follow the same preference rather than staying light. */}
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+
+  <body>
+    <a class="skip-link" href="#content">{meta.skipLinkLabel}</a>
+    <slot />
+  </body>
+</html>

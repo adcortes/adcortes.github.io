@@ -1,0 +1,95 @@
+/*
+ * IDENTITY 1 — "Paper"
+ *
+ * Warm off-white ground, warm dark ink, a serif for names and titles over a
+ * grotesque for everything else, and one muted green accent used only on
+ * links and focus. Generous leading, hairline rules.
+ *
+ * The character it aims for: a printed page. Personal and quiet, with the
+ * serif carrying whatever warmth the palette does not. The design background
+ * shows up in the typography rather than being stated anywhere.
+ *
+ * NOTE ON TYPEFACES. These are local stacks so the exploration renders real
+ * type today. The commitment is a self-hosted variable woff2; choosing the
+ * actual face is part of this decision. Iowan Old Style and Palatino ship on
+ * macOS, so this renders as intended there and degrades to Georgia elsewhere.
+ */
+
+:root {
+  /* --- type --- */
+  --font-body:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-meta: var(--font-body);
+
+  --fs-name: clamp(2rem, 1.5rem + 2vw, 2.875rem);
+  --fs-role: 1rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --fs-body: 1.0625rem;
+  --fs-project: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --fs-org: 1.1875rem;
+  --fs-label: 0.75rem;
+  --fs-small: 0.9375rem;
+  --fs-tiny: 0.8125rem;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  /* The serif carries titles at regular weight; bolding it would coarsen it. */
+  --fw-title: 400;
+
+  --ls-name: -0.005em;
+  --ls-title: 0;
+  --ls-label: 0.1em;
+  --ls-meta: 0;
+
+  /* --- colour: warm neutrals, one green --- */
+  /* Ratios measured against --bg; every pair clears WCAG AA. */
+  --bg: #fcfaf6;
+  --text: #22201c; /* 15.60:1 */
+  --text-muted: #55504a; /* 7.65:1 */
+  --text-faint: #6d675f; /* 5.36:1 */
+  --rule: #e6e0d5;
+  --rule-strong: #cdc5b7;
+  --surface: #f4f0e8;
+  --accent: #4b6446;
+  --accent-text: #3f5a3b; /* 7.36:1 */
+  --focus: #3f5a3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a17;
+    --text: #efebe3; /* 14.64:1 */
+    --text-muted: #bdb7ac; /* 8.73:1 */
+    --text-faint: #9d968b; /* 5.94:1 */
+    --rule: #332f29;
+    --rule-strong: #4a453d;
+    --surface: #23211d;
+    --accent: #a8c09c;
+    --accent-text: #a8c09c; /* 8.85:1 */
+    --focus: #a8c09c;
+  }
+}
+
+/*
+ * Identity-specific composition. The serif wants a little more air around the
+ * name than the grotesque does, and the uppercase labels read better slightly
+ * lighter in colour than in weight.
+ */
+
+.masthead__name {
+  margin-bottom: var(--space-3xs);
+}
+
+.section-label {
+  font-weight: var(--fw-medium);
+}
+
+/* A hairline above the section label, so each section opens like a chapter. */
+@media (min-width: 56.0625rem) {
+  .section__label {
+    padding-top: 0.45em;
+  }
+}

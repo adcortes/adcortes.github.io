@@ -1,0 +1,44 @@
+---
+/*
+ * Placeholder until an identity is chosen.
+ *
+ * The homepage stays empty of design on purpose; the winning identity is
+ * promoted into this file and the explore routes are deleted. It makes no
+ * claims about Adriana and is not indexed.
+ */
+import "../styles/layout.css";
+import "../styles/identity-1.css";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout variant="1" variantLabel="Round 2 in progress" noindex>
+  <div class="page">
+    <main id="content">
+      <h1 class="name">Round 2 — visual identity</h1>
+      <div class="prose measure" style="margin-top: var(--space-lg);">
+        <p>
+          The structure is settled: the two-column index from Round 1. Two visual
+          identity explorations are running on it, built from the same content, so
+          typography, colour and hierarchy can be judged on their own.
+        </p>
+      </div>
+      <ul class="explore-index">
+        <li><a href="/explore/1">Identity 1 — Paper</a></li>
+        <li><a href="/explore/2">Identity 2 — Signal</a></li>
+      </ul>
+    </main>
+  </div>
+</BaseLayout>
+
+<style>
+  .explore-index {
+    margin-top: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  .explore-index > li + li {
+    margin-top: var(--space-xs);
+  }
+</style>

@@ -1,0 +1,129 @@
+/*
+ * Element defaults and shared type roles. Everything here reads from the token
+ * contract in tokens.css, so an identity stylesheet changes the page's whole
+ * character without this file being touched.
+ *
+ * Nothing here positions a section — composition lives in layout.css.
+ */
+
+/* Guarded here as well as in the reset, so the rule is correct on its own. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* --- links --- */
+
+a {
+  color: var(--accent-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 120ms ease;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* --- skip link: present in the tab order, visible once focused --- */
+
+.skip-link {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: 10;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--bg);
+  border: 1px solid var(--text);
+  color: var(--text);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* --- shared type roles --- */
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-name);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-name);
+}
+
+.section-label {
+  font-family: var(--font-meta);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+
+.prose > p + p {
+  margin-top: var(--space-md);
+}
+
+.meta {
+  font-family: var(--font-meta);
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-meta);
+  color: var(--text-faint);
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+/*
+ * Provisional marker. Review aid only: it makes a placeholder impossible to
+ * mistake for approved content. Removed with the explore routes.
+ */
+.provisional {
+  margin-top: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-left: 2px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-tiny);
+  line-height: var(--lh-snug);
+}
+
+.provisional__flag {
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

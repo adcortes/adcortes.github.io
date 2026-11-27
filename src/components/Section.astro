@@ -1,0 +1,22 @@
+---
+/*
+ * Every section shares this markup: a landmark, its heading, and a body
+ * wrapper. The two explorations place the heading differently — stacked above
+ * the body in A, in a fixed left column in B — but both do it in CSS, so the
+ * document order and the semantics stay identical and the comparison is about
+ * composition alone.
+ */
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-label`}>
+  <h2 class="section__label section-label" id={`${id}-label`}>{label}</h2>
+  <div class="section__body">
+    <slot />
+  </div>
+</section>

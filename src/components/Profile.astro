@@ -1,0 +1,13 @@
+---
+/*
+ * Continuous prose, not numbered items with invented headings. The previous
+ * portfolio imposed "How I create value" / "My strengths" over four
+ * paragraphs; the paragraphs were the content and the headings were scaffolding
+ * that made them sound like a performance review.
+ */
+import { profile } from "../content/profile";
+---
+
+<div class="profile prose measure">
+  {profile.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+</div>

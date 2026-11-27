@@ -1,0 +1,54 @@
+---
+/*
+ * Identity stated plainly, then two short sentences — no slogan, no hero.
+ *
+ * The portrait is the only circle on the page, which is what lets it carry
+ * distinctiveness without decoration. Placement comes from layout.css.
+ */
+import LinkList from "./LinkList.astro";
+import Provisional from "./Provisional.astro";
+import { masthead } from "../content/profile";
+
+const { name, role, location, intro, portrait, links } = masthead;
+---
+
+<header class="masthead">
+  <img
+    class="masthead__portrait"
+    src={portrait.src}
+    alt={portrait.alt}
+    width={portrait.width}
+    height={portrait.height}
+  />
+
+  <div class="masthead__identity">
+    <h1 class="masthead__name name">{name}</h1>
+    <p class="masthead__role">{role}<span class="masthead__sep"> · </span>{location}</p>
+  </div>
+
+  <div class="masthead__intro prose lead">
+    {intro.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+
+  <LinkList links={links} class="masthead__links" />
+
+  {
+    portrait.provisional && (
+      <Provisional note="Placeholder portrait, at the intended circular crop and dimensions. Final photograph to come." />
+    )
+  }
+</header>
+
+<style>
+  .masthead__role {
+    font-family: var(--font-meta);
+    font-size: var(--fs-role);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--ls-meta);
+    color: var(--text-muted);
+  }
+
+  .masthead__sep {
+    color: var(--rule-strong);
+  }
+</style>

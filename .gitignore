@@ -1,0 +1,38 @@
+# Private working references — factual sources only, never published.
+# Directory rule, not a filename rule: anything dropped here stays out of git.
+docs/references/
+
+# Private project context — internal working process, not part of the public repository.
+/AGENTS.md
+/CLAUDE.md
+/docs/
+/references/
+/.claude/
+
+# Temporary development artifacts
+/test-results/
+/playwright-report/
+
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editor and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

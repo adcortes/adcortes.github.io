@@ -1,0 +1,5 @@
+# Build scripts are opt-in under pnpm 12. esbuild is Astro's bundler; sharp
+# backs Astro's image optimisation.
+allowBuilds:
+  esbuild: true
+  sharp: true
