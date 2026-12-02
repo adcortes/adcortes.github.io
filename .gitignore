@@ -1,8 +1,14 @@
 # Private working references — factual sources only, never published.
-# Directory rule, not a filename rule: anything dropped here stays out of git.
+# Redundant under the /docs/ rule below, and kept deliberately: this one is a
+# directory rule that survives if /docs/ is ever narrowed. Anything dropped in
+# either location stays out of git, whatever its filename.
 docs/references/
+docs/design/references/
 
 # Private project context — internal working process, not part of the public repository.
+# /docs/ also covers the design handoff, the exported prototype and ~60 MB of
+# review screenshots: visual reference, not site code. The production assets
+# that come out of the export live in src/assets/ and public/fonts/ instead.
 /AGENTS.md
 /CLAUDE.md
 /docs/

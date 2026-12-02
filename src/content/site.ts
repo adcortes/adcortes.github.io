@@ -1,4 +1,4 @@
-import type { FooterContent, SiteMeta } from "./types";
+import type { FooterContent, NavItem, SiteMeta } from "./types";
 
 /*
  * `lang` drives <html lang>. It is a single value so that adding Spanish,
@@ -13,8 +13,24 @@ export const meta: SiteMeta = {
   skipLinkLabel: "Skip to content",
 };
 
+/*
+ * In-page navigation. "Work" is deliberately shorter than the section heading
+ * it points at ("Selected Work") — the nav is a label, the heading is a title.
+ */
+export const nav: NavItem[] = [
+  { label: "Profile", href: "#profile" },
+  { label: "Work", href: "#work" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+];
+
+/*
+ * The accessibility statement has no `href` yet: the page does not exist, so
+ * the link renders non-interactive rather than leading nowhere. No conformance
+ * claim is made anywhere on the site until accessibility has been validated.
+ */
 export const footer: FooterContent = {
-  accessibility: "Built to meet WCAG 2.2 AA. If you hit a barrier, please tell me.",
-  builtWith: "Astro, hand-written CSS, no trackers.",
+  accessibility: { label: "Accessibility", provisional: true },
   copyright: "© 2026 Adriana Cortes",
+  backToTop: "Back to top",
 };

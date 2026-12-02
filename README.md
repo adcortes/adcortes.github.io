@@ -1,12 +1,14 @@
 # Adriana Cortes — Personal Portfolio
 
-Personal portfolio showcasing my work across UX engineering, UI development, design systems and web accessibility.
+Personal portfolio showcasing my work across UX engineering, UI development, design systems and
+web accessibility.
 
 ## Tech stack
 
-- Astro
-- TypeScript
+- Astro — static output, no adapter
+- TypeScript, strict
 - Native CSS
+- Playwright
 - pnpm
 
 ## Getting started
@@ -20,17 +22,53 @@ pnpm dev
 
 ## Development commands
 
-| Command        | Description                     |
-| -------------- | ------------------------------- |
-| `pnpm dev`     | Start the development server    |
-| `pnpm check`   | Run Astro and TypeScript checks |
-| `pnpm build`   | Generate the static website     |
-| `pnpm preview` | Preview the production build    |
+| Command        | Description                                    |
+| -------------- | ---------------------------------------------- |
+| `pnpm dev`     | Start the development server                   |
+| `pnpm check`   | Run Astro and TypeScript checks                |
+| `pnpm build`   | Generate the static website                    |
+| `pnpm preview` | Preview the production build                   |
+| `pnpm test`    | Run the Playwright suite against a fresh build |
+
+The test suite builds the site and serves the real static output, so it needs a browser:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+## Structure
+
+| Path            | What it holds                                            |
+| --------------- | -------------------------------------------------------- |
+| `src/content/`  | Every visible string, behind typed exports in `types.ts` |
+| `src/layouts/`  | The document shell                                       |
+| `src/styles/`   | Global stylesheets                                       |
+| `src/assets/`   | Portrait and icons, processed by `astro:assets`          |
+| `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
+| `tests/`        | Playwright specs and the helpers they share              |
 
 ## Development principles
 
-- Semantic HTML and web accessibility.
-- Responsive design.
-- Progressive enhancement.
+- Semantic HTML and web accessibility, verified rather than asserted.
+- Responsive design, checked for reflow down to 320px.
+- Progressive enhancement: the page is complete without JavaScript.
 - Minimal client-side JavaScript.
-- Reusable components and design tokens.
+- Reusable components and design tokens; no hard-coded colours or fonts in components.
+
+## Content Security Policy
+
+The build emits a per-page CSP with SHA-256 hashes for every script and style Astro processes,
+so no hash is maintained by hand and `'unsafe-inline'` is never needed. Two consequences for
+anyone editing this code: inline `style` attributes are dropped silently, and component scripts
+must not use `is:inline` — Astro cannot hash those. `tests/csp.spec.ts` guards both.
+
+## Fonts
+
+Manrope, Playfair Display and DM Mono, all under the SIL Open Font License 1.1 and self-hosted
+as Latin and Latin Extended WOFF2 subsets. Licences, exact copyright notices and the subsetting
+recipe are in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
+
+## Licence
+
+Original portfolio content, photography and visual design are protected. Third-party assets
+retain their respective licences.

@@ -1,5 +1,28 @@
-# Build scripts are opt-in under pnpm 12. esbuild is Astro's bundler; sharp
-# backs Astro's image optimisation.
+# Build scripts are opt-in under pnpm 12. sharp backs Astro's image
+# optimisation. esbuild is listed so that it stays approved if a future Vite
+# pulls it back in — see the override below for why it currently does not.
 allowBuilds:
   esbuild: true
   sharp: true
+
+# GHSA-g7r4-m6w7-qqqr: esbuild >=0.27.3 <0.28.1 lets any website read arbitrary
+# files through the dev server on Windows. Astro pins `vite ^8.3.8`, and vite
+# had resolved esbuild 0.27.7 — inside the vulnerable range.
+#
+# Scoped to vite's own edge rather than applied globally, because vite is the
+# only thing here that asks for esbuild, and a bare `esbuild` override would
+# silently apply to anything added later. Vite 8.3.8 declares the peer range
+# `^0.27.0 || ^0.28.0`, so ^0.28.1 is inside what it supports and above the
+# advisory's patched floor.
+#
+# WHAT ACTUALLY HAPPENED: esbuild is an *optional* peer of vite, and nothing in
+# this tree provides it, so narrowing the range made pnpm drop esbuild from the
+# graph entirely rather than install 0.28.1. Vite 8 bundles with rolldown, so
+# nothing needed it: `pnpm check`, `pnpm build`, `pnpm test` and `pnpm dev` all
+# pass without it, and `pnpm audit` is clean because the package is simply gone.
+# That is the outcome, not a silent failure — the lockfile has no esbuild entry.
+#
+# Remove this override once Astro ships a vite whose own esbuild resolution is
+# already 0.28.1 or later.
+overrides:
+  vite>esbuild: ^0.28.1

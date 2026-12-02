@@ -1,44 +1,21 @@
 ---
 /*
- * Placeholder until an identity is chosen.
+ * The one page this site has. It is deliberately bare: the design
+ * implementation builds the header, masthead, sections and footer on top of
+ * this shell. Until then the page is unstyled but valid — one `h1`, a `main`
+ * landmark, a working skip link — so the structural and CSP tests have
+ * something real to assert against.
  *
- * The homepage stays empty of design on purpose; the winning identity is
- * promoted into this file and the explore routes are deleted. It makes no
- * claims about Adriana and is not indexed.
+ * Not indexed while it says nothing.
  */
-import "../styles/layout.css";
-import "../styles/identity-1.css";
-
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+import { masthead } from "../content/profile";
 ---
 
-<BaseLayout variant="1" variantLabel="Round 2 in progress" noindex>
-  <div class="page">
-    <main id="content">
-      <h1 class="name">Round 2 — visual identity</h1>
-      <div class="prose measure" style="margin-top: var(--space-lg);">
-        <p>
-          The structure is settled: the two-column index from Round 1. Two visual
-          identity explorations are running on it, built from the same content, so
-          typography, colour and hierarchy can be judged on their own.
-        </p>
-      </div>
-      <ul class="explore-index">
-        <li><a href="/explore/1">Identity 1 — Paper</a></li>
-        <li><a href="/explore/2">Identity 2 — Signal</a></li>
-      </ul>
-    </main>
-  </div>
+<BaseLayout noindex>
+  <main id="content">
+    <h1>{masthead.name.lead} {masthead.name.accent}</h1>
+    <p>{masthead.role} · {masthead.location}</p>
+  </main>
 </BaseLayout>
-
-<style>
-  .explore-index {
-    margin-top: var(--space-lg);
-    padding: 0;
-    list-style: none;
-  }
-
-  .explore-index > li + li {
-    margin-top: var(--space-xs);
-  }
-</style>

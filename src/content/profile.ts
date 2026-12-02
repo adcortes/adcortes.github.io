@@ -12,7 +12,7 @@ const linkedin: Link = { label: "LinkedIn", href: "https://www.linkedin.com/in/a
 const github: Link = { label: "GitHub", href: "https://github.com/adcortes", external: true };
 
 /** Masthead: Download CV, LinkedIn, GitHub. */
-export const links: Link[] = [
+export const actions: Link[] = [
   { label: "Download CV", provisional: true },
   linkedin,
   github,
@@ -26,33 +26,41 @@ export const contactLinks: Link[] = [
 ];
 
 export const masthead: Masthead = {
-  name: "Adriana Cortes",
+  /* "Cortes" is set in italic and in the accent colour — one of only two
+     places on the page where type carries colour. */
+  name: { lead: "Adriana", accent: "Cortes" },
   role: "UX Engineer · UI Developer",
   location: "Barcelona, Spain",
-  intro: [
-    "I work at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality.",
+  /* The heading beside the photograph already names her, so the alt text
+     describes what the photograph shows rather than repeating the name. */
+  portraitAlt: "Adriana Cortes, smiling, outdoors",
+  lead: "I work at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality.",
+  intro:
     "I enjoy turning ideas into well-crafted digital experiences, working closely with designers and developers, and finding simple solutions that work for both users and teams.",
-  ],
-  portrait: {
-    /* Placeholder at the final circular crop. Replaced by a real photograph. */
-    src: "/images/portrait-placeholder.svg",
-    alt: "Adriana Cortes",
-    width: 320,
-    height: 320,
-    provisional: true,
-  },
-  links,
+  actions,
 };
 
 /*
  * Career path, then current focus, then what sits outside work — one
  * continuous profile rather than a separate Personal section.
+ *
+ * The statement and the "At a glance" items restate the prose beside them in
+ * a shorter form; they add no facts the paragraphs do not already carry.
  */
 export const profile: Profile = {
   label: "Profile",
+  statement: {
+    lead: "Designing and building interfaces that work for both",
+    accent: "users and teams.",
+  },
   paragraphs: [
     "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to usability and human–computer interaction. That curiosity led me into frontend development, where I found a natural connection between design and technology.",
     "Over the years, I've worked across agency projects and digital products, contributing to everything from wireframes and interface design to reusable components and design systems.",
     "My professional focus is on web accessibility and design systems, with a growing interest in frontend architecture and developer experience. Beyond work, I'm particularly interested in permaculture principles, gardening, hiking and the relationship between people and nature.",
+  ],
+  glance: [
+    { label: "Based in", value: ["Barcelona, Spain"] },
+    { label: "Focus", value: ["Web accessibility", "Design systems"] },
+    { label: "Beyond work", value: ["Permaculture · Gardening · Hiking"] },
   ],
 };

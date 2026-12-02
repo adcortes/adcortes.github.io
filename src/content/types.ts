@@ -6,65 +6,86 @@
  * and adding a second language later means a sibling directory rather than a
  * rewrite of every component.
  *
- * `provisional` marks content that is a stand-in for something not yet
- * decided or supplied. The explorations render it visibly flagged so a
- * placeholder is never mistaken for approved copy. Nothing here is invented
- * to fill a factual gap — a gap stays a documented gap.
+ * Nothing here is invented to fill a factual gap — a gap stays a documented
+ * gap, recorded in docs/design/references/content-decisions.md.
+ *
+ * These shapes follow what the approved design renders, so a component reads
+ * one field per visual role instead of splitting or joining strings at render
+ * time. Accessible names for interactive controls are added alongside the
+ * controls themselves, not ahead of them.
  */
 
 /** A labelled destination. `href` is absent while a destination does not exist. */
 export interface Link {
   label: string;
-  /** Omitted for a provisional link: the element renders non-interactive. */
+  /** Omitted while no destination exists: the element renders non-interactive. */
   href?: string;
   /** Opens in a new tab. Set only for destinations off this site. */
   external?: boolean;
-  /** Flagged in the explorations as a stand-in. */
+  /**
+   * Visually hidden text appended to the label, so links that repeat across
+   * projects ("Live project", "GitHub") are distinguishable out of context.
+   */
+  context?: string;
+  /** A destination that is intended to exist but does not yet. */
   provisional?: boolean;
 }
 
-export interface Portrait {
-  src: string;
-  /** Describes the person, not the crop. Empty only if purely decorative. */
-  alt: string;
-  width: number;
-  height: number;
-  provisional?: boolean;
+/**
+ * Two words, the second one accented. The design uses coloured type in exactly
+ * two places — the name and the closing fragment of the Profile statement —
+ * so this is two fields rather than a general rich-text model.
+ */
+export interface AccentedText {
+  lead: string;
+  accent: string;
+}
+
+export interface NavItem {
+  label: string;
+  /** An in-page fragment. The nav never leaves the site. */
+  href: string;
 }
 
 export interface Masthead {
-  name: string;
+  name: AccentedText;
   /** The job title as it would appear on a contract. */
   role: string;
   location: string;
-  /** Short. Two sentences at most — the Profile carries the rest. */
-  intro: string[];
-  portrait: Portrait;
-  links: Link[];
+  /** Describes the person, not the crop. The image itself is imported by the component. */
+  portraitAlt: string;
+  /** The opening sentence, set larger than the paragraph that follows it. */
+  lead: string;
+  intro: string;
+  /** Download CV, then the profile links. */
+  actions: Link[];
+}
+
+export interface GlanceItem {
+  label: string;
+  /** One line per entry: the design breaks "Focus" across two lines. */
+  value: string[];
 }
 
 export interface Profile {
   label: string;
+  statement: AccentedText;
   paragraphs: string[];
+  /** The "At a glance" card: short facts drawn from the prose beside it. */
+  glance: GlanceItem[];
 }
 
-/*
- * A project's visual. The artwork round ships `artwork`; until then
- * `placeholder` reserves the space at the intended aspect ratio so the
- * composition is real. `image` exists for the cases where a screenshot adds
- * context a drawing cannot.
+export type ArtworkId = "airline" | "kosmos" | "email-foundry";
+
+/**
+ * A conceptual illustration drawn in HTML and CSS, never a screenshot. The
+ * figure carries `role="img"` and this label as its accessible name; the
+ * shapes inside it are hidden from assistive technology.
  */
-export type ProjectVisual =
-  | { kind: "placeholder"; note: string; ratio: string }
-  | { kind: "artwork"; id: string; caption: string }
-  | {
-      kind: "image";
-      src: string;
-      alt: string;
-      width: number;
-      height: number;
-      caption?: string;
-    };
+export interface Artwork {
+  id: ArtworkId;
+  label: string;
+}
 
 /*
  * Scannable rather than narrative: what the product is in one short
@@ -75,36 +96,35 @@ export interface Project {
   id: string;
   /** Organisation, or independent status. Shown above the title. */
   context: string;
-  title: string;
   /** Where it stands today, when that is load-bearing. e.g. "In development". */
   status?: string;
+  title: string;
+  /** Live deployment, repository. Omitted entirely when neither exists. */
+  links?: Link[];
   /** One short paragraph: what the product is. Roughly 40–60 words. */
   summary: string;
   /** Specifics early, no padding. */
   contributions: string[];
-  /** Tools, one line. Omitted when it would add nothing. */
-  stack?: string;
-  /** Practices and disciplines, one line, below the stack. */
-  practices?: string;
-  /** A closing line after stack/practices, for context that doesn't fit the summary. */
-  postscript?: string;
-  visual?: ProjectVisual;
-  link?: Link;
-  provisionalNote?: string;
+  /** One tag per entry: the design renders these as individual chips. */
+  stack?: string[];
+  /** Practices and disciplines, rendered as outlined chips beside the stack. */
+  practices?: string[];
+  /** A closing line, for context that does not fit the summary. */
+  note?: string;
+  artwork: Artwork;
 }
 
 /*
- * Earlier work sits inside Selected work as a compact subsection: a
- * lightweight two-column grid, secondary to the three main entries. No
- * images, no tags, no decoration.
+ * Earlier work sits inside Selected Work as a compact panel: one sentence
+ * each, a discipline line, and a link where the site still exists. No images,
+ * no tags, secondary to the three entries above.
  */
 export interface EarlierProject {
   name: string;
   /** One sentence. */
   description: string;
-  role: string;
+  discipline: string;
   link?: Link;
-  provisionalNote?: string;
 }
 
 export interface WorkSection {
@@ -117,46 +137,65 @@ export interface WorkSection {
 }
 
 /*
- * One Experience entry carries every role held at the same organisation, so a
- * progression reads as one thing. Detail tapers deliberately: the current
- * role earns the most bullets, earlier ones fewer.
+ * Experience has two renderings, so it has two shapes. The current
+ * organisation gets a header, an intro and one card per role; everything
+ * before it is a timeline of dates beside content. Collapsing both into one
+ * shape would mean a component guessing which to draw.
  */
-export interface ExperienceRole {
-  title: string;
+export interface CurrentRole {
   period: string;
-  /** A short prose paragraph, for a role that reads as narrative rather than a list. */
-  summary?: string;
-  /** Specifics, most recent or most significant first. */
-  bullets?: string[];
+  title: string;
+  bullets: string[];
 }
 
-export interface ExperienceEntry {
+export interface CurrentExperience {
   organisation: string;
-  /** Spans all roles below. Omitted when a single role carries its own. */
-  period?: string;
-  location?: string;
-  /** Short prose introducing the entry before its roles, e.g. explaining an acquisition. */
-  intro?: string;
-  roles: ExperienceRole[];
-  provisionalNote?: string;
+  period: string;
+  /** Short prose introducing the entry, e.g. explaining an acquisition. */
+  intro: string;
+  /** Most recent first. Detail tapers: the current role earns the most bullets. */
+  roles: CurrentRole[];
+}
+
+/** A paragraph whose lead names the organisations it covers. */
+export interface TimelineParagraph {
+  organisations?: string;
+  text: string;
+}
+
+export interface TimelineEntry {
+  period: string;
+  title: string;
+  /** The role held, set beside the title in a lighter weight. */
+  role: string;
+  /** Either bullets or paragraphs, depending on whether the entry reads as a list. */
+  bullets?: string[];
+  paragraphs?: TimelineParagraph[];
 }
 
 export interface ExperienceSection {
   label: string;
-  entries: ExperienceEntry[];
-  provisionalNote?: string;
+  current: CurrentExperience;
+  timeline: TimelineEntry[];
 }
 
 export interface ContactSection {
   label: string;
-  paragraphs: string[];
+  /** Set larger than the line below it. */
+  lead: string;
+  note: string;
   links: Link[];
 }
 
 export interface FooterContent {
-  accessibility: string;
-  builtWith: string;
+  /**
+   * No conformance claim is made here until accessibility has actually been
+   * validated against WCAG 2.2 AA. The link stays non-interactive until the
+   * statement exists.
+   */
+  accessibility: Link;
   copyright: string;
+  backToTop: string;
 }
 
 export interface SiteMeta {

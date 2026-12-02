@@ -1,51 +1,40 @@
 ---
 /*
- * The shared document: reset, tokens and element defaults only.
- *
- * The structure (layout.css) and the identity stylesheet are imported by the
- * page, not here — each Round 2 exploration loads exactly one of
- * identity-1.css / identity-2.css, so the two cannot collide and neither
- * carries dead rules from the other. When an identity is chosen, both of its
- * stylesheets move into this import list and the explore routes are deleted.
+ * The shared document shell: head, metadata and the skip link.
  *
  * Canonical and Open Graph URLs are derived from `site` in astro.config.mjs
  * rather than written by hand, so they cannot drift from the deployment.
+ *
+ * Stylesheets beyond the reset arrive with the design implementation. The
+ * appearance (palette, light/dark, text size) is restored before first paint
+ * by an external script in public/ — not an `is:inline` block, which Astro
+ * cannot hash and the generated CSP therefore blocks.
  */
 import "../styles/reset.css";
-import "../styles/tokens.css";
-import "../styles/base.css";
 
 import { meta } from "../content/site";
 
 interface Props {
-  /** Recorded on <html> so it is obvious which variant is on screen. */
-  variant: "1" | "2";
-  /** Appended to the document title; exploration rounds only. */
-  variantLabel?: string;
-  /** Working drafts should not be indexed. */
+  /** Pages that are not finished work should not be indexed. */
   noindex?: boolean;
 }
 
-const { variant, variantLabel, noindex = false } = Astro.props;
+const { noindex = false } = Astro.props;
 
-const title = variantLabel ? `${meta.title} — ${variantLabel}` : meta.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={meta.lang} data-identity={variant}>
+<html lang={meta.lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* Both identities define a dark palette, so form controls and scrollbars
-        should follow the same preference rather than staying light. */}
-    <meta name="color-scheme" content="light dark" />
-    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
 
@@ -57,3 +46,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <slot />
   </body>
 </html>
+
+<style>
+  /*
+   * Off-screen until focused, rather than `display: none`, so it stays in the
+   * tab order. Colours are deliberately absent until the palette exists; the
+   * browser defaults keep it legible in the meantime.
+   */
+  .skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+</style>
