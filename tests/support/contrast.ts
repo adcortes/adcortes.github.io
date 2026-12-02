@@ -19,29 +19,42 @@ import type { Page } from "@playwright/test";
  *    read back. That is sRGB by definition, needs no parsing, and is the same
  *    conversion the screen gets.
  *
- * Unused until the palette exists: the spec that drives it is written with the
- * design implementation, against the real token pairs. Kept here because this
- * is the part that was expensive to get right, and it is palette-agnostic.
+ * Driven by tests/contrast.spec.ts against the real token pairs.
+ *
+ * `decorative` is not a WCAG requirement: it marks the two pairs the handoff
+ * records with no target (the wordmark full stop and the tag borders), which
+ * are measured and reported but never floored.
  */
 
-export type Requirement = "text" | "large-text" | "non-text";
+export type Requirement = "text" | "large-text" | "non-text" | "decorative";
 export type Rgba = readonly [r: number, g: number, b: number, a: number];
 
 export const FLOOR: Record<Requirement, number> = {
   text: 4.5,
   "large-text": 3,
   "non-text": 3,
+  decorative: 0,
 };
 
-/** Resolves CSS colour expressions to sRGB pixels, in page context. */
+/**
+ * Resolves CSS colour expressions to sRGB pixels, in page context.
+ *
+ * `within` is a selector for the element the probe is appended to, so tokens
+ * can be read inside a section surface that re-maps them. Omitted, the probe
+ * sits on `body` and reads what the root element defines.
+ */
 export async function resolveTokens(
   page: Page,
   tokens: string[],
+  within?: string,
 ): Promise<Record<string, Rgba>> {
-  return page.evaluate((names) => {
+  return page.evaluate(({ names, scope }) => {
+    const host = scope ? document.querySelector(scope) : document.body;
+    if (!host) throw new Error(`resolveTokens: no element matches ${scope}`);
+
     const probe = document.createElement("span");
     probe.style.display = "none";
-    document.body.appendChild(probe);
+    host.appendChild(probe);
 
     const canvas = document.createElement("canvas");
     canvas.width = 1;
@@ -69,7 +82,7 @@ export async function resolveTokens(
 
     probe.remove();
     return out;
-  }, tokens);
+  }, { names: tokens, scope: within });
 }
 
 /** Flattens a possibly-translucent foreground over an opaque background. */

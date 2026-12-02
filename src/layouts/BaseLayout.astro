@@ -5,12 +5,21 @@
  * Canonical and Open Graph URLs are derived from `site` in astro.config.mjs
  * rather than written by hand, so they cannot drift from the deployment.
  *
- * Stylesheets beyond the reset arrive with the design implementation. The
- * appearance (palette, light/dark, text size) is restored before first paint
- * by an external script in public/ — not an `is:inline` block, which Astro
- * cannot hash and the generated CSP therefore blocks.
+ * Stylesheet order is the token layering, and it is load-bearing:
+ * reset, then primitives (raw values), fonts, semantic colour (which reads
+ * primitives), then foundations (roles and base element rules, which read
+ * both). Nothing later is read by anything earlier.
+ *
+ * The appearance attributes below are static. Restoring a saved palette, mode
+ * and text size before first paint is the next increment's work: an external
+ * script in public/, not an `is:inline` block, which Astro cannot hash and the
+ * generated CSP therefore blocks.
  */
 import "../styles/reset.css";
+import "../styles/primitives.css";
+import "../styles/fonts.css";
+import "../styles/semantic.css";
+import "../styles/foundations.css";
 
 import { meta } from "../content/site";
 
@@ -25,13 +34,41 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={meta.lang}>
+<!--
+  Earth Light on every first visit, regardless of the OS colour preference:
+  `prefers-color-scheme` is deliberately not consulted. These two attributes
+  are what the semantic stylesheet selects on, and what the appearance script
+  will rewrite before first paint in the next increment.
+-->
+<html lang={meta.lang} data-palette="earth" data-mode="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <link rel="canonical" href={canonical} />
+
+    {/*
+      Only the two faces used above the fold, and only their `latin` subsets.
+      The -latin-ext files are fetched on demand through `unicode-range`;
+      preloading them would pull ~60 KB nobody asked for. `crossorigin` is
+      required even same-origin, or the preload will not match the font's own
+      CORS-mode request and the file is fetched twice.
+    */}
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={meta.title} />
@@ -50,19 +87,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <style>
   /*
    * Off-screen until focused, rather than `display: none`, so it stays in the
-   * tab order. Colours are deliberately absent until the palette exists; the
-   * browser defaults keep it legible in the meantime.
+   * tab order. Now drawn to its specification (handoff §2.1): a filled button
+   * in the primary button colours, appearing at the top left.
+   *
+   * It needs no `!important` to beat the base `a` colour, because `.skip-link`
+   * outranks a bare element selector.
    */
   .skip-link {
     position: absolute;
-    top: 0;
-    left: 0;
+    left: 12px;
+    top: -100px;
     z-index: 100;
-    padding: 0.5rem 1rem;
-    transform: translateY(-200%);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    text-decoration: none;
   }
 
   .skip-link:focus {
-    transform: translateY(0);
+    top: 12px;
   }
 </style>

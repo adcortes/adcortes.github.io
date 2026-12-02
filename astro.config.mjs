@@ -1,7 +1,31 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
+/*
+ * The design-token specimen, available only while developing.
+ *
+ * It lives in src/dev/ rather than src/pages/, so Astro's file-based router
+ * never sees it and `astro build` cannot emit it. This integration injects the
+ * route when the command is `dev` and at no other time — so it is absent from
+ * the static output, and absent from `astro preview`, which serves dist/.
+ * `astro check` still type-checks the file, because tsconfig includes it
+ * regardless of routing.
+ *
+ * tests/build.spec.ts asserts the route is not in the build.
+ */
+/** @type {import("astro").AstroIntegration} */
+const devSpecimen = {
+  name: "dev-specimen",
+  hooks: {
+    "astro:config:setup"({ command, injectRoute }) {
+      if (command !== "dev") return;
+      injectRoute({ pattern: "/dev/specimen", entrypoint: "./src/dev/specimen.astro" });
+    },
+  },
+};
+
 export default defineConfig({
+  integrations: [devSpecimen],
   /*
    * A GitHub Pages *user* site (repo `adcortes.github.io`) is served from the
    * domain root, so there is no `base` path to set. Canonical and Open Graph

@@ -42,10 +42,48 @@ pnpm exec playwright install chromium
 | --------------- | -------------------------------------------------------- |
 | `src/content/`  | Every visible string, behind typed exports in `types.ts` |
 | `src/layouts/`  | The document shell                                       |
-| `src/styles/`   | Global stylesheets                                       |
+| `src/styles/`   | Global stylesheets, layered (see below)                  |
+| `src/dev/`      | Development-only pages, never built                      |
 | `src/assets/`   | Portrait and icons, processed by `astro:assets`          |
 | `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
 | `tests/`        | Playwright specs and the helpers they share              |
+
+## Design tokens
+
+Three layers, in one direction. Each reads the one above it and nothing below.
+
+| Stylesheet        | Holds                                                               |
+| ----------------- | ------------------------------------------------------------------- |
+| `primitives.css`  | Raw values: the colour palettes and the 14-step type scale          |
+| `semantic.css`    | Named roles — `--text`, `--accent`, `--profile-bg` — four times     |
+| `foundations.css` | Type roles (`--fs-*`), spacing, layout, shape, motion, base styles  |
+| `fonts.css`       | The ten `@font-face` rules                                          |
+
+A component reads a semantic colour or an `--fs-*` role. It never reads a
+primitive, a raw colour or a raw size. A component that needs a size the scale
+does not have gets a new role token, not a one-off value.
+
+Appearance is selected by two attributes on the root element, which is also
+what makes all four combinations testable:
+
+```html
+<html data-palette="earth" data-mode="light">
+```
+
+Sections re-map the generic names inside their own scope via
+`data-surface="profile"`, so a component reads `--text` and gets the right
+colour for whichever band it sits on.
+
+### Reviewing the tokens
+
+`pnpm dev`, then open **`/dev/specimen`** — every type role at the current
+viewport, all four palette × mode combinations side by side, all 37 semantic
+colours in each, the section surfaces, and the spacing, shape and motion
+values. Resize to see the tablet (< 1024px) and mobile (< 640px) repoints.
+
+The specimen lives in `src/dev/`, outside Astro's router, and its route is
+injected only when the command is `dev`. It is not in the production build, and
+`tests/build.spec.ts` asserts that.
 
 ## Development principles
 

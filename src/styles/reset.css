@@ -8,12 +8,14 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body,
 h1,
 h2,
 h3,
+h4,
 p,
 figure,
 blockquote,
@@ -41,10 +43,21 @@ a {
   color: inherit;
 }
 
-/* Headings inherit the body measure rather than browser defaults. */
+/* Form controls do not inherit type by default. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Headings inherit the body measure rather than browser defaults. The design
+   sets every heading explicitly through a --fs-* role token. */
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-size: inherit;
   font-weight: inherit;
   text-wrap: balance;

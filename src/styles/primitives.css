@@ -1,0 +1,116 @@
+/*
+ * Primitives — layer 1 of 3. Raw values only: no roles, no decisions, no
+ * knowledge of where anything is used.
+ *
+ * Nothing outside src/styles/ may read a primitive. Components read the
+ * semantic colour names (semantic.css) and the type roles (foundations.css).
+ *
+ * Generated from the approved Iteration 6 export, docs/design/export/css/
+ * tokens.css, and verified value-for-value against it. Colour names are
+ * --{palette}-{family}-{CIE L*}, so the second number says how light the
+ * colour is. The type scale is the only 14 font sizes the design allows; each
+ * is written in rem, so the browser's own text-size preference still applies.
+ *
+ * CONSOLIDATED BASELINE. The export defines 104 colour primitives; 35 of them
+ * were pairs or clusters no eye can separate — over half the warm taupe ramp's
+ * intervals were under one CIE L* unit. They were consolidated to 69 after a
+ * CIEDE2000 audit that preserved every visible relationship: layered surfaces,
+ * hairlines, interactive states, text pairs and adjacent section bands all keep
+ * the separation they had. The lime and olive identity ramps are untouched, and
+ * the two palettes share nothing.
+ *
+ * The substitutions, the before/after values and the affected semantic mappings
+ * are recorded in docs/design/handoff-status.md. The export itself is unchanged:
+ * this file, not the export, is now the approved colour baseline.
+ */
+
+:root {
+  /* Type scale · rem x 16 === the px in the name */
+  --font-size-72: 4.5rem;
+  --font-size-60: 3.75rem;
+  --font-size-44: 2.75rem;
+  --font-size-40: 2.5rem;
+  --font-size-36: 2.25rem;
+  --font-size-30: 1.875rem;
+  --font-size-28: 1.75rem;
+  --font-size-26: 1.625rem;
+  --font-size-24: 1.5rem;
+  --font-size-20: 1.25rem;
+  --font-size-18: 1.125rem;
+  --font-size-16: 1rem;
+  --font-size-14: 0.875rem;
+  --font-size-12: 0.75rem;
+
+  /* Earth palette · 39 values */
+  --earth-lime-66: #93ac34;
+  --earth-lime-71: #9dbb2f;
+  --earth-lime-75: #a9c346;
+  --earth-lime-80: #b4d24b;
+  --earth-lime-81: #b9d65a;
+  --earth-lime-89: #d3eb7a;
+  --earth-olive-39: #4a631e;
+  --earth-olive-40: #4f6234;
+  --earth-olive-49: #677c49;
+  --earth-olive-54: #6e8a2a;
+  --earth-sage-20: #2d3329;
+  --earth-sage-21: #33331f;
+  --earth-sage-27: #3a4234;
+  --earth-sage-77: #bac0b2;
+  --earth-sage-81: #c6cbb9;
+  --earth-sage-83: #cdd1c8;
+  --earth-sage-87: #d9dbd1;
+  --earth-sage-89: #dde2d2;
+  --earth-sage-91: #e6e7de;
+  --earth-sage-92: #e6e9dd;
+  --earth-stone-15: #22271f;
+  --earth-stone-32: #474d45;
+  --earth-stone-33: #4d4f47;
+  --earth-stone-95: #edefe7;
+  --earth-stone-96: #f4f4ef;
+  --earth-violet-06: #141319;
+  --earth-violet-11: #1d1c25;
+  --earth-violet-16: #272631;
+  --earth-violet-20: #2f2c3f;
+  --earth-violet-22: #34333f;
+  --earth-violet-25: #3b384d;
+  --earth-violet-30: #47445a;
+  --earth-violet-37: #58556c;
+  --earth-violet-39: #5b5a66;
+  --earth-violet-69: #a9a8b2;
+  --earth-violet-73: #b2b1bb;
+  --earth-violet-78: #c2c0cc;
+  --earth-violet-81: #cbc9d3;
+  --earth-white: #ffffff;
+
+  /* Warm palette · 30 values */
+  --warm-blush-44: #9a5442;
+  --warm-blush-54: #b86f5b;
+  --warm-blush-69: #d9998a;
+  --warm-blush-75: #e0afa0;
+  --warm-blush-79: #e8b8a9;
+  --warm-blush-82: #f0c3b5;
+  --warm-blush-89: #f9d9cf;
+  --warm-taupe-07: #171412;
+  --warm-taupe-11: #211d1a;
+  --warm-taupe-16: #2b2622;
+  --warm-taupe-20: #302b27;
+  --warm-taupe-22: #3a3430;
+  --warm-taupe-28: #463f3a;
+  --warm-taupe-30: #4f4540;
+  --warm-taupe-31: #4f4843;
+  --warm-taupe-39: #655952;
+  --warm-taupe-40: #625a54;
+  --warm-taupe-41: #665d58;
+  --warm-taupe-51: #81776f;
+  --warm-taupe-66: #a8a09a;
+  --warm-taupe-74: #bcb4ad;
+  --warm-taupe-77: #c3beb5;
+  --warm-taupe-78: #c6bfb8;
+  --warm-taupe-82: #d2cbc4;
+  --warm-taupe-86: #ddd5cf;
+  --warm-taupe-87: #dcd8d1;
+  --warm-taupe-89: #e6e0da;
+  --warm-taupe-92: #e9e6e0;
+  --warm-taupe-97: #f4f3ee;
+  --warm-white: #ffffff;
+}

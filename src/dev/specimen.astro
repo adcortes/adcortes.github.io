@@ -1,0 +1,819 @@
+---
+/*
+ * Design-token specimen — DEVELOPMENT ONLY.
+ *
+ * Not in src/pages/, so Astro's router never sees it and `astro build` cannot
+ * emit it. astro.config.mjs injects the route only when the command is `dev`.
+ * tests/build.spec.ts asserts it is absent from the production output.
+ *
+ * It exists to make the token layer reviewable before any component exists:
+ * every type role at the current viewport, all four palette x mode
+ * combinations side by side, all 37 semantic colours in each, the consolidated
+ * 69-value primitive layer as lightness ladders, the five surfaces, and the
+ * spacing, shape and motion values.
+ *
+ * This is the ONE page permitted to render primitives directly. It does so to
+ * make the colour baseline reviewable; everywhere else the rule holds, and a
+ * component reads a semantic name or an --fs-* role.
+ *
+ * TWO CONSTRAINTS SHAPED HOW THIS IS BUILT.
+ *
+ * 1. No inline `style` attributes. The CSP drops them silently, so everything
+ *    that varies per element — 148 colour swatches, 14 spacing bars — travels
+ *    as a data attribute and is resolved by a static rule below. `define:vars`
+ *    is unusable here for the same reason: it emits an inline style attribute.
+ *
+ * 2. No JavaScript. The four combinations are shown as four nested scopes
+ *    rather than a toggle, which is why semantic.css selects on the two
+ *    attributes without naming `html`.
+ *
+ * The sample strings are deliberately neutral rather than the site's approved
+ * copy: this page reviews type, not wording.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+/** The 11 component-facing roles, with their handoff §1.2 metrics. */
+const roles = [
+  { id: "display", token: "--fs-display", px: "72 / 60 / 44", family: "Playfair Display", metrics: "400 · lh 0.98 · −0.035em", sample: "Hamburgefonstiv" },
+  { id: "h2", token: "--fs-h2", px: "40 / 36 / 30", family: "Playfair Display", metrics: "400 · lh 1 · −0.03em", sample: "Section title" },
+  { id: "statement", token: "--fs-statement", px: "28 / 26 / 24", family: "Playfair Display", metrics: "400 · lh 1.3 · −0.02em", sample: "A short editorial statement set over two lines." },
+  { id: "h3", token: "--fs-h3", px: "28 / 26 / 24", family: "Playfair Display", metrics: "400 · lh 1.2 · −0.02em", sample: "Project and company titles" },
+  { id: "h4", token: "--fs-h4", px: "24 / 24 / 20", family: "Playfair Display", metrics: "400 · lh 1.2 · −0.02em", sample: "Earlier Work" },
+  { id: "xl", token: "--fs-xl", px: "20 / 20 / 18", family: "Manrope", metrics: "600 · lh 1.2", sample: "Contact and menu links" },
+  { id: "lead", token: "--fs-lead", px: "18", family: "Manrope", metrics: "500 · lh 1.58–1.6", sample: "Leads, project descriptions and item titles sit at this size." },
+  { id: "body", token: "--fs-body", px: "16", family: "Manrope", metrics: "400 · lh 1.58–1.7", sample: "Running text. Every paragraph on the site is set at sixteen pixels, and smaller sizes are reserved for metadata and the detail layer." },
+  { id: "small", token: "--fs-small", px: "14", family: "DM Mono", metrics: "400 · lh 1.58–1.6 · nav uses Manrope 600", sample: "UX Engineer · Barcelona, Spain" },
+  { id: "xs", token: "--fs-xs", px: "12", family: "DM Mono", metrics: "400 · lh 1.6 · labels +0.08em", sample: "2016 – Present" },
+  { id: "wordmark", token: "--fs-wordmark", px: "20", family: "DM Mono", metrics: "500 · lh 1 · −0.06em", sample: "adcortes." },
+] as const;
+
+/** The 37 semantic colours, grouped as in semantic.css. */
+const colourGroups = [
+  { label: "Page and text", tokens: ["page", "text", "text-muted", "border"] },
+  { label: "Accents", tokens: ["accent", "accent-mark", "wordmark-dot"] },
+  { label: "Controls", tokens: ["button-bg", "button-text", "button-icon", "hover", "chip", "card"] },
+  { label: "Profile", tokens: ["profile-bg", "profile-text", "profile-text-muted", "profile-accent", "profile-card", "profile-border"] },
+  { label: "Selected Work", tokens: ["art-panel", "earlier-surface"] },
+  { label: "Experience", tokens: ["experience-bg", "experience-card", "experience-text-muted", "experience-border"] },
+  { label: "Contact", tokens: ["contact-bg", "contact-text", "contact-text-muted", "contact-border", "contact-accent"] },
+  { label: "Footer", tokens: ["footer-bg", "footer-text", "footer-text-muted"] },
+  { label: "Artwork", tokens: ["art-ink", "art-accent", "art-soft", "art-line"] },
+] as const;
+
+const combinations = [
+  { palette: "earth", mode: "light", label: "Earth · light" },
+  { palette: "earth", mode: "dark", label: "Earth · dark" },
+  { palette: "warm", mode: "light", label: "Warm · light" },
+  { palette: "warm", mode: "dark", label: "Warm · dark" },
+] as const;
+
+/** Re-mapping surfaces, plus the unmapped page for comparison. */
+const surfaces = [
+  { id: null, label: "Page (no re-map)" },
+  { id: "profile", label: "Profile" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
+  { id: "footer", label: "Footer" },
+] as const;
+
+const spacing = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] as const;
+const radii = ["xs", "sm", "md", "lg", "pill"] as const;
+
+/*
+ * The consolidated primitive layer, 69 values. Listed here only so the colour
+ * baseline is reviewable: no component may read a primitive, and this is the
+ * one page allowed to show them. Names carry the CIE L*, so each row reads as
+ * a lightness ladder.
+ */
+const primitiveFamilies = [
+  { family: "earth-lime", tokens: ["earth-lime-66", "earth-lime-71", "earth-lime-75", "earth-lime-80", "earth-lime-81", "earth-lime-89"] },
+  { family: "earth-olive", tokens: ["earth-olive-39", "earth-olive-40", "earth-olive-49", "earth-olive-54"] },
+  { family: "earth-sage", tokens: ["earth-sage-20", "earth-sage-21", "earth-sage-27", "earth-sage-77", "earth-sage-81", "earth-sage-83", "earth-sage-87", "earth-sage-89", "earth-sage-91", "earth-sage-92"] },
+  { family: "earth-stone", tokens: ["earth-stone-15", "earth-stone-32", "earth-stone-33", "earth-stone-95", "earth-stone-96"] },
+  { family: "earth-violet", tokens: ["earth-violet-06", "earth-violet-11", "earth-violet-16", "earth-violet-20", "earth-violet-22", "earth-violet-25", "earth-violet-30", "earth-violet-37", "earth-violet-39", "earth-violet-69", "earth-violet-73", "earth-violet-78", "earth-violet-81"] },
+  { family: "earth-white", tokens: ["earth-white"] },
+  { family: "warm-blush", tokens: ["warm-blush-44", "warm-blush-54", "warm-blush-69", "warm-blush-75", "warm-blush-79", "warm-blush-82", "warm-blush-89"] },
+  { family: "warm-taupe", tokens: ["warm-taupe-07", "warm-taupe-11", "warm-taupe-16", "warm-taupe-20", "warm-taupe-22", "warm-taupe-28", "warm-taupe-30", "warm-taupe-31", "warm-taupe-39", "warm-taupe-40", "warm-taupe-41", "warm-taupe-51", "warm-taupe-66", "warm-taupe-74", "warm-taupe-77", "warm-taupe-78", "warm-taupe-82", "warm-taupe-86", "warm-taupe-87", "warm-taupe-89", "warm-taupe-92", "warm-taupe-97"] },
+  { family: "warm-white", tokens: ["warm-white"] },
+] as const;
+
+const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.length, 0);
+---
+
+<BaseLayout noindex>
+  <main id="content" class="sp">
+    <header class="sp__head">
+      <h1 class="sp__h1">Design tokens</h1>
+      <p class="sp__note">
+        Development specimen. Not part of the production build. Resize the window to see the
+        tablet (&lt; 1024px) and mobile (&lt; 640px) repoints.
+      </p>
+    </header>
+
+    <!-- 1 · Type roles ------------------------------------------------- -->
+    <section class="sp__section">
+      <h2 class="sp__h2">Type roles</h2>
+      <p class="sp__note">
+        Eleven roles. A component reads one of these and never a primitive, never a raw size.
+        Line-height and letter-spacing are set per component, not tokenised — they vary within a
+        role.
+      </p>
+
+      <dl class="sp__roles">
+        {roles.map((role) => (
+          <div class="sp__role">
+            <dt class="sp__roleMeta">
+              <code class="sp__code">{role.token}</code>
+              <span class="sp__dim">{role.px}px</span>
+              <span class="sp__dim">{role.family}</span>
+              <span class="sp__dim">{role.metrics}</span>
+            </dt>
+            <dd class="sp__roleSample" data-role={role.id}>{role.sample}</dd>
+          </div>
+        ))}
+
+        <div class="sp__role">
+          <dt class="sp__roleMeta">
+            <code class="sp__code">--fs-artwork</code>
+            <span class="sp__dim">12px, fixed</span>
+            <span class="sp__dim">DM Mono</span>
+            <span class="sp__dim">deliberately not scaled by --ts</span>
+          </dt>
+          <dd class="sp__roleSample" data-role="artwork">BCN · AMS · €148 · 09:30</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- 2 · Palette x mode -------------------------------------------- -->
+    <section class="sp__section">
+      <h2 class="sp__h2">Semantic colour · four combinations</h2>
+      <p class="sp__note">
+        Thirty-seven names, four times. Each column is a scope carrying
+        <code class="sp__code">data-palette</code> and <code class="sp__code">data-mode</code>, so
+        these are the same selectors production uses on the root element.
+      </p>
+
+      <div class="sp__combos">
+        {combinations.map((combination) => (
+          <div class="sp__combo" data-palette={combination.palette} data-mode={combination.mode}>
+            <h3 class="sp__comboTitle">{combination.label}</h3>
+            {colourGroups.map((group) => (
+              <div class="sp__group">
+                <h4 class="sp__groupTitle">{group.label}</h4>
+                <ul class="sp__swatches">
+                  {group.tokens.map((token) => (
+                    <li class="sp__swatch">
+                      <span class="sp__chip" data-token={token}></span>
+                      <code class="sp__swatchName">--{token}</code>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 2b · Primitive layer ------------------------------------------- -->
+    <section class="sp__section">
+      <h2 class="sp__h2">Primitive layer · {primitiveCount} values</h2>
+      <p class="sp__note">
+        The consolidated colour baseline, down from the export's 104. Names carry the CIE
+        lightness, so each family reads as a ladder. <strong>No component may read these</strong> —
+        they exist only for the semantic layer above to point at. Shown here because this is the
+        page where the palette gets reviewed.
+      </p>
+
+      <div class="sp__prims">
+        {primitiveFamilies.map((group) => (
+          <div class="sp__primFamily">
+            <h3 class="sp__groupTitle">
+              {group.family} · {group.tokens.length}
+            </h3>
+            <ul class="sp__primRamp">
+              {group.tokens.map((token) => (
+                <li class="sp__primStep" data-prim={token}>
+                  <code class="sp__primName">{token.replace(/^(earth|warm)-/, "")}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3 · Surfaces --------------------------------------------------- -->
+    <section class="sp__section">
+      <h2 class="sp__h2">Section surfaces</h2>
+      <p class="sp__note">
+        A surface re-maps the generic names inside its own scope, so a component reads
+        <code class="sp__code">--text</code> and gets the right colour for the band it sits on.
+        Each row below is identical markup. Experience deliberately keeps the default
+        <code class="sp__code">--text</code>.
+      </p>
+
+      {combinations.map((combination) => (
+        <div class="sp__surfaceSet" data-palette={combination.palette} data-mode={combination.mode}>
+          <h3 class="sp__comboTitle">{combination.label}</h3>
+          {surfaces.map((surface) => (
+            <div class="sp__surface" data-surface={surface.id}>
+              <p class="sp__surfaceLabel">{surface.label}</p>
+              <p class="sp__surfaceText">
+                Primary text. <span class="sp__muted">Secondary text.</span>
+                <span class="sp__accent">Accent text.</span>
+              </p>
+              <div class="sp__surfaceCard">Card surface, with a hairline below.</div>
+              <a class="sp__surfaceLink" href="#content">A link, focus it to see the ring</a>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+
+    <!-- 4 · Spacing, shape, motion ------------------------------------- -->
+    <section class="sp__section">
+      <h2 class="sp__h2">Spacing</h2>
+      <p class="sp__note">
+        Px, and deliberately not scaled by <code class="sp__code">--ts</code>: only type scales,
+        so layouts reflow instead of zooming.
+      </p>
+      <ul class="sp__spacing">
+        {spacing.map((step) => (
+          <li class="sp__spaceRow">
+            <code class="sp__code">--s-{step}</code>
+            <span class="sp__spaceBar" data-space={String(step)}></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp__section">
+      <h2 class="sp__h2">Shape</h2>
+      <ul class="sp__radii">
+        {radii.map((radius) => (
+          <li class="sp__radius" data-radius={radius}>
+            <code class="sp__code">--radius-{radius}</code>
+          </li>
+        ))}
+      </ul>
+      <p class="sp__note">
+        Shadows appear only on floating UI, and are the same in both modes.
+      </p>
+      <ul class="sp__shadows">
+        <li class="sp__shadow" data-shadow="float"><code class="sp__code">--shadow-float</code></li>
+        <li class="sp__shadow" data-shadow="popover"><code class="sp__code">--shadow-popover</code></li>
+      </ul>
+    </section>
+
+    <section class="sp__section">
+      <h2 class="sp__h2">Motion</h2>
+      <p class="sp__note">
+        Defined, not yet applied: no transition is declared in this increment. Movement arrives
+        with the components and controls that animate, all of it inside
+        <code class="sp__code">prefers-reduced-motion: no-preference</code>.
+      </p>
+      <ul class="sp__motion">
+        <li><code class="sp__code">--ease-out</code> cubic-bezier(0.2, 0.7, 0.2, 1)</li>
+        <li><code class="sp__code">--dur-fast</code> 0.2s · link and button micro-interactions</li>
+        <li><code class="sp__code">--dur-theme</code> 0.25s · palette and light/dark switch</li>
+        <li><code class="sp__code">--dur-reveal</code> 0.6s · one-time scroll reveal</li>
+        <li><code class="sp__code">--dur-art</code> 0.55s · artwork motion</li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  /*
+   * The specimen styles itself. None of this ships: production CSS gains a
+   * helper when a component needs it, not when a dev page does.
+   */
+  .sp {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: var(--s-10) var(--s-5) var(--s-14);
+  }
+
+  .sp__head {
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sp__h1 {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h2);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .sp__section {
+    margin-top: var(--s-14);
+  }
+
+  .sp__h2 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .sp__note {
+    max-width: 68ch;
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .sp__code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .sp__dim {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  /* ---- 1 · Type roles ------------------------------------------------ */
+
+  .sp__roles {
+    margin-top: var(--s-8);
+  }
+
+  .sp__role {
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .sp__roleMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-3);
+  }
+
+  .sp__roleSample {
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * One rule per role. This is the point of the page: each sample is drawn
+   * through the component-facing token, with the handoff's own line-height and
+   * tracking, so a wrong repoint is visible rather than theoretical.
+   */
+  [data-role="display"] {
+    font-family: var(--font-serif);
+    font-size: var(--fs-display);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  [data-role="h2"] {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  [data-role="statement"] {
+    font-family: var(--font-serif);
+    font-size: var(--fs-statement);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  [data-role="h3"] {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h3);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  [data-role="h4"] {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h4);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  [data-role="xl"] {
+    font-family: var(--font-sans);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  [data-role="lead"] {
+    font-family: var(--font-sans);
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  [data-role="body"] {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  [data-role="small"] {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  [data-role="xs"] {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  [data-role="wordmark"] {
+    font-family: var(--font-mono);
+    font-size: var(--fs-wordmark);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  [data-role="artwork"] {
+    font-family: var(--font-mono);
+    font-size: var(--fs-artwork);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* ---- 2 · Palette x mode ------------------------------------------- */
+
+  .sp__combos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--s-5);
+    margin-top: var(--s-8);
+  }
+
+  .sp__combo {
+    padding: var(--s-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--page);
+    color: var(--text);
+  }
+
+  .sp__comboTitle {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .sp__group {
+    margin-top: var(--s-5);
+  }
+
+  .sp__groupTitle {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .sp__swatches {
+    margin-top: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sp__swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding-block: 3px;
+  }
+
+  /*
+   * A 1px hairline in the current text colour, so near-background swatches
+   * (card, page, the whites) are still legible as shapes.
+   */
+  .sp__chip {
+    flex: none;
+    width: 28px;
+    height: 18px;
+    border: 1px solid var(--text);
+    border-radius: 2px;
+  }
+
+  .sp__swatchName {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * One rule per semantic colour. 37 rules serve 148 swatches, and no inline
+   * style attribute is needed — which is the whole reason this is written out.
+   */
+  [data-token="page"] { background: var(--page); }
+  [data-token="text"] { background: var(--text); }
+  [data-token="text-muted"] { background: var(--text-muted); }
+  [data-token="border"] { background: var(--border); }
+  [data-token="accent"] { background: var(--accent); }
+  [data-token="accent-mark"] { background: var(--accent-mark); }
+  [data-token="wordmark-dot"] { background: var(--wordmark-dot); }
+  [data-token="button-bg"] { background: var(--button-bg); }
+  [data-token="button-text"] { background: var(--button-text); }
+  [data-token="button-icon"] { background: var(--button-icon); }
+  [data-token="hover"] { background: var(--hover); }
+  [data-token="chip"] { background: var(--chip); }
+  [data-token="card"] { background: var(--card); }
+  [data-token="profile-bg"] { background: var(--profile-bg); }
+  [data-token="profile-text"] { background: var(--profile-text); }
+  [data-token="profile-text-muted"] { background: var(--profile-text-muted); }
+  [data-token="profile-accent"] { background: var(--profile-accent); }
+  [data-token="profile-card"] { background: var(--profile-card); }
+  [data-token="profile-border"] { background: var(--profile-border); }
+  [data-token="art-panel"] { background: var(--art-panel); }
+  [data-token="earlier-surface"] { background: var(--earlier-surface); }
+  [data-token="experience-bg"] { background: var(--experience-bg); }
+  [data-token="experience-card"] { background: var(--experience-card); }
+  [data-token="experience-text-muted"] { background: var(--experience-text-muted); }
+  [data-token="experience-border"] { background: var(--experience-border); }
+  [data-token="contact-bg"] { background: var(--contact-bg); }
+  [data-token="contact-text"] { background: var(--contact-text); }
+  [data-token="contact-text-muted"] { background: var(--contact-text-muted); }
+  [data-token="contact-border"] { background: var(--contact-border); }
+  [data-token="contact-accent"] { background: var(--contact-accent); }
+  [data-token="footer-bg"] { background: var(--footer-bg); }
+  [data-token="footer-text"] { background: var(--footer-text); }
+  [data-token="footer-text-muted"] { background: var(--footer-text-muted); }
+  [data-token="art-ink"] { background: var(--art-ink); }
+  [data-token="art-accent"] { background: var(--art-accent); }
+  [data-token="art-soft"] { background: var(--art-soft); }
+  [data-token="art-line"] { background: var(--art-line); }
+
+  /* ---- 2b · Primitive layer ------------------------------------------ */
+
+  .sp__prims {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--s-6) var(--s-5);
+    margin-top: var(--s-8);
+  }
+
+  .sp__primRamp {
+    margin-top: var(--s-2);
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  /*
+   * Each step is a full-width band so the family reads as a ladder, which is
+   * the only way a lightness-based palette can be judged. The name sits on a
+   * translucent plate rather than in the band's own colour, so it stays
+   * legible at both ends of the ramp without needing a per-step text colour.
+   */
+  .sp__primStep {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 4px 8px;
+  }
+
+  .sp__primName {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--page) 78%, transparent);
+    color: var(--text);
+    font: 11px/1.4 var(--font-mono);
+  }
+
+  [data-prim="earth-lime-66"] { background: var(--earth-lime-66); }
+  [data-prim="earth-lime-71"] { background: var(--earth-lime-71); }
+  [data-prim="earth-lime-75"] { background: var(--earth-lime-75); }
+  [data-prim="earth-lime-80"] { background: var(--earth-lime-80); }
+  [data-prim="earth-lime-81"] { background: var(--earth-lime-81); }
+  [data-prim="earth-lime-89"] { background: var(--earth-lime-89); }
+  [data-prim="earth-olive-39"] { background: var(--earth-olive-39); }
+  [data-prim="earth-olive-40"] { background: var(--earth-olive-40); }
+  [data-prim="earth-olive-49"] { background: var(--earth-olive-49); }
+  [data-prim="earth-olive-54"] { background: var(--earth-olive-54); }
+  [data-prim="earth-sage-20"] { background: var(--earth-sage-20); }
+  [data-prim="earth-sage-21"] { background: var(--earth-sage-21); }
+  [data-prim="earth-sage-27"] { background: var(--earth-sage-27); }
+  [data-prim="earth-sage-77"] { background: var(--earth-sage-77); }
+  [data-prim="earth-sage-81"] { background: var(--earth-sage-81); }
+  [data-prim="earth-sage-83"] { background: var(--earth-sage-83); }
+  [data-prim="earth-sage-87"] { background: var(--earth-sage-87); }
+  [data-prim="earth-sage-89"] { background: var(--earth-sage-89); }
+  [data-prim="earth-sage-91"] { background: var(--earth-sage-91); }
+  [data-prim="earth-sage-92"] { background: var(--earth-sage-92); }
+  [data-prim="earth-stone-15"] { background: var(--earth-stone-15); }
+  [data-prim="earth-stone-32"] { background: var(--earth-stone-32); }
+  [data-prim="earth-stone-33"] { background: var(--earth-stone-33); }
+  [data-prim="earth-stone-95"] { background: var(--earth-stone-95); }
+  [data-prim="earth-stone-96"] { background: var(--earth-stone-96); }
+  [data-prim="earth-violet-06"] { background: var(--earth-violet-06); }
+  [data-prim="earth-violet-11"] { background: var(--earth-violet-11); }
+  [data-prim="earth-violet-16"] { background: var(--earth-violet-16); }
+  [data-prim="earth-violet-20"] { background: var(--earth-violet-20); }
+  [data-prim="earth-violet-22"] { background: var(--earth-violet-22); }
+  [data-prim="earth-violet-25"] { background: var(--earth-violet-25); }
+  [data-prim="earth-violet-30"] { background: var(--earth-violet-30); }
+  [data-prim="earth-violet-37"] { background: var(--earth-violet-37); }
+  [data-prim="earth-violet-39"] { background: var(--earth-violet-39); }
+  [data-prim="earth-violet-69"] { background: var(--earth-violet-69); }
+  [data-prim="earth-violet-73"] { background: var(--earth-violet-73); }
+  [data-prim="earth-violet-78"] { background: var(--earth-violet-78); }
+  [data-prim="earth-violet-81"] { background: var(--earth-violet-81); }
+  [data-prim="earth-white"] { background: var(--earth-white); }
+  [data-prim="warm-blush-44"] { background: var(--warm-blush-44); }
+  [data-prim="warm-blush-54"] { background: var(--warm-blush-54); }
+  [data-prim="warm-blush-69"] { background: var(--warm-blush-69); }
+  [data-prim="warm-blush-75"] { background: var(--warm-blush-75); }
+  [data-prim="warm-blush-79"] { background: var(--warm-blush-79); }
+  [data-prim="warm-blush-82"] { background: var(--warm-blush-82); }
+  [data-prim="warm-blush-89"] { background: var(--warm-blush-89); }
+  [data-prim="warm-taupe-07"] { background: var(--warm-taupe-07); }
+  [data-prim="warm-taupe-11"] { background: var(--warm-taupe-11); }
+  [data-prim="warm-taupe-16"] { background: var(--warm-taupe-16); }
+  [data-prim="warm-taupe-20"] { background: var(--warm-taupe-20); }
+  [data-prim="warm-taupe-22"] { background: var(--warm-taupe-22); }
+  [data-prim="warm-taupe-28"] { background: var(--warm-taupe-28); }
+  [data-prim="warm-taupe-30"] { background: var(--warm-taupe-30); }
+  [data-prim="warm-taupe-31"] { background: var(--warm-taupe-31); }
+  [data-prim="warm-taupe-39"] { background: var(--warm-taupe-39); }
+  [data-prim="warm-taupe-40"] { background: var(--warm-taupe-40); }
+  [data-prim="warm-taupe-41"] { background: var(--warm-taupe-41); }
+  [data-prim="warm-taupe-51"] { background: var(--warm-taupe-51); }
+  [data-prim="warm-taupe-66"] { background: var(--warm-taupe-66); }
+  [data-prim="warm-taupe-74"] { background: var(--warm-taupe-74); }
+  [data-prim="warm-taupe-77"] { background: var(--warm-taupe-77); }
+  [data-prim="warm-taupe-78"] { background: var(--warm-taupe-78); }
+  [data-prim="warm-taupe-82"] { background: var(--warm-taupe-82); }
+  [data-prim="warm-taupe-86"] { background: var(--warm-taupe-86); }
+  [data-prim="warm-taupe-87"] { background: var(--warm-taupe-87); }
+  [data-prim="warm-taupe-89"] { background: var(--warm-taupe-89); }
+  [data-prim="warm-taupe-92"] { background: var(--warm-taupe-92); }
+  [data-prim="warm-taupe-97"] { background: var(--warm-taupe-97); }
+  [data-prim="warm-white"] { background: var(--warm-white); }
+
+
+  /* ---- 3 · Surfaces -------------------------------------------------- */
+
+  .sp__surfaceSet {
+    margin-top: var(--s-8);
+    padding: var(--s-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--page);
+    color: var(--text);
+  }
+
+  .sp__surface {
+    margin-top: var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--radius-sm);
+  }
+
+  .sp__surfaceLabel {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .sp__surfaceText {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+    font-size: var(--fs-body);
+  }
+
+  .sp__muted {
+    color: var(--text-muted);
+  }
+
+  .sp__accent {
+    color: var(--accent);
+  }
+
+  .sp__surfaceCard {
+    margin-top: var(--s-3);
+    padding: var(--s-4);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    font-size: var(--fs-small);
+  }
+
+  .sp__surfaceLink {
+    display: inline-block;
+    margin-top: var(--s-3);
+    font-size: var(--fs-small);
+  }
+
+  /* ---- 4 · Spacing, shape, motion ------------------------------------ */
+
+  .sp__spacing,
+  .sp__radii,
+  .sp__shadows,
+  .sp__motion {
+    margin-top: var(--s-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sp__spaceRow {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: 5px;
+  }
+
+  .sp__spaceRow .sp__code {
+    flex: none;
+    width: 7ch;
+  }
+
+  .sp__spaceBar {
+    height: 12px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  [data-space="1"] { width: var(--s-1); }
+  [data-space="2"] { width: var(--s-2); }
+  [data-space="3"] { width: var(--s-3); }
+  [data-space="4"] { width: var(--s-4); }
+  [data-space="5"] { width: var(--s-5); }
+  [data-space="6"] { width: var(--s-6); }
+  [data-space="7"] { width: var(--s-7); }
+  [data-space="8"] { width: var(--s-8); }
+  [data-space="9"] { width: var(--s-9); }
+  [data-space="10"] { width: var(--s-10); }
+  [data-space="11"] { width: var(--s-11); }
+  [data-space="12"] { width: var(--s-12); }
+  [data-space="13"] { width: var(--s-13); }
+  [data-space="14"] { width: var(--s-14); }
+
+  .sp__radii {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+  }
+
+  .sp__radius,
+  .sp__shadow {
+    display: grid;
+    place-items: center;
+    min-width: 132px;
+    min-height: 64px;
+    padding: var(--s-3);
+    background: var(--chip);
+  }
+
+  [data-radius="xs"] { border-radius: var(--radius-xs); }
+  [data-radius="sm"] { border-radius: var(--radius-sm); }
+  [data-radius="md"] { border-radius: var(--radius-md); }
+  [data-radius="lg"] { border-radius: var(--radius-lg); }
+  [data-radius="pill"] { border-radius: var(--radius-pill); }
+
+  .sp__shadows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8);
+    padding-block: var(--s-4);
+  }
+
+  .sp__shadow {
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+
+  [data-shadow="float"] { box-shadow: var(--shadow-float); }
+  [data-shadow="popover"] { box-shadow: var(--shadow-popover); }
+
+  .sp__motion li {
+    padding-block: 4px;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+</style>
