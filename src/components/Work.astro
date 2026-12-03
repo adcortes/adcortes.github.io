@@ -1,6 +1,7 @@
 ---
 import type { Link as ContentLink } from "../content/types";
 import { work } from "../content/work";
+import Artwork from "./Artwork.astro";
 import Bullets from "./Bullets.astro";
 import Icon from "./Icon.astro";
 import Link from "./Link.astro";
@@ -14,14 +15,14 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
   <div class="container">
     <SectionHeading number="02" title={work.label} id="work-title" class="work__heading reveal" />
 
+    {/* The artwork's modifier sits on the entry, not on the figure: the
+        illustration's motion is triggered by the whole project entry. */}
     {work.projects.map((project) => (
-      <article class="project grid-12 reveal" aria-labelledby={`project-${project.id}`}>
-        {/*
-          The illustration itself arrives with the artwork increment. Until
-          then this is the empty panel it will be drawn in: no `role="img"`
-          and no `aria-label`, because there is no picture to describe yet.
-        */}
-        <div class="project__art"></div>
+      <article
+        class={`project project--${project.artwork.id} grid-12 reveal`}
+        aria-labelledby={`project-${project.id}`}
+      >
+        <Artwork artwork={project.artwork} />
 
         <div class="project__content">
           <p class="project__meta">
@@ -102,8 +103,9 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
   }
 
   /* The panel the illustration is drawn in. It stays with its project while
-     that project scrolls (handoff §2.7); not sticky on mobile. */
-  .project__art {
+     that project scrolls (handoff §2.7); not sticky on mobile. Movement inside
+     it is kept within 8px of rest, so `overflow` never clips the picture. */
+  .project :global(.project__art) {
     grid-column: 1 / span 4;
     position: sticky;
     /* Clear of the sticky header, which would otherwise cover it. */
@@ -111,6 +113,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
     height: 228px;
     border-radius: var(--radius-sm);
     background: var(--art-panel);
+    overflow: hidden;
   }
 
   .project__content {
@@ -269,7 +272,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
 
-    .project__art {
+    .project :global(.project__art) {
       grid-column: 1;
       height: 208px;
     }
@@ -297,13 +300,15 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
       padding-top: 40px;
     }
 
-    .project__art,
+    .project :global(.project__art),
     .project__content {
       grid-column: 1;
     }
 
-    .project__art {
-      position: static;
+    /* Not sticky, but still the stage's positioning context. */
+    .project :global(.project__art) {
+      position: relative;
+      top: auto;
       height: 172px;
     }
 

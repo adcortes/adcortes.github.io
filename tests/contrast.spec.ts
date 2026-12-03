@@ -86,6 +86,16 @@ const PAIRS: readonly Pair[] = [
   { label: "Control secondary on hover fill", fg: "--text-muted", bg: "--hover", requirement: "text", documented: [5.44, 7.03, 5.15, 6.84] },
   { label: "Focus ring vs page", fg: "--accent", bg: "--page", requirement: "non-text", documented: [6.15, 10.3, 5.08, 9.45] },
   { label: "Bullet mark vs page", fg: "--accent-mark", bg: "--page", requirement: "non-text", documented: [3.57, 10.3, 3.46, 8.61] },
+  /* The illustrations' own labels — BCN / AMS, the fare, the times. Handoff
+     §4.1 has no artwork row; §4.1's "to validate" list asks for text over
+     artwork to be measured, and these four values are that measurement rather
+     than a transcription from the approved table. The artwork always draws on
+     paper, so the ratio does not change with the mode. The accent fills and
+     hairlines inside an illustration are not measured: they are decorative
+     graphics carrying nothing the text does not say. */
+  { label: "Artwork label on ticket", fg: "--art-ink", bg: "--art-ticket", requirement: "text", documented: [12.93, 12.93, 11.72, 11.72] },
+  { label: "Artwork label on paper", fg: "--art-ink", bg: "--art-paper", requirement: "text", documented: [13.52, 13.52, 12.25, 12.25] },
+  { label: "Artwork label on soft fill", fg: "--art-ink", bg: "--art-soft", requirement: "text", documented: [11.66, 11.66, 11.03, 11.03] },
   /* Decorative: the word reads without its full stop, and the tag borders
      carry no information. Measured and reported, never floored. */
   { label: "Wordmark dot vs page", fg: "--wordmark-dot", bg: "--page", requirement: "decorative", documented: [1.99, 10.3, 2.13, 8.61] },

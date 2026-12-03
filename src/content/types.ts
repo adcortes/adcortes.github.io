@@ -104,13 +104,41 @@ export type ArtworkId = "airline" | "kosmos" | "email-foundry";
 
 /**
  * A conceptual illustration drawn in HTML and CSS, never a screenshot. The
- * figure carries `role="img"` and this label as its accessible name; the
- * shapes inside it are hidden from assistive technology.
+ * figure carries `role="img"` and `label` as its accessible name; the shapes
+ * inside it are hidden from assistive technology.
+ *
+ * The few words drawn inside an illustration are visible copy like any other,
+ * so they live here rather than in the component. Each illustration carries
+ * its own, which is why this is a union and not one shape with optional
+ * fields: the airline pass has a route, the schedule has days and times, and
+ * the email frame has no text at all.
  */
-export interface Artwork {
+interface ArtworkBase {
   id: ArtworkId;
   label: string;
 }
+
+export interface AirlineArtwork extends ArtworkBase {
+  id: "airline";
+  /** Departure and arrival airport codes, shown on the pass. */
+  route: { from: string; to: string };
+  /** The fare on the stub, formatted as it is displayed. */
+  price: string;
+}
+
+export interface KosmosArtwork extends ArtworkBase {
+  id: "kosmos";
+  /** Five weekday initials. The third is drawn as the selected day. */
+  days: string[];
+  /** One time per appointment row, formatted as it is displayed. */
+  times: string[];
+}
+
+export interface EmailFoundryArtwork extends ArtworkBase {
+  id: "email-foundry";
+}
+
+export type Artwork = AirlineArtwork | KosmosArtwork | EmailFoundryArtwork;
 
 /*
  * Scannable rather than narrative: what the product is in one short

@@ -15,8 +15,10 @@
  * appearance script restores a stored palette and mode before first paint, and
  * the appearance controls set them.
  *
- * The 37 names, their four combinations and the surface re-maps below are
- * exactly the approved design. The primitives they point at are the
+ * The 39 names, their four combinations and the surface re-maps below are
+ * exactly the approved design, plus --art-paper and --art-ticket: the export
+ * writes the artwork's two paper colours as literals, and a component may not
+ * carry a hard-coded colour. The primitives they point at are the
  * consolidated set (69, down from the export's 104) — see primitives.css and
  * docs/design/handoff-status.md. No semantic name, mapping or re-map changed:
  * only the right-hand side of some mappings now names a different primitive.
@@ -104,6 +106,8 @@
   --art-accent: var(--earth-lime-75);
   --art-soft: var(--earth-stone-95);
   --art-line: var(--earth-sage-87);
+  --art-paper: var(--earth-white);
+  --art-ticket: var(--earth-stone-98);
 }
 
 /* Earth · dark */
@@ -162,6 +166,8 @@
   --art-accent: var(--earth-lime-81);
   --art-soft: var(--earth-stone-95);
   --art-line: var(--earth-sage-87);
+  --art-paper: var(--earth-white);
+  --art-ticket: var(--earth-stone-98);
 }
 
 /* Warm · light */
@@ -220,6 +226,8 @@
   --art-accent: var(--warm-blush-75);
   --art-soft: var(--warm-taupe-97);
   --art-line: var(--warm-taupe-87);
+  --art-paper: var(--warm-white);
+  --art-ticket: var(--warm-taupe-98);
 }
 
 /* Warm · dark */
@@ -278,6 +286,8 @@
   --art-accent: var(--warm-blush-75);
   --art-soft: var(--warm-taupe-97);
   --art-line: var(--warm-taupe-87);
+  --art-paper: var(--warm-white);
+  --art-ticket: var(--warm-taupe-98);
 }
 
 /*

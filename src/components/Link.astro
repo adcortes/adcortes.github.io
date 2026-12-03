@@ -12,9 +12,11 @@ import type { Link } from "../content/types";
 interface Props {
   link: Link;
   class?: string;
+  /** For the footer's icon-only marks: the label stays the accessible name. */
+  labelHidden?: boolean;
 }
 
-const { link, class: className } = Astro.props;
+const { link, class: className, labelHidden = false } = Astro.props;
 const Tag = link.href ? "a" : "span";
 ---
 
@@ -25,7 +27,7 @@ const Tag = link.href ? "a" : "span";
   rel={link.external ? "noopener" : undefined}
 >
   <slot />
-  {link.label}
+  {labelHidden ? <span class="sr-only">{link.label}</span> : link.label}
   {link.context && <span class="sr-only">: {link.context}</span>}
   {link.external && <span class="sr-only"> {ui.newTab}</span>}
   {/* Trailing decoration — the ↗ on text links and contact rows. */}

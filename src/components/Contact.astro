@@ -8,13 +8,8 @@ import SectionHeading from "./SectionHeading.astro";
  * Which glyph belongs to which destination, keyed by the link's own `id`.
  * Content names the destination; this component decides the icon, so the
  * content model never has to know the icon registry exists.
- *
- * LinkedIn and GitHub are absent on purpose: the official brand marks are not
- * in the repository yet. Their rows keep the icon's space empty rather than
- * standing a temporary glyph in it, so the labels stay aligned and nothing
- * moves when the marks land. The label is the accessible name either way.
  */
-const ROW_ICONS = { email: "email" } as const;
+const ROW_ICONS = { email: "email", linkedin: "linkedin", github: "github" } as const;
 
 const iconFor = (id?: string) =>
   id && id in ROW_ICONS ? ROW_ICONS[id as keyof typeof ROW_ICONS] : undefined;

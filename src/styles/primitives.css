@@ -27,6 +27,11 @@
  * (--earth-olive-48, --warm-taupe-55, --warm-taupe-75). Those swatches
  * advertise a palette's identity, so snapping them to a near neighbour would
  * show a colour the palette does not contain.
+ *
+ * Two more arrived with the artwork: --earth-stone-98 and --warm-taupe-98, the
+ * boarding pass's paper. The export writes it as a literal #FAFAF7 in both
+ * palettes; it is duplicated here rather than shared, for the same reason
+ * --earth-white and --warm-white are.
  */
 
 :root {
@@ -46,7 +51,7 @@
   --font-size-14: 0.875rem;
   --font-size-12: 0.75rem;
 
-  /* Earth palette · 40 values */
+  /* Earth palette · 41 values */
   --earth-lime-66: #93ac34;
   --earth-lime-71: #9dbb2f;
   --earth-lime-75: #a9c346;
@@ -73,6 +78,7 @@
   --earth-stone-33: #4d4f47;
   --earth-stone-95: #edefe7;
   --earth-stone-96: #f4f4ef;
+  --earth-stone-98: #fafaf7;
   --earth-violet-06: #141319;
   --earth-violet-11: #1d1c25;
   --earth-violet-16: #272631;
@@ -88,7 +94,7 @@
   --earth-violet-81: #cbc9d3;
   --earth-white: #ffffff;
 
-  /* Warm palette · 32 values */
+  /* Warm palette · 33 values */
   --warm-blush-44: #9a5442;
   --warm-blush-54: #b86f5b;
   --warm-blush-69: #d9998a;
@@ -120,5 +126,6 @@
   --warm-taupe-89: #e6e0da;
   --warm-taupe-92: #e9e6e0;
   --warm-taupe-97: #f4f3ee;
+  --warm-taupe-98: #fafaf7;
   --warm-white: #ffffff;
 }

@@ -133,8 +133,21 @@ test("the footer states design intent, credits and profile links", async ({ page
   const social = site.locator("ul a");
   await expect(social).toHaveCount(footer.social.length);
   for (const [index, link] of footer.social.entries()) {
-    await expect(social.nth(index)).toHaveAttribute("href", link.href!);
-    await expect(social.nth(index)).toHaveAccessibleName(new RegExp(`^${link.label}`));
+    const mark = social.nth(index);
+    await expect(mark).toHaveAttribute("href", link.href!);
+    await expect(mark).toHaveAccessibleName(new RegExp(`^${link.label}`));
+
+    /* Icon-only, the one approved exception to pairing every icon with visible
+       text: the brand mark shows and the label becomes the accessible name.
+       A target with no visible text has to be sized deliberately. */
+    await expect(mark.locator("svg")).toHaveCount(1);
+    /* sr-only is clipped rather than display:none, so it is measured, not
+       asked whether it is visible. */
+    const label = (await mark.getByText(link.label, { exact: true }).boundingBox())!;
+    expect(Math.max(label.width, label.height)).toBeLessThanOrEqual(1);
+
+    const box = (await mark.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
 });
 

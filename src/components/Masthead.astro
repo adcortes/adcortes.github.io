@@ -10,6 +10,8 @@ import Link from "./Link.astro";
 /* The CV is first by the shape of the content model; the rest are the profile
    links, which the design draws differently. */
 const [cv, ...profileLinks] = masthead.actions;
+
+const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
 ---
 
 {/*
@@ -47,11 +49,12 @@ const [cv, ...profileLinks] = masthead.actions;
           <Icon name="download" />
         </Link>
       )}
-      {/* LinkedIn and GitHub have no brand marks yet, so these are label-only
-          until the official glyphs land. The label is the accessible name
-          either way. */}
       {profileLinks.map((link) => (
-        <Link link={link} class="icon-link" />
+        <Link link={link} class="icon-link">
+          {link.id && link.id in PROFILE_ICONS && (
+            <Icon name={PROFILE_ICONS[link.id as keyof typeof PROFILE_ICONS]} />
+          )}
+        </Link>
       ))}
     </div>
   </div>
@@ -207,6 +210,18 @@ const [cv, ...profileLinks] = masthead.actions;
   .actions :global(a.icon-link:hover) {
     color: var(--accent);
     border-bottom-color: currentColor;
+  }
+
+  .actions :global(.icon-link svg) {
+    flex: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  /* The mark lifts 1px under the pointer (handoff §3). */
+  @media (prefers-reduced-motion: no-preference) {
+    .actions :global(a.icon-link:hover svg) {
+      transform: translateY(-1px);
+    }
   }
 
   @media (max-width: 1023px) {

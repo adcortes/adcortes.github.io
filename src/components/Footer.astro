@@ -1,6 +1,9 @@
 ---
 import { footer, wordmark } from "../content/site";
+import Icon from "./Icon.astro";
 import Link from "./Link.astro";
+
+const MARKS = { linkedin: "linkedin", github: "github" } as const;
 
 const { accessibility } = footer;
 ---
@@ -31,13 +34,17 @@ const { accessibility } = footer;
 
     {/*
       Icon-only, the one approved exception to pairing every icon with visible
-      text (docs/design/handoff-status.md). The official brand marks are a
-      Phase 3 asset, so until they land the label shows — it is the accessible
-      name in both states.
+      text (docs/design/handoff-status.md). The label is the accessible name.
     */}
     <ul class="site-footer__social">
       {footer.social.map((link) => (
-        <li><Link link={link} class="site-footer__mark" /></li>
+        <li>
+          <Link link={link} class="site-footer__mark" labelHidden>
+            {link.id && link.id in MARKS && (
+              <Icon name={MARKS[link.id as keyof typeof MARKS]} size={20} />
+            )}
+          </Link>
+        </li>
       ))}
     </ul>
   </div>
@@ -90,20 +97,28 @@ const { accessibility } = footer;
     max-width: 34ch;
   }
 
+  /* The 44px targets are wider than their glyphs, so the trailing slack is
+     pulled back and the last mark still lines up with the container edge. */
   .site-footer__social {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-5);
+    gap: var(--s-2);
+    margin-right: -12px;
   }
 
-  /* 44px targets: these are the smallest things in the footer. */
+  /* 44px square: with the label hidden there is no text to size these. */
   .site-footer__social :global(.site-footer__mark) {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    color: var(--text-muted);
     text-decoration: none;
+  }
+
+  .site-footer__social :global(a.site-footer__mark:hover) {
+    color: var(--accent);
   }
 
   .site-footer__byline :global(a),
@@ -124,6 +139,11 @@ const { accessibility } = footer;
 
     .site-footer__access {
       max-width: none;
+    }
+
+    .site-footer__social {
+      margin-right: 0;
+      margin-left: -12px;
     }
   }
 

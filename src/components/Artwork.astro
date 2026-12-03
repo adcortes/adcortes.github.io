@@ -1,0 +1,507 @@
+---
+/*
+ * The three project illustrations, drawn in HTML and CSS rather than shipped
+ * as images: they recolour with the palette through the --art-* tokens and
+ * stay crisp at any density.
+ *
+ * The figure is the panel. Work.astro places and sizes it; everything inside
+ * belongs here. The shapes are aria-hidden, so `label` on the figure is the
+ * only thing a screen reader gets — the illustrations carry nothing the
+ * surrounding text does not already say.
+ *
+ * Labels are set in --fs-artwork, which is deliberately not multiplied by the
+ * text-size control: a picture does not grow with the body copy.
+ */
+import type { Artwork } from "../content/types";
+
+interface Props {
+  artwork: Artwork;
+}
+
+const { artwork } = Astro.props;
+---
+
+<figure class={`project__art art art--${artwork.id}`} role="img" aria-label={artwork.label}>
+  {artwork.id === "airline" && (
+    <div class="art__stage" aria-hidden="true">
+      <div class="pass__outline"></div>
+      {/* The shadow sits on a wrapper so it follows the notches the mask cuts. */}
+      <div class="pass__lift">
+        <div class="pass__ticket">
+          <div class="pass__main">
+            <p class="pass__route">
+              <span class="pass__dot"></span>
+              <span>{artwork.route.from}</span>
+              <span class="pass__line"></span>
+              <span class="pass__plane"></span>
+              <span class="pass__line"></span>
+              <span>{artwork.route.to}</span>
+            </p>
+            <span class="pass__bar"></span>
+          </div>
+          <span class="pass__perf"></span>
+          <div class="pass__stub">
+            <span class="pass__price">{artwork.price}</span>
+            <span class="pass__cta"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {artwork.id === "kosmos" && (
+    <div class="art__stage art__paper" aria-hidden="true">
+      <div class="week__days">
+        <span class="week__mark"></span>
+        {artwork.days.map((day, index) => (
+          <span class={`week__day${index === 2 ? " week__day--selected" : ""}`}>{day}</span>
+        ))}
+      </div>
+      <div class="week__slots">
+        <span class="week__selection"></span>
+        {artwork.times.map((time, index) => (
+          <p class="week__slot">
+            <span>{time}</span>
+            <span class={`week__bar${index === 2 ? " week__bar--short" : ""}`}></span>
+          </p>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {artwork.id === "email-foundry" && (
+    <div class="art__stage" aria-hidden="true">
+      <div class="email__frame art__paper">
+        <span class="email__logo"></span>
+        <span class="email__hero"></span>
+        <span class="email__slot"></span>
+        <span class="email__cols">
+          <span class="email__col"></span>
+          <span class="email__col"></span>
+        </span>
+        <span class="email__button"></span>
+      </div>
+      <div class="email__module">
+        <span class="email__module-image"></span>
+        <span class="email__module-text"><span></span><span></span></span>
+      </div>
+    </div>
+  )}
+</figure>
+
+<style>
+  .art__stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  .art__paper {
+    background: var(--art-paper);
+    border: 1px solid var(--art-line);
+    color: var(--art-ink);
+  }
+
+  /* --- Airline: a boarding pass with its outline behind it (handoff §2.7.1).
+     Sized in whole pixels, with no scale(), so the labels stay at 12px. */
+  .art--airline .art__stage {
+    width: 240px;
+    height: 66px;
+    transform: translate(-50%, -42%);
+  }
+
+  .pass__outline {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--art-ink);
+    opacity: 0.35;
+    transform: translate(5px, -15px) rotate(4deg);
+  }
+
+  .pass__lift {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(0 8px 10px rgb(20 18 30 / 0.22));
+  }
+
+  .pass__ticket {
+    --notch-x: calc(100% - 64px);
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    border-radius: var(--radius-md);
+    background: var(--art-ticket);
+    color: var(--art-ink);
+    /* The two notches are holes cut through the ticket at the perforation, so
+       the panel shows through them — not semicircles drawn on top. */
+    -webkit-mask:
+      radial-gradient(circle at var(--notch-x) 0, transparent 5px, #000 6px),
+      radial-gradient(circle at var(--notch-x) 100%, transparent 5px, #000 6px);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle at var(--notch-x) 0, transparent 5px, #000 6px),
+      radial-gradient(circle at var(--notch-x) 100%, transparent 5px, #000 6px);
+    mask-composite: intersect;
+    transform: rotate(-3deg);
+  }
+
+  .pass__main {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .pass__route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-artwork);
+    line-height: 1;
+  }
+
+  .pass__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--art-accent);
+  }
+
+  .pass__line {
+    flex: 1;
+    height: 1px;
+    background: var(--art-line);
+  }
+
+  .pass__plane {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    background: var(--art-ink);
+    rotate: 45deg;
+  }
+
+  .pass__bar {
+    width: 76%;
+    height: 6px;
+    border-radius: var(--radius-xs);
+    background: var(--art-line);
+  }
+
+  .pass__perf {
+    width: 0;
+    margin: 10px 0;
+    border-left: 1px dashed var(--art-line);
+  }
+
+  .pass__stub {
+    flex: none;
+    width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pass__price {
+    font-family: var(--font-mono);
+    font-size: var(--fs-artwork);
+    line-height: 1;
+    opacity: 0.75;
+  }
+
+  .pass__cta {
+    width: 34px;
+    height: 16px;
+    border-radius: var(--radius-xs);
+    background: var(--art-accent);
+  }
+
+  /* --- Kosmos: a weekly schedule, one day and one appointment selected ----- */
+  .art--kosmos .art__stage {
+    width: 224px;
+    padding: 14px 16px;
+    border-radius: 5px;
+    transform: translate(-50%, -50%);
+  }
+
+  .week__days {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-artwork);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .week__day {
+    position: relative;
+    padding: 6px 0;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--art-line);
+  }
+
+  .week__day--selected {
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  /* One column wide, parked on the third day. The 20px is the four 5px gaps. */
+  .week__mark {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    left: calc((100% - 20px) / 5 * 2 + 10px);
+    width: calc((100% - 20px) / 5);
+    border-radius: var(--radius-xs);
+    background: var(--art-accent);
+  }
+
+  .week__slots {
+    position: relative;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .week__slot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-xs);
+    background: var(--art-soft);
+    font-family: var(--font-mono);
+    font-size: var(--fs-artwork);
+    line-height: 1;
+  }
+
+  .week__bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--art-line);
+  }
+
+  .week__bar--short {
+    flex: none;
+    width: 60%;
+  }
+
+  .week__selection {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 34px;
+    height: 28px;
+    border-radius: var(--radius-xs);
+    border: 2px solid var(--art-ink);
+  }
+
+  /* --- Email Foundry: a modular email with one module lifted out ----------- */
+  .art--email-foundry .art__stage {
+    width: 236px;
+    height: 192px;
+    transform: translate(-50%, -50%);
+  }
+
+  .email__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 148px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .email__logo {
+    width: 44px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--art-ink);
+  }
+
+  .email__hero {
+    height: 50px;
+    border-radius: 2px;
+    background: var(--art-soft);
+  }
+
+  .email__slot {
+    height: 34px;
+    border-radius: 2px;
+    border: 2px dashed var(--art-line);
+  }
+
+  .email__cols {
+    display: flex;
+    gap: 6px;
+  }
+
+  .email__col {
+    flex: 1;
+    height: 26px;
+    border-radius: 2px;
+    background: var(--art-soft);
+  }
+
+  .email__button {
+    width: 60px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--art-accent);
+  }
+
+  .email__module {
+    position: absolute;
+    left: 100px;
+    top: 82px;
+    width: 128px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 2px;
+    background: var(--art-paper);
+    border: 2px solid var(--art-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .email__module-image {
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--art-ink);
+  }
+
+  .email__module-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .email__module-text span {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--art-line);
+  }
+
+  .email__module-text span + span {
+    width: 70%;
+    background: var(--art-soft);
+  }
+
+  /*
+   * Motion (handoff §2.7.1 and §3). The trigger is the whole project entry,
+   * not the figure: pointing at the title, or tabbing to a link inside the
+   * project, plays it too. Only transform and opacity move, and never further
+   * than 8px, so nothing is clipped by the panel's overflow.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Returning to rest is quicker than leaving it, and has no delay. */
+    .pass__ticket,
+    .pass__outline {
+      transition: transform 0.4s var(--ease-out);
+    }
+
+    .week__selection,
+    .week__mark,
+    .email__module,
+    .email__slot {
+      transition:
+        transform var(--dur-art) var(--ease-out),
+        opacity 0.4s ease,
+        border-color 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      /* The ticket straightens and drops; its outline rises 60ms later, so the
+         two read as a cause and a reaction rather than one rigid object. */
+      :global(.project--airline:is(:hover, :focus-within)) .pass__ticket {
+        transform: translateY(8px) rotate(0deg);
+        transition: transform 0.6s var(--ease-out);
+      }
+
+      :global(.project--airline:is(:hover, :focus-within)) .pass__outline {
+        transform: translate(5px, -23px) rotate(4deg);
+        transition: transform 0.5s var(--ease-out) 60ms;
+      }
+
+      :global(.project--kosmos:is(:hover, :focus-within)) .week__selection {
+        transform: translateY(34px);
+      }
+
+      :global(.project--kosmos:is(:hover, :focus-within)) .week__mark {
+        transform: translateX(calc(100% + 5px));
+      }
+
+      :global(.project--email-foundry:is(:hover, :focus-within)) .email__module {
+        transform: translate(-90px, -1px);
+        border-color: var(--art-line);
+      }
+
+      :global(.project--email-foundry:is(:hover, :focus-within)) .email__slot {
+        opacity: 0;
+      }
+    }
+
+    /*
+     * Touch: there is no hover to wait for, so each illustration plays once
+     * when its project is revealed and then stays put. No loop, no reverse.
+     * [data-revealed] is the scroll reveal's own flag, so the movement lands
+     * with the entry rather than being timed separately.
+     */
+    @media (hover: none) {
+      :global(.project--airline[data-revealed]) .pass__ticket {
+        transform: translateY(8px) rotate(0deg);
+        transition: transform 0.6s var(--ease-out) 0.35s;
+      }
+
+      :global(.project--airline[data-revealed]) .pass__outline {
+        transform: translate(5px, -23px) rotate(4deg);
+        transition: transform 0.5s var(--ease-out) 0.41s;
+      }
+
+      :global(.project[data-revealed]) .week__selection,
+      :global(.project[data-revealed]) .week__mark,
+      :global(.project[data-revealed]) .email__module,
+      :global(.project[data-revealed]) .email__slot {
+        transition-delay: 0.35s;
+      }
+
+      :global(.project--kosmos[data-revealed]) .week__selection {
+        transform: translateY(34px);
+      }
+
+      :global(.project--kosmos[data-revealed]) .week__mark {
+        transform: translateX(calc(100% + 5px));
+      }
+
+      :global(.project--email-foundry[data-revealed]) .email__module {
+        transform: translate(-90px, -1px);
+        border-color: var(--art-line);
+      }
+
+      :global(.project--email-foundry[data-revealed]) .email__slot {
+        opacity: 0;
+      }
+    }
+  }
+</style>

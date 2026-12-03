@@ -38,6 +38,8 @@ export const work: WorkSection = {
       artwork: {
         id: "airline",
         label: "Illustration: a boarding pass from Barcelona to Amsterdam, with its outline behind it",
+        route: { from: "BCN", to: "AMS" },
+        price: "€148",
       },
     },
     {
@@ -73,6 +75,8 @@ export const work: WorkSection = {
       artwork: {
         id: "kosmos",
         label: "Illustration: a weekly appointment schedule with one day and one appointment selected",
+        days: ["M", "T", "W", "T", "F"],
+        times: ["09:30", "10:15", "11:00"],
       },
     },
     {
