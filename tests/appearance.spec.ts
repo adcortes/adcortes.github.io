@@ -6,15 +6,13 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { format, resolveTokens } from "./support/contrast";
 
 /*
- * Preferences are seeded through the test context, because no production API
- * writes them yet. Ordering against the CSP meta and the generated hash belong
- * to tests/csp.spec.ts.
+ * Restoring a preference, and the controls that set one. Preferences are
+ * seeded through the test context where a test needs to start from a stored
+ * value rather than from a control. Ordering against the CSP meta and the
+ * generated hash belong to tests/csp.spec.ts.
  */
 
 const DIST = resolve(process.cwd(), "dist");
-
-/** The appearance script as emitted: attributes in [1], its source text in [2]. */
-const SCRIPT = /<script([^>]*)>([\s\S]*?adc:palette[\s\S]*?)<\/script>/;
 
 const DEFAULTS = { palette: "earth", mode: "light", ts: "1" } as const;
 
@@ -86,13 +84,47 @@ test("the appearance logic is not published as a fetchable asset", async ({ requ
   expect(await readdir(DIST)).not.toContain("scripts");
 });
 
-test("initialization never writes to storage", async ({ request }) => {
-  const html = await (await request.get("/")).text();
-  const source = SCRIPT.exec(html)![2]!;
+/*
+ * D12 behaviourally rather than textually. The appearance controls now live in
+ * the same file as the restore, because the storage keys, the three allowlists
+ * and the text-size steps are one contract and a second file would be a second
+ * copy of it (D14). So "the source contains no setItem" no longer says
+ * anything: what matters is that nothing is written until a visitor chooses
+ * something, and that is what this watches.
+ */
+test("nothing is written to storage before a visitor chooses anything", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    const writes: string[] = [];
+    (window as unknown as { __writes: string[] }).__writes = writes;
 
-  expect(source).not.toContain("setItem");
-  expect(source).not.toContain("removeItem");
-  expect(source).not.toContain("localStorage.clear");
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      writes.push(`${key}=${value}`);
+      return setItem.call(this, key, value);
+    };
+    const removeItem = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (key) {
+      writes.push(`remove ${key}`);
+      return removeItem.call(this, key);
+    };
+    const clear = Storage.prototype.clear;
+    Storage.prototype.clear = function () {
+      writes.push("clear");
+      return clear.call(this);
+    };
+  });
+
+  await page.goto("/");
+  /* Reflecting the restored state onto the controls happens at
+     DOMContentLoaded; nothing may be persisted there either. */
+  await expect(page.locator("html")).toHaveAttribute("data-appearance-ready", "");
+
+  expect(await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes)).toEqual(
+    [],
+  );
 });
 
 test("with nothing stored the page is Earth Light at 100%", async ({ page }) => {
@@ -385,4 +417,278 @@ test("no observed frame with paintable content showed the wrong appearance", asy
     "every observed frame with paintable content must already be warm/dark/1.375 — " +
       samples.map((entry) => `${entry.hasBody ? "body" : "nobody"} ${tuple(entry)}`).join(" | "),
   ).toEqual(["warm/dark/1.375"]);
+});
+
+/*
+ * The controls (handoff §2.14–2.16).
+ *
+ * They are gated on [data-appearance-ready], which the script sets only after
+ * it has reflected the restored state onto them — so a visible control is
+ * always a control showing the truth.
+ */
+
+const MODE_TOGGLE = "[data-mode-toggle]";
+const PALETTE_TOGGLE = "[data-palette-toggle]";
+const POPOVER = "[data-palette-popover]";
+
+test.describe("the appearance controls", () => {
+  test("the light/dark button applies, reflects and persists the mode", async ({ page }) => {
+    await page.goto("/");
+
+    const toggle = page.locator(MODE_TOGGLE);
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAccessibleName("Dark mode");
+
+    await toggle.click();
+
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:mode"))).toBe("dark");
+
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:mode"))).toBe("light");
+  });
+
+  test("the text-size pill steps, resets, announces and persists", async ({ page }) => {
+    await page.goto("/");
+
+    const decrease = page.locator('[data-ts="decrease"]');
+    const reset = page.locator('[data-ts="reset"]');
+    const increase = page.locator('[data-ts="increase"]');
+    const status = page.locator("[data-ts-status]");
+
+    await expect(reset).toHaveText("100%");
+    await expect(reset).toHaveAccessibleName("Reset text size (currently 100%)");
+
+    await increase.click();
+    await expect(reset).toHaveText("113%");
+    await expect(reset).toHaveAccessibleName("Reset text size (currently 113%)");
+    await expect(status).toHaveText("Text size 113%");
+    await expect(page.locator("body")).toHaveCSS("font-size", "18px");
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:ts"))).toBe("1.125");
+
+    await decrease.click();
+    await decrease.click();
+    await expect(reset).toHaveText("88%");
+    await expect(page.locator("body")).toHaveCSS("font-size", "14px");
+
+    await reset.click();
+    await expect(reset).toHaveText("100%");
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:ts"))).toBe("1");
+  });
+
+  test("the pill's ends disable, and keep focus inside the control", async ({ page }) => {
+    await page.goto("/");
+
+    const reset = page.locator('[data-ts="reset"]');
+    const increase = page.locator('[data-ts="increase"]');
+    const decrease = page.locator('[data-ts="decrease"]');
+
+    /* Three steps up from 100% is the top of the scale. */
+    await increase.click();
+    await increase.click();
+    await expect(increase).toBeEnabled();
+    await increase.click();
+
+    await expect(increase).toBeDisabled();
+    await expect(reset).toHaveText("138%");
+    /* A disabled button cannot hold focus, and the document would otherwise
+       take it — dropping a keyboard visitor back to the top of the page. */
+    await expect(reset).toBeFocused();
+
+    await decrease.click();
+    await expect(increase).toBeEnabled();
+
+    /* 125% down to the 88% floor. */
+    for (let step = 0; step < 3; step += 1) await decrease.click();
+    await expect(decrease).toBeDisabled();
+    await expect(reset).toBeFocused();
+  });
+
+  test("a restored preference is what the controls show", async ({ page, context }) => {
+    await seed(context, { "adc:palette": "warm", "adc:mode": "dark", "adc:ts": "1.25" });
+    await page.goto("/");
+
+    await expect(page.locator(MODE_TOGGLE)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-ts="reset"]')).toHaveText("125%");
+    await expect(page.locator(PALETTE_TOGGLE)).toHaveAccessibleName(
+      "Colour palette: Warm Editorial",
+    );
+    await expect(page.locator('[data-palette-option][value="warm"]')).toBeChecked();
+  });
+
+  test("the palette selector applies, renames its button and persists", async ({ page }) => {
+    await page.goto("/");
+
+    const toggle = page.locator(PALETTE_TOGGLE);
+    await expect(toggle).toHaveAccessibleName("Colour palette: Earth");
+
+    await toggle.click();
+    await expect(page.locator(POPOVER)).toBeVisible();
+
+    /* The radio itself is off-screen by design; the bordered row is the target
+       a visitor hits, and clicking it is what checks the input. */
+    await page.locator(".palette-option").nth(1).click();
+
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "warm");
+    await expect(toggle).toHaveAccessibleName("Colour palette: Warm Editorial");
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:palette"))).toBe("warm");
+  });
+
+  test("a chosen appearance survives a reload", async ({ page }) => {
+    await page.goto("/");
+
+    await page.locator(MODE_TOGGLE).click();
+    await page.locator('[data-ts="increase"]').click();
+    await page.locator(PALETTE_TOGGLE).click();
+    await page.locator(".palette-option").nth(1).click();
+
+    await page.reload();
+
+    expect(await applied(page)).toMatchObject({ palette: "warm", mode: "dark", ts: "1.125" });
+    await expect(page.locator(MODE_TOGGLE)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-ts="reset"]')).toHaveText("113%");
+  });
+
+  test("the swatches draw both palettes at once, from tokens", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(PALETTE_TOGGLE).click();
+
+    /* The point of the swatch tokens: the Warm strip shows Warm's colours
+       while Earth is the palette in use, which no semantic role can express. */
+    const [earth, warm] = await page.evaluate(() => {
+      const strip = (selector: string) =>
+        [...document.querySelectorAll(`${selector} span`)].map(
+          (span) => getComputedStyle(span).backgroundColor,
+        );
+      return [strip(".swatches--earth"), strip(".swatches--warm")];
+    });
+
+    expect(earth).toHaveLength(5);
+    expect(warm).toHaveLength(5);
+    expect(new Set(earth).size).toBe(5);
+    expect(new Set(warm).size).toBe(5);
+    /* No swatch is transparent, which is what a dropped `style` attribute or a
+       missing token would leave behind. */
+    for (const colour of [...earth, ...warm]) {
+      expect(colour).toMatch(/^rgb\(/);
+      expect(colour).not.toBe("rgba(0, 0, 0, 0)");
+    }
+    expect(earth).not.toEqual(warm);
+  });
+});
+
+test.describe("the palette popover's keyboard and focus behaviour", () => {
+  test("opens with the selected option focused and closes on Escape", async ({ page }) => {
+    await page.goto("/");
+
+    const toggle = page.locator(PALETTE_TOGGLE);
+    await toggle.click();
+
+    const checked = page.locator("[data-palette-option]:checked");
+    await expect(checked).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(POPOVER)).toBeHidden();
+    /* The platform returns focus to the invoker. */
+    await expect(toggle).toBeFocused();
+  });
+
+  test("the close button dismisses it and returns focus", async ({ page }) => {
+    await page.goto("/");
+
+    await page.locator(PALETTE_TOGGLE).click();
+    await page.getByRole("button", { name: "Close colour palette" }).click();
+
+    await expect(page.locator(POPOVER)).toBeHidden();
+    await expect(page.locator(PALETTE_TOGGLE)).toBeFocused();
+  });
+
+  test("a click outside dismisses it", async ({ page }) => {
+    await page.goto("/");
+
+    await page.locator(PALETTE_TOGGLE).click();
+    await expect(page.locator(POPOVER)).toBeVisible();
+
+    await page.locator("h1").click();
+    await expect(page.locator(POPOVER)).toBeHidden();
+  });
+
+  test("tabbing out dismisses it without pulling focus back", async ({ page }) => {
+    await page.goto("/");
+
+    await page.locator(PALETTE_TOGGLE).click();
+    await expect(page.locator(POPOVER)).toBeVisible();
+
+    await page.locator("h1").evaluate((heading) => {
+      heading.setAttribute("tabindex", "-1");
+      (heading as HTMLElement).focus();
+    });
+
+    await expect(page.locator(POPOVER)).toBeHidden();
+    /* Hiding a popover restores focus to its invoker only while it still holds
+       focus. Focus has already left, so it must stay where the visitor put it. */
+    await expect(page.locator("h1")).toBeFocused();
+  });
+
+  test("the invoker's expanded state is in the accessibility tree", async ({ page }) => {
+    await page.goto("/");
+
+    /*
+     * `popovertarget` gives the button its expanded state without a DOM
+     * attribute, so this reads the accessibility tree rather than the markup.
+     * Nothing in the page sets aria-expanded, and nothing should.
+     */
+    const client = await page.context().newCDPSession(page);
+    await client.send("DOM.enable");
+    await client.send("Accessibility.enable");
+
+    const expanded = async () => {
+      const { root } = (await client.send("DOM.getDocument", { depth: -1 })) as unknown as {
+        root: { nodeId: number };
+      };
+      const { nodeId } = (await client.send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: PALETTE_TOGGLE,
+      })) as unknown as { nodeId: number };
+      const { nodes } = (await client.send("Accessibility.getPartialAXTree", {
+        nodeId,
+      })) as unknown as {
+        nodes: {
+          role?: { value: string };
+          properties?: { name: string; value: { value: unknown } }[];
+        }[];
+      };
+      const button = nodes.find((node) => node.role?.value === "button");
+      const property = button?.properties?.find((entry) => entry.name === "expanded");
+      return { expanded: property?.value.value, hasPopup: button?.properties?.find((entry) => entry.name === "hasPopup")?.value.value };
+    };
+
+    expect(await expanded()).toEqual({ expanded: false, hasPopup: "dialog" });
+
+    await page.locator(PALETTE_TOGGLE).click();
+    expect(await expanded()).toEqual({ expanded: true, hasPopup: "dialog" });
+
+    await client.detach();
+    await expect(page.locator(PALETTE_TOGGLE)).not.toHaveAttribute("aria-expanded");
+  });
+});
+
+test.describe("without JavaScript the controls are absent, not inert", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no appearance control is rendered", async ({ page }) => {
+    await page.goto("/");
+
+    for (const selector of [
+      MODE_TOGGLE,
+      PALETTE_TOGGLE,
+      '[data-ts="increase"]',
+      "[data-back-to-top]",
+    ]) {
+      await expect(page.locator(selector), selector).toBeHidden();
+    }
+  });
 });

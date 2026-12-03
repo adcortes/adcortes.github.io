@@ -22,13 +22,13 @@ const iconFor = (id?: string) =>
 
 <section class="section" id="contact" data-surface="contact" aria-labelledby="contact-title">
   <div class="container grid-12 contact">
-    <div class="contact__text">
+    <div class="contact__text reveal">
       <SectionHeading number="04" title={contact.label} id="contact-title" />
       <p class="contact__lead">{contact.lead}</p>
       <p class="contact__note">{contact.note}</p>
     </div>
 
-    <ul class="contact__links">
+    <ul class="contact__links reveal">
       {contact.links.map((link) => (
         <li>
           {/* Icon slot, then the label Link renders itself, then the ↗ pushed right. */}
@@ -109,6 +109,13 @@ const iconFor = (id?: string) =>
   .contact__links :global(.contact__arrow) {
     margin-left: auto;
     display: inline-flex;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact__links :global(a.contact__row:hover .contact__arrow) {
+      transform: translate(2px, -2px);
+    }
   }
 
   .contact__links :global(a.contact__row:hover) {

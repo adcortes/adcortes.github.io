@@ -5,9 +5,9 @@ import SectionHeading from "./SectionHeading.astro";
 
 <section class="section" id="profile" data-surface="profile" aria-labelledby="profile-title">
   <div class="container grid-12 profile">
-    <SectionHeading number="01" title={profile.label} id="profile-title" class="profile__heading" />
+    <SectionHeading number="01" title={profile.label} id="profile-title" class="profile__heading reveal" />
 
-    <div class="profile__body">
+    <div class="profile__body reveal">
       <p class="statement">
         {profile.statement.lead} <span class="statement__accent">{profile.statement.accent}</span>
       </p>
@@ -16,7 +16,7 @@ import SectionHeading from "./SectionHeading.astro";
       </div>
     </div>
 
-    <aside class="glance" aria-label={profile.glanceLabel}>
+    <aside class="glance reveal" aria-label={profile.glanceLabel}>
       <dl>
         {profile.glance.map((item) => (
           <div class="glance__item">

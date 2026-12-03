@@ -254,3 +254,44 @@ export interface SiteMeta {
   description: string;
   skipLinkLabel: string;
 }
+
+/** One choice in the palette selector. `id` is the value stored and applied. */
+export interface PaletteOption {
+  id: string;
+  label: string;
+}
+
+/**
+ * The appearance controls' copy. Mostly accessible names, which are visible
+ * copy by this project's rules.
+ *
+ * Two strings are templates carrying `{value}`: the appearance script fills
+ * them at runtime, reading them from `data-` attributes the components write,
+ * so no label is ever duplicated in JavaScript.
+ */
+export interface AppearanceLabels {
+  /** Group name for the segmented text-size control. Visible inside the menu. */
+  textSize: string;
+  textSmaller: string;
+  textLarger: string;
+  /** Template · "Reset text size (currently {value})". */
+  textReset: string;
+  /** Template · the polite announcement, "Text size {value}". */
+  textAnnouncement: string;
+  /** The light/dark button. Its pressed state says which mode is active. */
+  mode: string;
+  palette: {
+    /** Template · "Colour palette: {value}", the floating button's name. */
+    toggle: string;
+    /** The popover's own heading, and its accessible name. */
+    title: string;
+    /** The radio group's legend, visually hidden. */
+    legend: string;
+    close: string;
+    /** Points at the light/dark control, which lives in the header. */
+    hint: string;
+    options: PaletteOption[];
+  };
+  /** The floating control's accessible name: it carries no visible text. */
+  backToTop: string;
+}

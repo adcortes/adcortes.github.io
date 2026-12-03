@@ -1,6 +1,13 @@
 import { email, github, linkedin } from "./profile";
 import type { Link } from "./types";
-import type { FooterContent, NavItem, SiteMeta, UiLabels, Wordmark } from "./types";
+import type {
+  AppearanceLabels,
+  FooterContent,
+  NavItem,
+  SiteMeta,
+  UiLabels,
+  Wordmark,
+} from "./types";
 
 /*
  * `lang` drives <html lang>. It is a single value so that adding Spanish,
@@ -29,6 +36,38 @@ export const ui: UiLabels = {
   menuClose: "Close menu",
   masthead: "Introduction",
   newTab: "(opens in a new tab)",
+};
+
+/*
+ * Appearance controls (handoff §2.14–2.16). Every accessible name is quoted
+ * from the handoff.
+ *
+ * The palette option ids are the stored and applied values, so they are the
+ * same two strings the appearance script validates against — "earth" and
+ * "warm". Their labels are the palette names as the design writes them.
+ *
+ * No EN/ES entry: the language control is not built while there is one
+ * language. See docs/design/handoff-status.md.
+ */
+export const appearance: AppearanceLabels = {
+  textSize: "Text size",
+  textSmaller: "Decrease text size",
+  textLarger: "Increase text size",
+  textReset: "Reset text size (currently {value})",
+  textAnnouncement: "Text size {value}",
+  mode: "Dark mode",
+  palette: {
+    toggle: "Colour palette: {value}",
+    title: "Colour palette",
+    legend: "Choose a colour palette",
+    close: "Close colour palette",
+    hint: "Light / dark is set in the header.",
+    options: [
+      { id: "earth", label: "Earth" },
+      { id: "warm", label: "Warm Editorial" },
+    ],
+  },
+  backToTop: "Back to top",
 };
 
 /*

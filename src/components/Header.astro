@@ -1,44 +1,84 @@
 ---
 import { nav, ui, wordmark } from "../content/site";
+import AppearanceControls from "./AppearanceControls.astro";
 import Icon from "./Icon.astro";
 
 /*
  * Keep one nav to avoid duplicate tab stops across breakpoints.
+ *
+ * The bar's children share one `order` scale, because on mobile the appearance
+ * controls dissolve into it (`display: contents`) and take two of its places.
+ *
+ *   desktop          0 wordmark · 1 navigation · 2 controls
+ *   tablet           0 wordmark · 1 controls · 2 menu button · 3 navigation
+ *   mobile           0 wordmark · 1 mode toggle · 2 menu button ·
+ *                    3 navigation · 4 text size
+ *
+ * Desktop keeps everything on one row; below 1024px the navigation takes a row
+ * of its own, and below 640px the text-size pill takes another.
+ * AppearanceControls.astro owns the places its own elements occupy.
  */
 ---
 
-<header class="site-header container">
-  <div class="site-header__bar">
-    <a class="wordmark" href="#top" aria-label={wordmark.label}>
-      {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
-    </a>
+<header class="site-header" data-site-header>
+  {/* Full-bleed, so the sticky background covers the viewport beyond the
+      container; the hairline below still stops at the gutter. */}
+  <div class="site-header__inner container">
+    <div class="site-header__bar" data-header-bar>
+      <a class="wordmark" href="#top" aria-label={wordmark.label}>
+        {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+      </a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      data-menu-toggle
-      aria-expanded="false"
-      aria-controls="primary-nav"
-      aria-label={ui.menuOpen}
-      data-label-open={ui.menuOpen}
-      data-label-close={ui.menuClose}
-    >
-      <span class="menu-toggle__open"><Icon name="menu" size={20} /></span>
-      <span class="menu-toggle__close"><Icon name="close" /></span>
-    </button>
+      <button
+        type="button"
+        class="menu-toggle"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label={ui.menuOpen}
+        data-label-open={ui.menuOpen}
+        data-label-close={ui.menuClose}
+      >
+        <span class="menu-toggle__open"><Icon name="menu" size={20} /></span>
+        <span class="menu-toggle__close"><Icon name="close" /></span>
+      </button>
 
-    <nav class="site-nav" id="primary-nav" aria-label={ui.nav}>
-      <ul class="site-nav__list">
-        {nav.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
-        ))}
-      </ul>
-    </nav>
+      <nav class="site-nav" id="primary-nav" aria-label={ui.nav}>
+        <ul class="site-nav__list">
+          {nav.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <AppearanceControls />
+    </div>
   </div>
 </header>
 
 <style>
-  /* The container is on the header, so the hairline stops at the gutter. */
+  /*
+   * Sticky, which the reference prototype is not: a deliberate addition,
+   * recorded in docs/design/handoff-status.md.
+   *
+   * z-index is needed against the artwork panel, which is also sticky and
+   * comes later in the document: without it that panel would slide over the
+   * bar. The ladder is header 10 · floating controls 20 · skip link 100, with
+   * the palette popover above all three in the browser's top layer.
+   *
+   * html's scroll-padding-top keeps anchors and keyboard focus clear of this
+   * bar — see foundations.css.
+   */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--page);
+    transition: background-color var(--dur-theme) ease;
+  }
+
+  /* The container is on the inner element, so the hairline stops at the
+     gutter while the background above it does not. */
   .site-header__bar {
     display: flex;
     flex-wrap: wrap;
@@ -50,6 +90,7 @@ import Icon from "./Icon.astro";
   }
 
   .wordmark {
+    order: 0;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -63,6 +104,10 @@ import Icon from "./Icon.astro";
 
   .wordmark__dot {
     color: var(--wordmark-dot);
+  }
+
+  .site-nav {
+    order: 1;
   }
 
   .site-nav__list {
@@ -81,7 +126,7 @@ import Icon from "./Icon.astro";
   }
 
   .menu-toggle {
-    order: 1;
+    order: 2;
     /* Shown only once the script that reopens the navigation is listening. */
     display: none;
     width: 40px;
@@ -120,7 +165,7 @@ import Icon from "./Icon.astro";
    */
   @media (max-width: 1023px) {
     .site-nav {
-      order: 2;
+      order: 3;
       flex-basis: 100%;
       border-top: 1px solid var(--border);
       padding-block: var(--s-3) var(--s-6);
@@ -149,6 +194,16 @@ import Icon from "./Icon.astro";
 
     :global(:root[data-menu-open]) .site-nav {
       display: block;
+    }
+
+    /*
+     * The panel opens inside the sticky bar, so at 138% text on a short
+     * viewport it would otherwise grow past the bottom of the screen with the
+     * last link unreachable. Capped and scrollable instead.
+     */
+    :global(:root[data-menu-open]) .site-header__bar {
+      max-height: 100dvh;
+      overflow-y: auto;
     }
   }
 </style>

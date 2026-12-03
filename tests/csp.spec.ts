@@ -82,6 +82,42 @@ for (const route of ROUTES) {
     ).toContain(`'sha256-${digest}'`);
   });
 
+  /*
+   * All three injected scripts, not just the appearance one: each is digested
+   * separately, and a file added to the integration without its hash reaching
+   * script-src fails exactly as silently as the inline-style trap above.
+   */
+  test(`every injected head script is hashed and comes after the policy · ${route}`, async ({
+    request,
+  }) => {
+    const html = await (await request.get(route)).text();
+
+    const meta = /<meta http-equiv="content-security-policy" content="([^"]*)"/i.exec(html);
+    expect(meta, "no generated policy in the page").not.toBeNull();
+
+    const scriptSrc = meta![1]!.split(";").find((directive) => directive.includes("script-src"))!;
+    const head = html.slice(0, html.indexOf("</head>"));
+
+    /* The three are recognised by a string each one alone contains. */
+    const marks = ["adc:palette", "data-menu-toggle", "data-back-to-top"];
+    const scripts = [...head.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filter((match) =>
+      marks.some((mark) => match[2]?.includes(mark)),
+    );
+
+    expect(scripts.map((match) => marks.find((mark) => match[2]!.includes(mark)))).toEqual(marks);
+
+    for (const match of scripts) {
+      const mark = marks.find((entry) => match[2]!.includes(entry))!;
+      expect(match[1]!.trim(), `${mark}: the emitted tag must carry no attributes`).toBe("");
+      expect(match.index, `${mark} must be parsed after the policy`).toBeGreaterThan(meta!.index);
+
+      const digest = createHash("sha256").update(match[2]!).digest("base64");
+      expect(scriptSrc, `${mark}: digest missing from script-src, so it will be blocked`).toContain(
+        `'sha256-${digest}'`,
+      );
+    }
+  });
+
   test(`no policy violation on load · ${route}`, async ({ page, context }) => {
     await context.addInitScript(() => {
       window.__cspViolations = [];
@@ -110,3 +146,33 @@ for (const route of ROUTES) {
     expect(errors, errors.join(" | ")).toEqual([]);
   });
 }
+
+/*
+ * The controls are where a dropped style attribute would now hurt: the palette
+ * swatches are ten per-element colours, and the appearance script writes --ts
+ * through the CSSOM, which is allowed where parsed markup is not.
+ */
+test("no policy violation while the controls are used", async ({ page, context }) => {
+  await context.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      window.__cspViolations?.push(`${event.violatedDirective} blocked ${event.blockedURI}`);
+    });
+  });
+
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await page.locator("[data-mode-toggle]").click();
+  await page.locator('[data-ts="increase"]').click();
+  await page.locator("[data-palette-toggle]").click();
+  await page.locator(".palette-option").nth(1).click();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await expect(page.locator("[data-back-to-top]")).toBeVisible();
+
+  const violations = await page.evaluate(() => window.__cspViolations ?? []);
+  expect(violations, violations.join(" | ")).toEqual([]);
+  expect(errors, errors.join(" | ")).toEqual([]);
+});

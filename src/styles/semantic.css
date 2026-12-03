@@ -12,8 +12,8 @@
  * with no JavaScript. In production only the root element carries them.
  *
  * All four combinations ship in every build, and all four are reachable: the
- * appearance script restores a stored palette and mode before first paint. The
- * controls that let a visitor choose them arrive with the header.
+ * appearance script restores a stored palette and mode before first paint, and
+ * the appearance controls set them.
  *
  * The 37 names, their four combinations and the surface re-maps below are
  * exactly the approved design. The primitives they point at are the
@@ -21,6 +21,32 @@
  * docs/design/handoff-status.md. No semantic name, mapping or re-map changed:
  * only the right-hand side of some mappings now names a different primitive.
  */
+
+/*
+ * Palette swatches — the one set of colour names that is NOT a role, and the
+ * one set that does not change with [data-palette].
+ *
+ * The palette selector shows five sample colours per palette, so it has to
+ * draw Warm's colours while Earth is active. Semantic roles always resolve to
+ * the *current* palette and cannot express that, and a component may not read
+ * a primitive — hence ten names, defined once, outside the four combinations.
+ *
+ * Decorative: these are pictures of a palette, not text or UI colours, and no
+ * contrast requirement applies to them.
+ */
+:root {
+  --swatch-earth-1: var(--earth-violet-25);
+  --swatch-earth-2: var(--earth-stone-32);
+  --swatch-earth-3: var(--earth-olive-48);
+  --swatch-earth-4: var(--earth-lime-75);
+  --swatch-earth-5: var(--earth-stone-96);
+
+  --swatch-warm-1: var(--warm-taupe-28);
+  --swatch-warm-2: var(--warm-taupe-55);
+  --swatch-warm-3: var(--warm-taupe-75);
+  --swatch-warm-4: var(--warm-taupe-97);
+  --swatch-warm-5: var(--warm-blush-75);
+}
 
 /* Earth · light */
 [data-palette="earth"][data-mode="light"] {

@@ -12,7 +12,13 @@ import Link from "./Link.astro";
 const [cv, ...profileLinks] = masthead.actions;
 ---
 
-<section class="masthead container grid-12" id="top" aria-label={ui.masthead}>
+{/*
+  tabindex="-1" so that following a link to #top — the wordmark's, and the
+  floating back-to-top control's — moves focus here. Without it the browser
+  resets focus to the document instead, and a keyboard visitor who asks to go
+  back to the top loses their place entirely.
+*/}
+<section class="masthead container grid-12" id="top" tabindex="-1" aria-label={ui.masthead}>
   <div class="masthead__identity">
     <div class="masthead__meta">
       <Image
@@ -60,7 +66,18 @@ const [cv, ...profileLinks] = masthead.actions;
     padding-block: var(--section-pt) var(--section-pb);
     align-items: end;
     row-gap: var(--s-8);
-    scroll-margin-top: var(--s-2);
+  }
+
+  /*
+   * The one place the global focus ring is suppressed. This is a jump target,
+   * not a control: it is reachable only by following a link to #top, never by
+   * tabbing, so WCAG 2.4.7 does not apply to it — and a 2px accent box drawn
+   * around the whole first screen is not a useful indicator. Landing here is
+   * announced by the region's own label, and the next tab stop draws its ring
+   * as usual.
+   */
+  .masthead:focus-visible {
+    outline: none;
   }
 
   .masthead__identity {

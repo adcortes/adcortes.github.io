@@ -1,0 +1,350 @@
+---
+/*
+ * The two controls fixed to the viewport, bottom-right: back-to-top above the
+ * palette selector (handoff §2.16, and D23 for back-to-top leaving the
+ * footer).
+ *
+ * One component rather than two, because the cluster's geometry is one piece
+ * of design: a shared corner, shared safe-area insets, a stacking order, and a
+ * back-to-top that steps aside while the popover is open.
+ *
+ * The popover is the platform's: opening, closing, Escape, light-dismiss and
+ * returning focus to the button all come from `popover` and `popovertarget`,
+ * which also keeps aria-expanded in step. The two behaviours it does not give
+ * are in appearance.js, documented there.
+ */
+import { appearance } from "../content/site";
+import Icon from "./Icon.astro";
+
+const { palette, backToTop } = appearance;
+---
+
+<div class="floating" data-floating>
+  <div
+    class="palette-popover"
+    id="palette-popover"
+    popover
+    data-palette-popover
+    role="dialog"
+    aria-labelledby="palette-title"
+  >
+    <div class="palette-popover__head">
+      <p class="label" id="palette-title">{palette.title}</p>
+      <button
+        type="button"
+        class="palette-popover__close"
+        popovertarget="palette-popover"
+        popovertargetaction="hide"
+        aria-label={palette.close}
+      >
+        <Icon name="close" size={14} />
+      </button>
+    </div>
+
+    <fieldset class="palette-popover__options">
+      <legend class="sr-only">{palette.legend}</legend>
+      {palette.options.map((option, index) => (
+        <label class="palette-option">
+          {/*
+            The input is the control; the row beside it carries the focus ring,
+            because the input itself is off-screen.
+          */}
+          <input
+            class="sr-only"
+            type="radio"
+            name="palette"
+            value={option.id}
+            checked={index === 0}
+            data-palette-option
+            data-palette-name={option.label}
+          />
+          <span class="palette-option__row">
+            {option.label}
+            <span class="palette-option__check"><Icon name="check" size={16} /></span>
+          </span>
+          {/*
+            A picture of the palette, so it cannot read the semantic tokens —
+            those always resolve to the palette in use. Five named swatch
+            tokens per palette, as classes: a `style` attribute would be
+            dropped by the Content Security Policy without a word.
+          */}
+          <span class={`swatches swatches--${option.id}`} aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+
+    <p class="palette-popover__hint">{palette.hint}</p>
+  </div>
+
+  <a class="back-to-top" href="#top" data-back-to-top>
+    <Icon name="arrow-up" size={20} />
+    <span class="sr-only">{backToTop}</span>
+  </a>
+
+  <button
+    type="button"
+    class="palette-toggle"
+    popovertarget="palette-popover"
+    data-palette-toggle
+    data-label-template={palette.toggle}
+    aria-haspopup="dialog"
+    aria-label={palette.toggle.replace("{value}", palette.options[0]!.label)}
+  >
+    <Icon name="palette" size={20} />
+  </button>
+</div>
+
+<style>
+  /*
+   * Absent without scripting: the radios would change nothing and the
+   * back-to-top would duplicate the wordmark's own link to #top.
+   */
+  .floating {
+    display: none;
+  }
+
+  :global(:root[data-appearance-ready]) .floating {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-3);
+  }
+
+  .back-to-top,
+  .palette-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow-float);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) ease,
+      transform var(--dur-fast) ease;
+  }
+
+  .back-to-top:hover,
+  .palette-toggle:hover {
+    background: var(--hover);
+    /* It is a link, so it would otherwise take the global accent hover. */
+    color: var(--text);
+  }
+
+  .back-to-top:active,
+  .palette-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .palette-toggle :global(.dot-fill) {
+    fill: var(--wordmark-dot);
+  }
+
+  /*
+   * Hidden until the masthead has scrolled out of view, and hidden again while
+   * the popover is open — it would otherwise sit on top of it.
+   */
+  .back-to-top {
+    display: none;
+  }
+
+  :global(:root[data-scrolled]) .back-to-top {
+    display: inline-flex;
+  }
+
+  .floating:has(.palette-popover:popover-open) .back-to-top {
+    display: none;
+  }
+
+  .palette-popover {
+    position: fixed;
+    right: 20px;
+    /* Above the 44px toggle, clear of it. */
+    bottom: 76px;
+    left: auto;
+    top: auto;
+    width: min(272px, 100vw - 32px);
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .palette-popover__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .palette-popover__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .palette-popover__close:hover {
+    background: var(--hover);
+  }
+
+  .palette-popover__options {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .palette-option {
+    display: grid;
+    gap: var(--s-2);
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+
+  .palette-option:hover {
+    background: var(--hover);
+  }
+
+  /* The second border is drawn inside, so selecting an option does not move
+     anything in the popover. */
+  .palette-option:has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+
+  .palette-option__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+
+  .palette-option__check {
+    visibility: hidden;
+  }
+
+  .palette-option input:checked + .palette-option__row .palette-option__check {
+    visibility: visible;
+  }
+
+  .palette-option input:focus-visible + .palette-option__row {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .swatches {
+    display: flex;
+    gap: var(--s-1);
+  }
+
+  .swatches span {
+    width: 100%;
+    height: 14px;
+    border-radius: var(--radius-xs);
+    /* Every swatch, not only the pale ones: each palette has values close to
+       the popover's own background at one end or the other, and which end
+       depends on the mode. */
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .swatches--earth span:nth-child(1) {
+    background: var(--swatch-earth-1);
+  }
+
+  .swatches--earth span:nth-child(2) {
+    background: var(--swatch-earth-2);
+  }
+
+  .swatches--earth span:nth-child(3) {
+    background: var(--swatch-earth-3);
+  }
+
+  .swatches--earth span:nth-child(4) {
+    background: var(--swatch-earth-4);
+  }
+
+  .swatches--earth span:nth-child(5) {
+    background: var(--swatch-earth-5);
+  }
+
+  .swatches--warm span:nth-child(1) {
+    background: var(--swatch-warm-1);
+  }
+
+  .swatches--warm span:nth-child(2) {
+    background: var(--swatch-warm-2);
+  }
+
+  .swatches--warm span:nth-child(3) {
+    background: var(--swatch-warm-3);
+  }
+
+  .swatches--warm span:nth-child(4) {
+    background: var(--swatch-warm-4);
+  }
+
+  .swatches--warm span:nth-child(5) {
+    background: var(--swatch-warm-5);
+  }
+
+  .palette-popover__hint {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 639px) {
+    :global(:root[data-appearance-ready]) .floating {
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .palette-popover {
+      right: max(16px, env(safe-area-inset-right));
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .palette-popover:popover-open {
+      animation: popover-in 0.18s var(--ease-out);
+    }
+
+    @keyframes popover-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+    }
+  }
+</style>

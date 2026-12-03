@@ -40,6 +40,9 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || root.dataset.menuOpen === undefined) return;
+    /* One Escape dismisses one thing. The palette popover closes itself, so
+       the menu stays open behind it. */
+    if (document.querySelector("[popover]:popover-open")) return;
     setOpen(false);
     toggle()?.focus();
   });

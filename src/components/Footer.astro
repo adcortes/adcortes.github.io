@@ -126,4 +126,15 @@ const { accessibility } = footer;
       max-width: none;
     }
   }
+
+  /*
+   * Clearance for the floating controls, which stack two 44px buttons in this
+   * corner. The handoff's 84px was sized for the palette button alone, before
+   * back-to-top joined it (D23).
+   */
+  @media (max-width: 639px) {
+    .site-footer__inner {
+      padding-bottom: 140px;
+    }
+  }
 </style>

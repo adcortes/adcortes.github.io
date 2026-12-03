@@ -159,29 +159,50 @@ test.describe("with JavaScript disabled", () => {
   });
 });
 
-test("the wordmark dot carries its own colour in every combination", async ({ page }) => {
-  await page.goto("/");
+/*
+ * Colour transitions when the mode or palette changes, so the two elements
+ * read below have theirs switched off first — through the CSSOM, which the
+ * Content Security Policy does not police.
+ *
+ * Waiting it out does not work and emulating reduced motion does not either.
+ * `a` inherits its colour from `body`, which transitions too, so each frame of
+ * the body's 250ms change restarts the link's own 200ms one and the value
+ * converges asymptotically rather than arriving. Under reduce, reset.css caps
+ * the duration at 0.01ms rather than zero while `transition-property` stays at
+ * its initial `all`, so a synchronous read still lands at the start of one.
+ */
+test.describe("colour", () => {
+  test("the wordmark dot carries its own colour in every combination", async ({ page }) => {
+    await page.goto("/");
+    /* `body` included: the wordmark inherits its colour, so the body's own
+       transition would still be in flight when the link's is not. */
+    await page.evaluate(() => {
+      for (const element of [document.body, ...document.querySelectorAll(".wordmark, .wordmark__dot")]) {
+        (element as HTMLElement).style.transition = "none";
+      }
+    });
 
-  for (const palette of ["earth", "warm"]) {
-    for (const mode of ["light", "dark"]) {
-      await page.evaluate(
-        ([p, m]) => {
-          document.documentElement.dataset.palette = p;
-          document.documentElement.dataset.mode = m;
-        },
-        [palette, mode],
-      );
+    for (const palette of ["earth", "warm"]) {
+      for (const mode of ["light", "dark"]) {
+        await page.evaluate(
+          ([p, m]) => {
+            document.documentElement.dataset.palette = p;
+            document.documentElement.dataset.mode = m;
+          },
+          [palette, mode],
+        );
 
-      const tokens = await resolveTokens(page, ["--wordmark-dot", "--text"]);
-      const dot = await page.evaluate(
-        () => getComputedStyle(document.querySelector(".wordmark__dot")!).color,
-      );
-      const letters = await page.evaluate(
-        () => getComputedStyle(document.querySelector(".wordmark")!).color,
-      );
+        const tokens = await resolveTokens(page, ["--wordmark-dot", "--text"]);
+        const dot = await page.evaluate(
+          () => getComputedStyle(document.querySelector(".wordmark__dot")!).color,
+        );
+        const letters = await page.evaluate(
+          () => getComputedStyle(document.querySelector(".wordmark")!).color,
+        );
 
-      expect(normalise(dot), `${palette} ${mode} dot`).toBe(format(tokens["--wordmark-dot"]!));
-      expect(normalise(letters), `${palette} ${mode} letters`).toBe(format(tokens["--text"]!));
+        expect(normalise(dot), `${palette} ${mode} dot`).toBe(format(tokens["--wordmark-dot"]!));
+        expect(normalise(letters), `${palette} ${mode} letters`).toBe(format(tokens["--text"]!));
+      }
     }
-  }
+  });
 });

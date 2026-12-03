@@ -12,10 +12,10 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
 
 <section class="section" id="work" aria-labelledby="work-title">
   <div class="container">
-    <SectionHeading number="02" title={work.label} id="work-title" class="work__heading" />
+    <SectionHeading number="02" title={work.label} id="work-title" class="work__heading reveal" />
 
     {work.projects.map((project) => (
-      <article class="project grid-12" aria-labelledby={`project-${project.id}`}>
+      <article class="project grid-12 reveal" aria-labelledby={`project-${project.id}`}>
         {/*
           The illustration itself arrives with the artwork increment. Until
           then this is the empty panel it will be drawn in: no `role="img"`
@@ -65,7 +65,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
       </article>
     ))}
 
-    <section class="earlier" aria-labelledby="earlier-title">
+    <section class="earlier reveal" aria-labelledby="earlier-title">
       <h3 class="earlier__title" id="earlier-title">{work.earlier.label}</h3>
       <ul class="earlier__list">
         {work.earlier.items.map((item) => (
@@ -106,7 +106,8 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
   .project__art {
     grid-column: 1 / span 4;
     position: sticky;
-    top: 28px;
+    /* Clear of the sticky header, which would otherwise cover it. */
+    top: calc(var(--header-h) + 28px);
     height: 228px;
     border-radius: var(--radius-sm);
     background: var(--art-panel);
@@ -171,6 +172,15 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
   .project :global(.text-link svg),
   .earlier :global(.text-link svg) {
     flex: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  /* The arrow leans towards its destination on hover (handoff §3). */
+  @media (prefers-reduced-motion: no-preference) {
+    .project :global(a.text-link:hover svg),
+    .earlier :global(a.text-link:hover svg) {
+      transform: translate(2px, -2px);
+    }
   }
 
   .tag-groups {

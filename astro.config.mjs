@@ -42,6 +42,7 @@ const headScripts = {
     "astro:config:setup"({ injectScript }) {
       injectScript("head-inline", inlineScript("appearance.js"));
       injectScript("head-inline", inlineScript("menu.js"));
+      injectScript("head-inline", inlineScript("scroll.js"));
     },
   },
 };

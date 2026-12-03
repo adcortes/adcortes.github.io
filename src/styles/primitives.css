@@ -22,6 +22,11 @@
  * The substitutions, the before/after values and the affected semantic mappings
  * are recorded in docs/design/handoff-status.md. The export itself is unchanged:
  * this file, not the export, is now the approved colour baseline.
+ *
+ * Three values were added back for the palette selector's swatch strips
+ * (--earth-olive-48, --warm-taupe-55, --warm-taupe-75). Those swatches
+ * advertise a palette's identity, so snapping them to a near neighbour would
+ * show a colour the palette does not contain.
  */
 
 :root {
@@ -41,7 +46,7 @@
   --font-size-14: 0.875rem;
   --font-size-12: 0.75rem;
 
-  /* Earth palette · 39 values */
+  /* Earth palette · 40 values */
   --earth-lime-66: #93ac34;
   --earth-lime-71: #9dbb2f;
   --earth-lime-75: #a9c346;
@@ -50,6 +55,7 @@
   --earth-lime-89: #d3eb7a;
   --earth-olive-39: #4a631e;
   --earth-olive-40: #4f6234;
+  --earth-olive-48: #5f7a3f;
   --earth-olive-49: #677c49;
   --earth-olive-54: #6e8a2a;
   --earth-sage-20: #2d3329;
@@ -82,7 +88,7 @@
   --earth-violet-81: #cbc9d3;
   --earth-white: #ffffff;
 
-  /* Warm palette · 30 values */
+  /* Warm palette · 32 values */
   --warm-blush-44: #9a5442;
   --warm-blush-54: #b86f5b;
   --warm-blush-69: #d9998a;
@@ -102,8 +108,10 @@
   --warm-taupe-40: #625a54;
   --warm-taupe-41: #665d58;
   --warm-taupe-51: #81776f;
+  --warm-taupe-55: #8a817c;
   --warm-taupe-66: #a8a09a;
   --warm-taupe-74: #bcb4ad;
+  --warm-taupe-75: #bcb8b1;
   --warm-taupe-77: #c3beb5;
   --warm-taupe-78: #c6bfb8;
   --warm-taupe-82: #d2cbc4;

@@ -5,8 +5,8 @@ import { FLOOR, format, ratio, resolveTokens, type Requirement } from "./support
 /*
  * Colour contrast, measured in a browser against the real production build.
  *
- * Twenty-four text and non-text pairs across all four palette x mode
- * combinations. This measures all 96 ratios from the pixels the engine actually
+ * Twenty-six text and non-text pairs across all four palette x mode
+ * combinations. This measures all 104 ratios from the pixels the engine actually
  * resolves, and asserts two different things about each:
  *
  *   1. it meets its WCAG floor — 4.5 for text, 3 for non-text indicators, and
@@ -53,7 +53,8 @@ const COMBINATIONS = [
 ] as const;
 
 /* The handoff §4.1 pairs, in its document order, measured against the
-   consolidated palette. */
+   consolidated palette, plus the two control-surface pairs the appearance
+   controls introduced. */
 const PAIRS: readonly Pair[] = [
   { label: "Body text on page", fg: "--text", bg: "--page", requirement: "text", documented: [12.26, 15.29, 11.03, 15.06] },
   { label: "Secondary text on page", fg: "--text-muted", bg: "--page", requirement: "text", documented: [6.14, 7.95, 5.78, 8.18] },
@@ -75,6 +76,14 @@ const PAIRS: readonly Pair[] = [
   { label: "Contact accent (hover/focus)", fg: "--contact-accent", bg: "--contact-bg", requirement: "text", documented: [7.52, 5.09, 4.85, 5.84] },
   { label: "Footer text", fg: "--footer-text", bg: "--footer-bg", requirement: "text", documented: [7.88, 16.74, 12.6, 16.5] },
   { label: "Footer secondary", fg: "--footer-text-muted", bg: "--footer-bg", requirement: "text", documented: [5.61, 7.86, 7.69, 7.13] },
+  /* The appearance controls. Their resting surface is --page, which the first
+     two rows already measure; --hover is the fill a control takes under the
+     pointer, and the text on it has to hold up there too. The disabled state
+     of the text-size pill is not measured: WCAG 1.4.3 exempts inactive
+     components, and it is drawn by compositing --text at 40% rather than by
+     any token pair. */
+  { label: "Control label on hover fill", fg: "--text", bg: "--hover", requirement: "text", documented: [10.85, 13.52, 9.84, 12.6] },
+  { label: "Control secondary on hover fill", fg: "--text-muted", bg: "--hover", requirement: "text", documented: [5.44, 7.03, 5.15, 6.84] },
   { label: "Focus ring vs page", fg: "--accent", bg: "--page", requirement: "non-text", documented: [6.15, 10.3, 5.08, 9.45] },
   { label: "Bullet mark vs page", fg: "--accent-mark", bg: "--page", requirement: "non-text", documented: [3.57, 10.3, 3.46, 8.61] },
   /* Decorative: the word reads without its full stop, and the tag borders

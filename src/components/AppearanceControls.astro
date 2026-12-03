@@ -1,0 +1,192 @@
+---
+/*
+ * The header's appearance controls: the segmented text-size pill (handoff
+ * §2.15) and the light/dark button (§2.14).
+ *
+ * Rendered once. The pill sits in the header on desktop and tablet and inside
+ * the menu panel on mobile, which the mobile rules below do by reordering
+ * these same elements rather than by rendering a second copy — one control
+ * with two sets of tab stops is the problem the single navigation avoids too
+ * (D15).
+ *
+ * `{value}` templates travel to the appearance script as data attributes; it
+ * fills them and never holds a label of its own.
+ */
+import { appearance } from "../content/site";
+import Icon from "./Icon.astro";
+
+const { textSize, textSmaller, textLarger, textReset, textAnnouncement, mode } = appearance;
+---
+
+<div class="controls" data-appearance-controls>
+  <div class="control-row">
+    {/* Visible only inside the menu, where the pill stands alone with no
+        header around it. The group below carries the same name. */}
+    <span class="label control-row__label" aria-hidden="true">{textSize}</span>
+
+    <div class="text-size" role="group" aria-label={textSize}>
+      <button type="button" data-ts="decrease" aria-label={textSmaller}>
+        <Icon name="text-smaller" size={16} />
+      </button>
+      <button
+        type="button"
+        class="text-size__reset"
+        data-ts="reset"
+        data-label-template={textReset}
+        aria-label={textReset.replace("{value}", "100%")}
+      >
+        <span data-ts-value>100%</span>
+      </button>
+      <button type="button" data-ts="increase" aria-label={textLarger}>
+        <Icon name="text-larger" size={16} />
+      </button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="icon-btn mode-toggle"
+    data-mode-toggle
+    aria-pressed="false"
+    aria-label={mode}
+  >
+    <Icon name="theme" />
+  </button>
+</div>
+
+{/* Every step change is announced here, politely (handoff §2.15). */}
+<p class="sr-only" aria-live="polite" data-ts-status data-label-template={textAnnouncement}></p>
+
+<style>
+  /*
+   * Absent, not inert, without scripting: the flag is set only once the
+   * appearance script has reflected the restored state onto these controls
+   * (handoff §2.1, D16).
+   */
+  .controls {
+    display: none;
+  }
+
+  :global(:root[data-appearance-ready]) .controls {
+    /* After the navigation on desktop, before the menu button below it. */
+    order: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) 10px;
+  }
+
+  @media (max-width: 1023px) {
+    :global(:root[data-appearance-ready]) .controls {
+      order: 1;
+    }
+  }
+
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .control-row__label {
+    display: none;
+  }
+
+  .text-size {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+  }
+
+  .text-size button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    min-width: 38px;
+    padding: 0 var(--s-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .text-size__reset {
+    min-width: 48px;
+  }
+
+  .text-size button:hover:not(:disabled) {
+    background: var(--hover);
+  }
+
+  .text-size button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--hover);
+  }
+
+  .icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* The half-filled circle turns over to show that dark mode is on. */
+  .mode-toggle :global(svg) {
+    transition: transform var(--dur-art) var(--ease-out);
+  }
+
+  :global(:root[data-mode="dark"]) .mode-toggle :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  /*
+   * Mobile · the pill moves into the menu panel and the mode button stays in
+   * the bar. `display: contents` dissolves the group so both become flex
+   * children of the bar and can take their own place on its order scale,
+   * which Header.astro documents.
+   */
+  @media (max-width: 639px) {
+    :global(:root[data-appearance-ready]) .controls {
+      display: contents;
+    }
+
+    .icon-btn {
+      order: 1;
+    }
+
+    .control-row {
+      order: 4;
+      flex-basis: 100%;
+      justify-content: space-between;
+      display: none;
+    }
+
+    :global(:root[data-menu-open]) .control-row {
+      display: flex;
+    }
+
+    .control-row__label {
+      display: block;
+    }
+  }
+</style>
