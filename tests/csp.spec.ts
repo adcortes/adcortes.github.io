@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
 /*
@@ -17,6 +19,12 @@ import { expect, test } from "@playwright/test";
  * and is resolved in a stylesheet. Setting a custom property through the CSSOM
  * (`element.style.setProperty`) is unaffected — only parsed markup is.
  */
+
+declare global {
+  interface Window {
+    __cspViolations?: string[];
+  }
+}
 
 const ROUTES = ["/"];
 
@@ -45,10 +53,48 @@ for (const route of ROUTES) {
     expect(policy).toContain("style-src");
     expect(policy).toContain("script-src");
     expect(policy).not.toContain("unsafe-inline");
-    /* Same-origin scripts are what 'self' is here for: the appearance script
-       that restores palette and mode before first paint cannot be inlined,
-       because Astro does not hash `is:inline` blocks. */
+    expect(policy).not.toContain("unsafe-eval");
     expect(policy).toMatch(/script-src[^;]*'self'/);
+  });
+
+  /* Presence only: Astro also hashes its five client directives, and how many
+     it emits for its own reasons is not this test's business. */
+  test(`the policy precedes and covers the appearance script · ${route}`, async ({ request }) => {
+    const html = await (await request.get(route)).text();
+
+    const meta = /<meta http-equiv="content-security-policy" content="([^"]*)"/i.exec(html);
+    const script = /<script([^>]*)>([\s\S]*?adc:palette[\s\S]*?)<\/script>/.exec(html);
+    expect(meta, "no generated policy in the page").not.toBeNull();
+    expect(script, "no appearance script in the page").not.toBeNull();
+
+    expect(meta!.index, "the policy must be parsed before the script it covers").toBeLessThan(
+      script!.index,
+    );
+    expect(script!.index, "both belong in the head").toBeLessThan(html.indexOf("</head>"));
+
+    const digest = createHash("sha256").update(script![2]!).digest("base64");
+    const scriptSrc = meta![1]!.split(";").find((directive) => directive.includes("script-src"));
+
+    expect(
+      scriptSrc,
+      "the emitted script's digest is missing from script-src, so the browser will block it " +
+        "and the page will silently fall back to Earth Light",
+    ).toContain(`'sha256-${digest}'`);
+  });
+
+  test(`no policy violation on load · ${route}`, async ({ page, context }) => {
+    await context.addInitScript(() => {
+      window.__cspViolations = [];
+      document.addEventListener("securitypolicyviolation", (event) => {
+        window.__cspViolations?.push(`${event.violatedDirective} blocked ${event.blockedURI}`);
+      });
+    });
+
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+
+    const violations = await page.evaluate(() => window.__cspViolations ?? []);
+    expect(violations, violations.join(" | ")).toEqual([]);
   });
 
   test(`no console errors · ${route}`, async ({ page }) => {

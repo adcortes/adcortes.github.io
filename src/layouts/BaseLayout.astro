@@ -10,10 +10,8 @@
  * primitives), then foundations (roles and base element rules, which read
  * both). Nothing later is read by anything earlier.
  *
- * The appearance attributes below are static. Restoring a saved palette, mode
- * and text size before first paint is the next increment's work: an external
- * script in public/, not an `is:inline` block, which Astro cannot hash and the
- * generated CSP therefore blocks.
+ * No appearance script is referenced below: astro.config.mjs injects
+ * src/scripts/appearance.js, which rewrites the attributes before first paint.
  */
 import "../styles/reset.css";
 import "../styles/primitives.css";
@@ -34,12 +32,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<!--
-  Earth Light on every first visit, regardless of the OS colour preference:
-  `prefers-color-scheme` is deliberately not consulted. These two attributes
-  are what the semantic stylesheet selects on, and what the appearance script
-  will rewrite before first paint in the next increment.
--->
+{/*
+  Earth Light on every first visit: `prefers-color-scheme` is deliberately not
+  consulted, and these values stay correct when the script does not run.
+*/}
 <html lang={meta.lang} data-palette="earth" data-mode="light">
   <head>
     <meta charset="utf-8" />

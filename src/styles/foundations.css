@@ -16,8 +16,8 @@
  *
  * 2. TOKENS ARE ON :root, not on a wrapper element. The prototype scopes
  *    everything to `.page`, a div inside body. Keeping them on the root
- *    element is what lets the appearance script in the next increment set
- *    data-palette and data-mode before first paint, when no div exists yet.
+ *    element is what lets the appearance script set data-palette, data-mode
+ *    and --ts before first paint, when no div exists yet.
  *
  * Line-height and letter-spacing are NOT tokenised, on purpose. The handoff
  * tables them per role, but the prototype uses ten distinct line-heights and
@@ -28,9 +28,11 @@
 
 :root {
   /*
-   * Text-size multiplier. Static at 1 until the text-size control arrives:
-   * the control moves it between 0.875 and 1.375 through the CSSOM, which the
-   * Content Security Policy permits (only parsed markup is policed).
+   * Text-size multiplier. This is the value with nothing stored; the appearance
+   * script re-applies a saved step before first paint, and the control that
+   * will change it arrives with the header. Both move it between 0.875 and
+   * 1.375 through the CSSOM, which the Content Security Policy permits — only
+   * parsed markup is policed.
    *
    * Because the scale is written in rem, the browser's own text-size
    * preference applies on top of this independently.

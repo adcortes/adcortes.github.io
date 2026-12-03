@@ -88,20 +88,26 @@ test("all four palette combinations ship", async ({ page }) => {
   }
 });
 
-test("the root element carries the static Earth Light default", async ({ page }) => {
+test("the root element resolves to Earth Light with nothing stored", async ({
+  page,
+  request,
+}) => {
   await page.goto("/");
 
   const root = await page.evaluate(() => ({
     palette: document.documentElement.dataset.palette,
     mode: document.documentElement.dataset.mode,
-    /* No appearance script in this increment: the attributes are in the
-       markup, so there is nothing to flash. */
-    scripts: [...document.querySelectorAll("script")].map((script) => script.src),
+    /* An external script would mean a second copy of the logic, or a request
+       standing before first paint. */
+    external: [...document.querySelectorAll("script[src]")].length,
+    inline: document.querySelectorAll("script:not([src])").length,
   }));
 
   expect(root.palette).toBe("earth");
   expect(root.mode).toBe("light");
-  expect(root.scripts.filter((src) => src.includes("appearance"))).toEqual([]);
+  expect(root.external).toBe(0);
+  expect(root.inline).toBe(1);
+  expect((await request.get("/scripts/appearance.js")).status()).toBe(404);
 });
 
 test("every font file is published", async () => {

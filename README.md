@@ -43,6 +43,7 @@ pnpm exec playwright install chromium
 | `src/content/`  | Every visible string, behind typed exports in `types.ts` |
 | `src/layouts/`  | The document shell                                       |
 | `src/styles/`   | Global stylesheets, layered (see below)                  |
+| `src/scripts/`  | Scripts injected verbatim into the head, not processed    |
 | `src/dev/`      | Development-only pages, never built                      |
 | `src/assets/`   | Portrait and icons, processed by `astro:assets`          |
 | `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
@@ -96,9 +97,24 @@ injected only when the command is `dev`. It is not in the production build, and
 ## Content Security Policy
 
 The build emits a per-page CSP with SHA-256 hashes for every script and style Astro processes,
-so no hash is maintained by hand and `'unsafe-inline'` is never needed. Two consequences for
-anyone editing this code: inline `style` attributes are dropped silently, and component scripts
-must not use `is:inline` — Astro cannot hash those. `tests/csp.spec.ts` guards both.
+so no hash is maintained by hand and `'unsafe-inline'` is never needed. Three consequences for
+anyone editing this code.
+
+Inline `style` attributes are dropped silently — anything that varies per element travels as a
+class or a data attribute and is resolved in a stylesheet. Setting a custom property through the
+CSSOM is unaffected; only parsed markup is policed.
+
+A component script must not use `is:inline`: Astro hashes only the scripts it processes, so such
+a script's inline content never enters `script-src` and the browser blocks it.
+
+A script that must run before the first paint is injected with `injectScript("head-inline", …)`
+from a file in `src/scripts/`. Astro digests that content into `script-src` and emits it inside
+its own head block, after the generated meta tag — which is what puts it under the policy. A
+file in `public/` loaded with `<script is:inline src>` is a different case and still the wrong
+one: `'self'` would allow the fetch, but Astro emits all of its head content after the author's
+markup, so such a tag is parsed before the policy exists and is never covered by it.
+
+`tests/csp.spec.ts` guards all of it, including the hash and the ordering.
 
 ## Fonts
 

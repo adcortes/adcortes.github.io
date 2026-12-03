@@ -11,9 +11,9 @@
  * development specimen show all four combinations side by side on one page
  * with no JavaScript. In production only the root element carries them.
  *
- * All four combinations ship in every build. Only Earth Light is reachable
- * until the appearance controls land, but the contrast tests measure all four,
- * and shipping them now is what makes that possible.
+ * All four combinations ship in every build, and all four are reachable: the
+ * appearance script restores a stored palette and mode before first paint. The
+ * controls that let a visitor choose them arrive with the header.
  *
  * The 37 names, their four combinations and the surface re-maps below are
  * exactly the approved design. The primitives they point at are the
