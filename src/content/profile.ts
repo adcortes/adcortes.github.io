@@ -8,8 +8,19 @@ import type { Link, Masthead, Profile } from "./types";
  * renders non-interactive rather than as a link leading nowhere. Supplying
  * `href` here is the only change needed when the PDF lands.
  */
-const linkedin: Link = { label: "LinkedIn", href: "https://www.linkedin.com/in/adcortes/", external: true };
-const github: Link = { label: "GitHub", href: "https://github.com/adcortes", external: true };
+export const email: Link = { id: "email", label: "Email", href: "mailto:hello@adcortes.com" };
+export const linkedin: Link = {
+  id: "linkedin",
+  label: "LinkedIn",
+  href: "https://www.linkedin.com/in/adcortes/",
+  external: true,
+};
+export const github: Link = {
+  id: "github",
+  label: "GitHub",
+  href: "https://github.com/adcortes",
+  external: true,
+};
 
 /** Masthead: Download CV, LinkedIn, GitHub. */
 export const actions: Link[] = [
@@ -19,11 +30,7 @@ export const actions: Link[] = [
 ];
 
 /** Contact: Email, LinkedIn, GitHub — no CV. */
-export const contactLinks: Link[] = [
-  { label: "Email", href: "mailto:hello@adcortes.com" },
-  linkedin,
-  github,
-];
+export const contactLinks: Link[] = [email, linkedin, github];
 
 export const masthead: Masthead = {
   /* "Cortes" is set in italic and in the accent colour — one of only two
@@ -49,6 +56,7 @@ export const masthead: Masthead = {
  */
 export const profile: Profile = {
   label: "Profile",
+  glanceLabel: "At a glance",
   statement: {
     lead: "Designing and building interfaces that work for both",
     accent: "users and teams.",

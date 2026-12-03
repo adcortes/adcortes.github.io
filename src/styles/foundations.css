@@ -254,6 +254,19 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/*
+ * Uppercase mono label. Shared by the "At a glance" terms and the Stack /
+ * Practices headings, so it lives here rather than being written twice in two
+ * components' scoped styles.
+ */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
 /* Visible to assistive technology, not on screen. */
 .sr-only {
   position: absolute;
@@ -280,6 +293,12 @@ html {
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+/* The band each content section sits in. Four consumers, one rhythm. */
+.section {
+  padding-block: var(--section-pt) var(--section-pb);
+  scroll-margin-top: var(--s-2);
 }
 
 /* Desktop only. Tablet and mobile give each block its own simpler tracks. */

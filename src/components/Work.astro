@@ -1,0 +1,331 @@
+---
+import type { Link as ContentLink } from "../content/types";
+import { work } from "../content/work";
+import Bullets from "./Bullets.astro";
+import Icon from "./Icon.astro";
+import Link from "./Link.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+/* A link with no destination is not rendered at all. */
+const withDestination = (links: ContentLink[] = []) => links.filter((link) => link.href);
+---
+
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeading number="02" title={work.label} id="work-title" class="work__heading" />
+
+    {work.projects.map((project) => (
+      <article class="project grid-12" aria-labelledby={`project-${project.id}`}>
+        {/*
+          The illustration itself arrives with the artwork increment. Until
+          then this is the empty panel it will be drawn in: no `role="img"`
+          and no `aria-label`, because there is no picture to describe yet.
+        */}
+        <div class="project__art"></div>
+
+        <div class="project__content">
+          <p class="project__meta">
+            {project.context}{project.status && <span> · {project.status}</span>}
+          </p>
+          <h3 class="project__title" id={`project-${project.id}`}>{project.title}</h3>
+
+          {withDestination(project.links).length > 0 && (
+            <div class="project-links">
+              {withDestination(project.links).map((link) => (
+                <Link link={link} class="text-link">
+                  <Icon name="arrow-up-right" size={13} slot="after" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <p class="project__desc">{project.summary}</p>
+          <Bullets items={project.contributions} columns={2} />
+          {project.note && <p class="project__note">{project.note}</p>}
+
+          <div class="tag-groups">
+            {project.stack && (
+              <div class="tag-group">
+                <p class="label" id={`${project.id}-stack`}>{work.tagLabels.stack}</p>
+                <ul class="tags tags--stack" aria-labelledby={`${project.id}-stack`}>
+                  {project.stack.map((tag) => <li>{tag}</li>)}
+                </ul>
+              </div>
+            )}
+            {project.practices && (
+              <div class="tag-group">
+                <p class="label" id={`${project.id}-practices`}>{work.tagLabels.practices}</p>
+                <ul class="tags tags--practice" aria-labelledby={`${project.id}-practices`}>
+                  {project.practices.map((tag) => <li>{tag}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+
+    <section class="earlier" aria-labelledby="earlier-title">
+      <h3 class="earlier__title" id="earlier-title">{work.earlier.label}</h3>
+      <ul class="earlier__list">
+        {work.earlier.items.map((item) => (
+          <li class="earlier__item">
+            <h4 class="earlier__name">{item.name}</h4>
+            <p class="earlier__desc">{item.description}</p>
+            <p class="earlier__disc">{item.discipline}</p>
+            {item.link?.href && (
+              <Link link={item.link} class="text-link">
+                <Icon name="arrow-up-right" size={13} slot="after" />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+  .work__heading {
+    margin-bottom: 4px;
+  }
+
+  .project {
+    padding-block: 44px 52px;
+    align-items: start;
+    row-gap: var(--s-6);
+  }
+
+  .project + .project {
+    border-top: 1px solid var(--border);
+    padding-top: 52px;
+  }
+
+  /* The panel the illustration is drawn in. It stays with its project while
+     that project scrolls (handoff §2.7); not sticky on mobile. */
+  .project__art {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: 28px;
+    height: 228px;
+    border-radius: var(--radius-sm);
+    background: var(--art-panel);
+  }
+
+  .project__content {
+    grid-column: 6 / span 7;
+  }
+
+  .project__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .project__title {
+    margin-top: var(--s-2);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .project__desc {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+    line-height: 1.58;
+    font-weight: 500;
+  }
+
+  .project__note {
+    margin-top: var(--s-4);
+    font-size: var(--fs-body);
+    line-height: 1.58;
+    color: var(--text-muted);
+  }
+
+  .project :global(.bullets) {
+    margin-top: var(--s-5);
+  }
+
+  /* Project and Earlier Work links: discreet mono text links with a ↗. */
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) 22px;
+    margin-top: 10px;
+  }
+
+  .project :global(.text-link),
+  .earlier :global(.text-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-decoration: underline;
+  }
+
+  .project :global(.text-link svg),
+  .earlier :global(.text-link svg) {
+    flex: none;
+  }
+
+  .tag-groups {
+    margin-top: var(--s-6);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px var(--s-8);
+  }
+
+  .tag-group .label {
+    margin-bottom: 10px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .tags--stack li {
+    padding: 5px 9px;
+    border-radius: var(--radius-xs);
+    background: var(--chip);
+  }
+
+  .tags--practice li {
+    padding: 4px 8px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+  }
+
+  .earlier {
+    margin-top: var(--s-2);
+    background: var(--earlier-surface);
+    border-radius: var(--radius-md);
+    padding: 32px 36px 34px;
+  }
+
+  .earlier__title {
+    margin-bottom: 22px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h4);
+    letter-spacing: -0.02em;
+  }
+
+  .earlier__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 40px;
+  }
+
+  .earlier__item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .earlier__name {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+  }
+
+  .earlier__desc {
+    margin-top: var(--s-2);
+    font-size: var(--fs-body);
+    line-height: 1.58;
+    color: var(--text-muted);
+  }
+
+  .earlier__disc {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .earlier :global(.text-link) {
+    margin-top: 6px;
+    align-self: flex-start;
+  }
+
+  @media (max-width: 1023px) {
+    .project {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .project__art {
+      grid-column: 1;
+      height: 208px;
+    }
+
+    .project__content {
+      grid-column: 2;
+    }
+
+    .earlier {
+      padding: 28px;
+    }
+
+    .earlier__list {
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 36px 40px;
+    }
+
+    .project + .project {
+      padding-top: 40px;
+    }
+
+    .project__art,
+    .project__content {
+      grid-column: 1;
+    }
+
+    .project__art {
+      position: static;
+      height: 172px;
+    }
+
+    .tag-groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 44px targets on touch, per handoff §2.4. */
+    .project :global(.text-link),
+    .earlier :global(.text-link) {
+      min-height: 44px;
+    }
+
+    .earlier {
+      padding: 24px 20px;
+    }
+
+    .earlier__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .earlier__item {
+      padding-block: 18px;
+    }
+
+    .earlier__item:first-child {
+      padding-top: 0;
+    }
+
+    .earlier__item + .earlier__item {
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+/*
+ * Contribution and achievement lists (handoff §2.8). Three call sites across
+ * Selected Work and Experience, which is why the 6px marker lives here rather
+ * than in each section's scoped styles.
+ *
+ * `--bullets-font-size` and `--bullets-gap` let a caller set the two values
+ * the design varies — role cards are smaller and tighter — without the
+ * component knowing which section it is in.
+ */
+interface Props {
+  items: string[];
+  /** Two columns on desktop: the project contribution lists only. */
+  columns?: 1 | 2;
+  class?: string;
+}
+
+const { items, columns = 1, class: className } = Astro.props;
+---
+
+<ul class:list={["bullets", { "bullets--2col": columns === 2 }, className]}>
+  {items.map((item) => <li>{item}</li>)}
+</ul>
+
+<style>
+  .bullets {
+    display: grid;
+    gap: var(--bullets-gap, 10px) var(--s-8);
+    font-size: var(--bullets-font-size, var(--fs-body));
+    line-height: 1.58;
+    color: var(--text-muted);
+  }
+
+  .bullets li {
+    position: relative;
+    padding-left: 18px;
+  }
+
+  /* 0.6em sits the marker on the first line's x-height at every size. */
+  .bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-mark);
+  }
+
+  .bullets--2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 1023px) {
+    .bullets--2col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

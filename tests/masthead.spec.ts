@@ -49,7 +49,11 @@ test("the CV action is not a link while the file does not exist", async ({ page 
   const cv = page.getByText("Download CV");
   await expect(cv).toBeVisible();
   await expect(cv).toHaveJSProperty("tagName", "SPAN");
-  await expect(page.locator("a[href='#']")).toHaveCount(0);
+
+  /* The page-wide ban on `href="#"` now lives in tests/anchors.spec.ts, as the
+     gate on the temporary project-link placeholders. Here the subject is the
+     masthead's own actions. */
+  await expect(page.locator(".masthead a[href='#']")).toHaveCount(0);
 });
 
 test("the profile links open in a new tab and say so", async ({ page }) => {

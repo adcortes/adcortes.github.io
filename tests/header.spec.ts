@@ -18,7 +18,8 @@ test("the header is one nav, one wordmark and the four links in content order", 
   await expect(nav(page)).toHaveAttribute("aria-label", "Primary");
   await expect(nav(page).locator("a")).toHaveText(["Profile", "Work", "Experience", "Contact"]);
 
-  const wordmark = page.locator(".wordmark");
+  /* The footer carries a second, decorative wordmark. */
+  const wordmark = page.locator("header .wordmark");
   await expect(wordmark).toHaveAttribute("href", "#top");
   await expect(wordmark).toHaveAccessibleName("adcortes, back to top");
   await expect(page.locator("#top")).toHaveCount(1);

@@ -28,4 +28,6 @@ const Tag = link.href ? "a" : "span";
   {link.label}
   {link.context && <span class="sr-only">: {link.context}</span>}
   {link.external && <span class="sr-only"> {ui.newTab}</span>}
+  {/* Trailing decoration — the ↗ on text links and contact rows. */}
+  <slot name="after" />
 </Tag>

@@ -1,0 +1,135 @@
+---
+import { profile } from "../content/profile";
+import SectionHeading from "./SectionHeading.astro";
+---
+
+<section class="section" id="profile" data-surface="profile" aria-labelledby="profile-title">
+  <div class="container grid-12 profile">
+    <SectionHeading number="01" title={profile.label} id="profile-title" class="profile__heading" />
+
+    <div class="profile__body">
+      <p class="statement">
+        {profile.statement.lead} <span class="statement__accent">{profile.statement.accent}</span>
+      </p>
+      <div class="profile__text">
+        {profile.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <aside class="glance" aria-label={profile.glanceLabel}>
+      <dl>
+        {profile.glance.map((item) => (
+          <div class="glance__item">
+            <dt class="label">{item.label}</dt>
+            {/* One <dd> per line: the design breaks "Focus" across two. */}
+            {item.value.map((line) => <dd>{line}</dd>)}
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .profile {
+    align-items: start;
+    row-gap: var(--s-8);
+  }
+
+  .profile__heading {
+    grid-column: 1 / span 3;
+  }
+
+  .profile__body {
+    grid-column: 4 / span 6;
+  }
+
+  .statement {
+    font-family: var(--font-serif);
+    font-size: var(--fs-statement);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .statement__accent {
+    color: var(--accent);
+  }
+
+  .profile__text {
+    margin-top: 26px;
+    display: grid;
+    gap: 14px;
+    font-size: var(--fs-body);
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .glance {
+    grid-column: 10 / span 3;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 6px 22px;
+  }
+
+  .glance__item {
+    padding-block: var(--s-4);
+  }
+
+  .glance__item + .glance__item {
+    border-top: 1px solid var(--border);
+  }
+
+  .glance dd {
+    margin-top: 6px;
+    font-size: var(--fs-body);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* The card becomes a three-column strip with vertical dividers, then one
+     column on mobile (handoff §2.6). */
+  @media (max-width: 1023px) {
+    .profile__heading,
+    .profile__body,
+    .glance {
+      grid-column: 1 / -1;
+    }
+
+    .profile__body {
+      max-width: 680px;
+    }
+
+    .glance {
+      padding: 4px 22px;
+    }
+
+    .glance dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+
+    .glance__item + .glance__item {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+      padding-left: var(--s-6);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .glance {
+      padding: 4px 18px;
+    }
+
+    .glance dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .glance__item + .glance__item {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>

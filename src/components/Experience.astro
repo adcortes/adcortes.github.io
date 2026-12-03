@@ -1,0 +1,243 @@
+---
+import { experience } from "../content/experience";
+import Bullets from "./Bullets.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const { current, timeline } = experience;
+---
+
+<section
+  class="section"
+  id="experience"
+  data-surface="experience"
+  aria-labelledby="experience-title"
+>
+  <div class="container grid-12 experience">
+    <SectionHeading
+      number="03"
+      title={experience.label}
+      id="experience-title"
+      class="experience__heading"
+    />
+
+    <div class="experience__body">
+      <div class="company">
+        <h3 class="company__name">{current.organisation}</h3>
+        <p class="company__dates">{current.period}</p>
+      </div>
+      <p class="company__intro">{current.intro}</p>
+
+      <ol class="roles" aria-label={experience.rolesLabel}>
+        {current.roles.map((role) => (
+          <li class="role">
+            <div class="role__head">
+              <p class="role__dates">{role.period}</p>
+              <h4 class="role__title">{role.title}</h4>
+            </div>
+            <Bullets items={role.bullets} class="role__bullets" />
+          </li>
+        ))}
+      </ol>
+
+      <ol class="timeline" aria-label={experience.timelineLabel}>
+        {timeline.map((entry) => (
+          <li class="timeline__entry">
+            <p class="timeline__dates">{entry.period}</p>
+            <div>
+              <h3 class="timeline__title">
+                {entry.title} <span class="timeline__role">— {entry.role}</span>
+              </h3>
+              {entry.bullets && <Bullets items={entry.bullets} class="timeline__bullets" />}
+              {entry.paragraphs?.map((paragraph) => (
+                <p class="timeline__text">
+                  {paragraph.organisations && <strong>{paragraph.organisations}</strong>}
+                  {paragraph.organisations ? ` — ${paragraph.text}` : paragraph.text}
+                </p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .experience {
+    align-items: start;
+    row-gap: var(--s-8);
+  }
+
+  .experience__heading {
+    grid-column: 1 / span 3;
+  }
+
+  .experience__body {
+    grid-column: 4 / span 9;
+  }
+
+  .company {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-6);
+  }
+
+  .company__name {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .company__dates {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .company__intro {
+    margin-top: 10px;
+    max-width: 680px;
+    font-size: var(--fs-body);
+    line-height: 1.68;
+    color: var(--text-muted);
+  }
+
+  .roles {
+    margin-top: var(--s-6);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .role {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 20px 20px 22px;
+  }
+
+  .role__dates {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--accent);
+  }
+
+  .role__title {
+    margin: var(--s-2) 0 14px;
+    font-size: var(--fs-body);
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .role :global(.role__bullets) {
+    --bullets-font-size: var(--fs-small);
+    --bullets-gap: 9px;
+  }
+
+  .timeline {
+    margin-top: var(--s-9);
+    border-top: 1px solid var(--border);
+  }
+
+  .timeline__entry {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: var(--s-2) var(--s-8);
+    padding-block: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .timeline__dates {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .timeline__title {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+  }
+
+  .timeline__role {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .timeline__text {
+    margin-top: 10px;
+    font-size: var(--fs-body);
+    line-height: 1.58;
+    color: var(--text-muted);
+  }
+
+  .timeline__text + .timeline__text {
+    margin-top: 6px;
+  }
+
+  .timeline__text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .timeline :global(.timeline__bullets) {
+    margin-top: 10px;
+    --bullets-gap: 7px;
+  }
+
+  @media (max-width: 1023px) {
+    .experience__heading,
+    .experience__body {
+      grid-column: 1 / -1;
+    }
+
+    /* One card per row, header beside its bullets. */
+    .roles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .role {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: var(--s-6);
+    }
+
+    .role__head {
+      grid-column: 1;
+    }
+
+    .role :global(.role__bullets) {
+      grid-column: 2;
+    }
+
+    .role__title {
+      margin-bottom: 0;
+    }
+
+    .timeline__entry {
+      grid-template-columns: 150px minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .role {
+      display: block;
+      padding: 18px;
+    }
+
+    .role__title {
+      margin-bottom: 12px;
+    }
+
+    .role :global(.role__bullets) {
+      --bullets-font-size: var(--fs-body);
+    }
+
+    .timeline__entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+</style>

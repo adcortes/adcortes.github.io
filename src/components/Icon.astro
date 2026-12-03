@@ -2,11 +2,13 @@
 /*
  * Decorative icons: dimensions and ARIA attributes are applied centrally.
  */
+import arrowUpRight from "../assets/icons/arrow-up-right.svg?raw";
 import close from "../assets/icons/close.svg?raw";
 import download from "../assets/icons/download.svg?raw";
+import email from "../assets/icons/email.svg?raw";
 import menu from "../assets/icons/menu.svg?raw";
 
-const ICONS = { close, download, menu };
+const ICONS = { "arrow-up-right": arrowUpRight, close, download, email, menu };
 
 interface Props {
   name: keyof typeof ICONS;

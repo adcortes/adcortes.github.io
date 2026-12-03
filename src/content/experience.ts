@@ -11,6 +11,8 @@ import type { ExperienceSection } from "./types";
  */
 export const experience: ExperienceSection = {
   label: "Experience",
+  rolesLabel: "Roles at Newshore / FLYR",
+  timelineLabel: "Earlier roles",
   current: {
     organisation: "Newshore / FLYR",
     period: "May 2016 – Present",

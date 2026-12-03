@@ -1,9 +1,16 @@
 ---
 /*
- * Keep noindex until all navigation targets exist.
+ * Kept out of search results until launch: the accessibility statement, the
+ * 404 and the deploy workflow are Phase 4, and the two unconfirmed project
+ * links still carry placeholder destinations.
  */
+import Contact from "../components/Contact.astro";
+import Experience from "../components/Experience.astro";
+import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Masthead from "../components/Masthead.astro";
+import Profile from "../components/Profile.astro";
+import Work from "../components/Work.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
@@ -11,5 +18,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <Header />
   <main id="content">
     <Masthead />
+    <Profile />
+    <Work />
+    <Experience />
+    <Contact />
   </main>
+  <Footer />
 </BaseLayout>

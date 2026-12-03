@@ -1,3 +1,5 @@
+import { email, github, linkedin } from "./profile";
+import type { Link } from "./types";
 import type { FooterContent, NavItem, SiteMeta, UiLabels, Wordmark } from "./types";
 
 /*
@@ -41,12 +43,37 @@ export const nav: NavItem[] = [
 ];
 
 /*
- * The accessibility statement has no `href` yet: the page does not exist, so
- * the link renders non-interactive rather than leading nowhere. No conformance
- * claim is made anywhere on the site until accessibility has been validated.
+ * Footer. Three groups: the credit, the accessibility note, the profile links.
+ *
+ * The note states design intent, not conformance — handoff §4 still has to be
+ * validated in production before anything stronger is said. The accessibility
+ * statement page does not exist yet and is not linked.
+ *
+ * The byline links to this site's own repository; the profile link on the
+ * right goes to her GitHub account. Two destinations, deliberately.
+ *
+ * `social` is rendered icon-only, the one approved exception to pairing every
+ * icon with visible text. The brand marks arrive in Phase 3; until then the
+ * labels show, and they are the accessible name either way.
  */
+const repository: Link = {
+  label: "GitHub",
+  href: "https://github.com/adcortes/adcortes.github.io",
+  context: "this site's repository",
+  external: true,
+};
+
 export const footer: FooterContent = {
-  accessibility: { label: "Accessibility", provisional: true },
   copyright: "© 2026 Adriana Cortes",
-  backToTop: "Back to top",
+  byline: "Designed & built by adcortes",
+  bylineLink: repository,
+  accessibility: {
+    statement: "Designed to meet WCAG 2.2 AA.",
+    barrier: {
+      lead: "Found a barrier?",
+      link: { ...email, label: "Let me know" },
+      tail: ".",
+    },
+  },
+  social: [linkedin, github],
 };

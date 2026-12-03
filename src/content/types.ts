@@ -18,6 +18,12 @@
 /** A labelled destination. `href` is absent while a destination does not exist. */
 export interface Link {
   label: string;
+  /**
+   * Stable identifier for a link a component needs to recognise — pairing an
+   * icon with it, for instance. Names the destination, never the glyph: the
+   * icon registry stays a presentation concern.
+   */
+  id?: string;
   /** Omitted while no destination exists: the element renders non-interactive. */
   href?: string;
   /** Opens in a new tab. Set only for destinations off this site. */
@@ -88,6 +94,8 @@ export interface Profile {
   label: string;
   statement: AccentedText;
   paragraphs: string[];
+  /** Accessible name of the "At a glance" card. */
+  glanceLabel: string;
   /** The "At a glance" card: short facts drawn from the prose beside it. */
   glance: GlanceItem[];
 }
@@ -146,6 +154,8 @@ export interface EarlierProject {
 
 export interface WorkSection {
   label: string;
+  /** Headings for the two tag rows, which repeat on every project. */
+  tagLabels: { stack: string; practices: string };
   projects: Project[];
   earlier: {
     label: string;
@@ -194,6 +204,9 @@ export interface ExperienceSection {
   label: string;
   current: CurrentExperience;
   timeline: TimelineEntry[];
+  /** Accessible names for the two lists, which carry no visible heading. */
+  rolesLabel: string;
+  timelineLabel: string;
 }
 
 export interface ContactSection {
@@ -204,15 +217,34 @@ export interface ContactSection {
   links: Link[];
 }
 
+/**
+ * The accessibility note states design intent, not conformance: "Designed to
+ * meet WCAG 2.2 AA" is a claim about how the site was built, and handoff §4
+ * still has to be validated in production before anything stronger is said.
+ * `tail` carries the sentence's closing punctuation, so no copy is inlined in
+ * markup around the link.
+ */
+export interface AccessibilityNote {
+  statement: string;
+  barrier: {
+    lead: string;
+    link: Link;
+    tail: string;
+  };
+}
+
 export interface FooterContent {
-  /**
-   * No conformance claim is made here until accessibility has actually been
-   * validated against WCAG 2.2 AA. The link stays non-interactive until the
-   * statement exists.
-   */
-  accessibility: Link;
+  accessibility: AccessibilityNote;
   copyright: string;
-  backToTop: string;
+  /** "Designed & built by" — the credit, then the link that completes it. */
+  byline: string;
+  bylineLink: Link;
+  /**
+   * Profile links, rendered icon-only. An approved exception to the rule that
+   * every icon sits beside visible text: see docs/design/handoff-status.md.
+   * Each one's accessible name is its label.
+   */
+  social: Link[];
 }
 
 export interface SiteMeta {

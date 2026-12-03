@@ -1,0 +1,129 @@
+---
+import { footer, wordmark } from "../content/site";
+import Link from "./Link.astro";
+
+const { accessibility } = footer;
+---
+
+<footer class="site-footer" data-surface="footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__group">
+      <p class="site-footer__credit">
+        <span class="wordmark" aria-hidden="true">
+          {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+        </span>
+        <span class="site-footer__copyright">{footer.copyright}</span>
+      </p>
+      <p class="site-footer__byline">
+        {footer.byline} · <Link link={footer.bylineLink} />
+      </p>
+    </div>
+
+    {/*
+      Design intent, not a conformance claim: handoff §4 is validated in
+      production before anything stronger is said here, and the accessibility
+      statement page is not linked until it exists.
+    */}
+    <p class="site-footer__access">
+      {accessibility.statement} {accessibility.barrier.lead}{" "}
+      <Link link={accessibility.barrier.link} />{accessibility.barrier.tail}
+    </p>
+
+    {/*
+      Icon-only, the one approved exception to pairing every icon with visible
+      text (docs/design/handoff-status.md). The official brand marks are a
+      Phase 3 asset, so until they land the label shows — it is the accessible
+      name in both states.
+    */}
+    <ul class="site-footer__social">
+      {footer.social.map((link) => (
+        <li><Link link={link} class="site-footer__mark" /></li>
+      ))}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-8);
+    padding-block: 22px 26px;
+  }
+
+  .site-footer__group {
+    display: grid;
+    gap: 6px;
+  }
+
+  .site-footer__credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .wordmark {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-body);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .wordmark__dot {
+    color: var(--wordmark-dot);
+  }
+
+  .site-footer__copyright,
+  .site-footer__byline,
+  .site-footer__access {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .site-footer__access {
+    max-width: 34ch;
+  }
+
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+
+  /* 44px targets: these are the smallest things in the footer. */
+  .site-footer__social :global(.site-footer__mark) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-decoration: none;
+  }
+
+  .site-footer__byline :global(a),
+  .site-footer__access :global(a) {
+    color: var(--text);
+  }
+
+  /*
+   * One column once the three groups stop fitting: they read top to bottom in
+   * the same order, and the text keeps its line length at 138%.
+   */
+  @media (max-width: 1023px) {
+    .site-footer__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-5);
+    }
+
+    .site-footer__access {
+      max-width: none;
+    }
+  }
+</style>
