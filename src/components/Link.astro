@@ -1,0 +1,31 @@
+---
+/*
+ * Destination semantics for a content `Link`, and nothing else — presentation
+ * comes from the caller's class and the slot.
+ *
+ * A link with no `href` has no destination yet, so it renders as a span rather
+ * than as something that looks clickable and goes nowhere.
+ */
+import { ui } from "../content/site";
+import type { Link } from "../content/types";
+
+interface Props {
+  link: Link;
+  class?: string;
+}
+
+const { link, class: className } = Astro.props;
+const Tag = link.href ? "a" : "span";
+---
+
+<Tag
+  class={className}
+  href={link.href}
+  target={link.external ? "_blank" : undefined}
+  rel={link.external ? "noopener" : undefined}
+>
+  <slot />
+  {link.label}
+  {link.context && <span class="sr-only">: {link.context}</span>}
+  {link.external && <span class="sr-only"> {ui.newTab}</span>}
+</Tag>

@@ -1,4 +1,4 @@
-import type { FooterContent, NavItem, SiteMeta } from "./types";
+import type { FooterContent, NavItem, SiteMeta, UiLabels, Wordmark } from "./types";
 
 /*
  * `lang` drives <html lang>. It is a single value so that adding Spanish,
@@ -11,6 +11,22 @@ export const meta: SiteMeta = {
   description:
     "Adriana Cortes works at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality. Based in Barcelona.",
   skipLinkLabel: "Skip to content",
+};
+
+/* The full stop is a separate field because it is the one coloured glyph in
+   the wordmark, and the only part a component styles differently. */
+export const wordmark: Wordmark = {
+  text: "adcortes",
+  dot: ".",
+  label: "adcortes, back to top",
+};
+
+export const ui: UiLabels = {
+  nav: "Primary",
+  menuOpen: "Menu",
+  menuClose: "Close menu",
+  masthead: "Introduction",
+  newTab: "(opens in a new tab)",
 };
 
 /*

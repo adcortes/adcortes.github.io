@@ -41,6 +41,23 @@ export interface AccentedText {
   accent: string;
 }
 
+/** The letters, the coloured full stop and the link's accessible name. */
+export interface Wordmark {
+  text: string;
+  dot: string;
+  label: string;
+}
+
+/** Accessible names for landmarks and controls that carry no visible text. */
+export interface UiLabels {
+  nav: string;
+  menuOpen: string;
+  menuClose: string;
+  masthead: string;
+  /** Appended, visually hidden, to every link that opens a new tab. */
+  newTab: string;
+}
+
 export interface NavItem {
   label: string;
   /** An in-page fragment. The nav never leaves the site. */

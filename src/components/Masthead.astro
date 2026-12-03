@@ -1,0 +1,237 @@
+---
+import { Image } from "astro:assets";
+
+import portrait from "../assets/portrait.jpg";
+import { masthead } from "../content/profile";
+import { ui } from "../content/site";
+import Icon from "./Icon.astro";
+import Link from "./Link.astro";
+
+/* The CV is first by the shape of the content model; the rest are the profile
+   links, which the design draws differently. */
+const [cv, ...profileLinks] = masthead.actions;
+---
+
+<section class="masthead container grid-12" id="top" aria-label={ui.masthead}>
+  <div class="masthead__identity">
+    <div class="masthead__meta">
+      <Image
+        class="portrait"
+        src={portrait}
+        alt={masthead.portraitAlt}
+        widths={[88, 112, 176, 224]}
+        sizes="(max-width: 639px) 88px, 112px"
+        format="webp"
+        loading="eager"
+      />
+      <p class="masthead__facts">
+        <span class="masthead__role">{masthead.role}</span>
+        <span class="masthead__location">{masthead.location}</span>
+      </p>
+    </div>
+    <h1 class="display">{masthead.name.lead} <em>{masthead.name.accent}</em></h1>
+  </div>
+
+  <div class="masthead__intro">
+    <p class="lead">{masthead.lead}</p>
+    <p class="intro">{masthead.intro}</p>
+    <div class="actions">
+      {cv && (
+        <Link link={cv} class="btn">
+          <Icon name="download" />
+        </Link>
+      )}
+      {/* LinkedIn and GitHub have no brand marks yet, so these are label-only
+          until the official glyphs land. The label is the accessible name
+          either way. */}
+      {profileLinks.map((link) => (
+        <Link link={link} class="icon-link" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+   * Desktop and tablet padding matches --section-pt/--section-pb exactly; only
+   * the mobile top differs, at 40px against the token's 48px.
+   */
+  .masthead {
+    padding-block: var(--section-pt) var(--section-pb);
+    align-items: end;
+    row-gap: var(--s-8);
+    scroll-margin-top: var(--s-2);
+  }
+
+  .masthead__identity {
+    grid-column: 1 / span 7;
+    display: flex;
+    flex-direction: column;
+    /* 30 and 22 below are off the spacing scale, as the approved design has
+       them. Adding steps for them would grow the scale to serve one block. */
+    gap: 30px;
+  }
+
+  .masthead__meta {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .masthead__meta :global(.portrait) {
+    width: 112px;
+    height: 112px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .masthead__facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+  }
+
+  .masthead__role {
+    color: var(--accent);
+  }
+
+  .masthead__location {
+    color: var(--text-muted);
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-display);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    /* The name is the widest thing on the page at 138%. */
+    overflow-wrap: anywhere;
+  }
+
+  .display em {
+    font-style: italic;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .masthead__intro {
+    grid-column: 8 / span 5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lead {
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .intro {
+    margin-top: 14px;
+    font-size: var(--fs-body);
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-7);
+    margin-top: var(--s-7);
+  }
+
+  .actions :global(.btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    min-height: 52px;
+    padding: 10px 26px;
+    border-radius: var(--radius-pill);
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-weight: 700;
+    font-size: var(--fs-body);
+    text-decoration: none;
+    transition:
+      filter var(--dur-fast) ease,
+      transform var(--dur-fast) ease;
+  }
+
+  .actions :global(.btn svg) {
+    stroke: var(--button-icon);
+  }
+
+  .actions :global(a.btn:hover) {
+    filter: brightness(1.12);
+  }
+
+  .actions :global(a.btn:active) {
+    transform: translateY(1px);
+  }
+
+  .actions :global(.icon-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .actions :global(a.icon-link:hover) {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+  }
+
+  @media (max-width: 1023px) {
+    .masthead {
+      padding-block: var(--section-pt) var(--section-pb);
+    }
+
+    .masthead__identity,
+    .masthead__intro {
+      grid-column: 1 / -1;
+    }
+
+    .masthead__intro {
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .masthead {
+      padding-top: var(--s-9);
+      row-gap: var(--s-7);
+    }
+
+    .masthead__identity {
+      gap: 22px;
+    }
+
+    .masthead__meta {
+      gap: var(--s-4);
+    }
+
+    .masthead__meta :global(.portrait) {
+      width: 88px;
+      height: 88px;
+    }
+
+    .actions {
+      gap: var(--s-2) var(--s-6);
+    }
+
+    .actions :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

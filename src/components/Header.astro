@@ -1,0 +1,154 @@
+---
+import { nav, ui, wordmark } from "../content/site";
+import Icon from "./Icon.astro";
+
+/*
+ * Keep one nav to avoid duplicate tab stops across breakpoints.
+ */
+---
+
+<header class="site-header container">
+  <div class="site-header__bar">
+    <a class="wordmark" href="#top" aria-label={wordmark.label}>
+      {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      aria-label={ui.menuOpen}
+      data-label-open={ui.menuOpen}
+      data-label-close={ui.menuClose}
+    >
+      <span class="menu-toggle__open"><Icon name="menu" size={20} /></span>
+      <span class="menu-toggle__close"><Icon name="close" /></span>
+    </button>
+
+    <nav class="site-nav" id="primary-nav" aria-label={ui.nav}>
+      <ul class="site-nav__list">
+        {nav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* The container is on the header, so the hairline stops at the gutter. */
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-wordmark);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .wordmark__dot {
+    color: var(--wordmark-dot);
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-8);
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .menu-toggle {
+    order: 1;
+    /* Shown only once the script that reopens the navigation is listening. */
+    display: none;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .menu-toggle:hover {
+    background: var(--hover);
+  }
+
+  .menu-toggle:active {
+    transform: translateY(1px);
+  }
+
+  .menu-toggle__close,
+  .menu-toggle[aria-expanded="true"] .menu-toggle__open {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__close {
+    display: block;
+  }
+
+  /*
+   * Below the desktop breakpoint the navigation takes its own row under the
+   * bar. Without scripting it simply stays there — the layout the design
+   * specifies when the menu button is not shown.
+   */
+  @media (max-width: 1023px) {
+    .site-nav {
+      order: 2;
+      flex-basis: 100%;
+      border-top: 1px solid var(--border);
+      padding-block: var(--s-3) var(--s-6);
+    }
+
+    .site-nav__list {
+      display: block;
+    }
+
+    .site-nav a {
+      /* Full-width rows, so the hairlines span the panel. */
+      display: flex;
+      justify-content: space-between;
+      min-height: 52px;
+      font-size: var(--fs-xl);
+      border-bottom: 1px solid var(--border);
+    }
+
+    :global(:root[data-menu-ready]) .site-nav {
+      display: none;
+    }
+
+    :global(:root[data-menu-ready]) .menu-toggle {
+      display: inline-flex;
+    }
+
+    :global(:root[data-menu-open]) .site-nav {
+      display: block;
+    }
+  }
+</style>

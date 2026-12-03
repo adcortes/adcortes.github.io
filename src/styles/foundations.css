@@ -245,11 +245,32 @@ a:hover {
 
 button {
   cursor: pointer;
+  font: inherit;
+  color: inherit;
 }
 
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Visible to assistive technology, not on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Anchor navigation (handoff §3). reset.css already forces this back to `auto`
+   under prefers-reduced-motion. */
+html {
+  scroll-behavior: smooth;
 }
 
 /* ---- Layout ----------------------------------------------------------- */

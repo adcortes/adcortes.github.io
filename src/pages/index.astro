@@ -1,21 +1,15 @@
 ---
 /*
- * The one page this site has. It is deliberately bare: the design
- * implementation builds the header, masthead, sections and footer on top of
- * this shell. Until then the page is unstyled but valid — one `h1`, a `main`
- * landmark, a working skip link — so the structural and CSP tests have
- * something real to assert against.
- *
- * Not indexed while it says nothing.
+ * Keep noindex until all navigation targets exist.
  */
+import Header from "../components/Header.astro";
+import Masthead from "../components/Masthead.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-import { masthead } from "../content/profile";
 ---
 
 <BaseLayout noindex>
+  <Header />
   <main id="content">
-    <h1>{masthead.name.lead} {masthead.name.accent}</h1>
-    <p>{masthead.role} · {masthead.location}</p>
+    <Masthead />
   </main>
 </BaseLayout>

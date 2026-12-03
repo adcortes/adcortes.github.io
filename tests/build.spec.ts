@@ -98,7 +98,7 @@ test("the root element resolves to Earth Light with nothing stored", async ({
     palette: document.documentElement.dataset.palette,
     mode: document.documentElement.dataset.mode,
     /* An external script would mean a second copy of the logic, or a request
-       standing before first paint. */
+       standing before first paint. Both head scripts are injected inline. */
     external: [...document.querySelectorAll("script[src]")].length,
     inline: document.querySelectorAll("script:not([src])").length,
   }));
@@ -106,7 +106,7 @@ test("the root element resolves to Earth Light with nothing stored", async ({
   expect(root.palette).toBe("earth");
   expect(root.mode).toBe("light");
   expect(root.external).toBe(0);
-  expect(root.inline).toBe(1);
+  expect(root.inline).toBe(2);
   expect((await request.get("/scripts/appearance.js")).status()).toBe(404);
 });
 

@@ -31,21 +31,23 @@ const devSpecimen = {
  * the author's head markup, so a tag there would be parsed before the policy
  * exists.
  */
+/** @param {string} file */
+const inlineScript = (file) =>
+  readFileSync(new URL(`./src/scripts/${file}`, import.meta.url), "utf8");
+
 /** @type {import("astro").AstroIntegration} */
-const appearanceInit = {
-  name: "appearance-init",
+const headScripts = {
+  name: "head-scripts",
   hooks: {
     "astro:config:setup"({ injectScript }) {
-      injectScript(
-        "head-inline",
-        readFileSync(new URL("./src/scripts/appearance.js", import.meta.url), "utf8"),
-      );
+      injectScript("head-inline", inlineScript("appearance.js"));
+      injectScript("head-inline", inlineScript("menu.js"));
     },
   },
 };
 
 export default defineConfig({
-  integrations: [devSpecimen, appearanceInit],
+  integrations: [devSpecimen, headScripts],
   /*
    * A GitHub Pages *user* site (repo `adcortes.github.io`) is served from the
    * domain root, so there is no `base` path to set. Canonical and Open Graph

@@ -110,6 +110,14 @@ export function ratio(fg: Rgba, bg: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/* Chromium reports computed colours as `rgb(r, g, b)`; `format` writes the
+   modern space-separated form. Both specs compare the two, so they meet here. */
+export const normalise = (colour: string): string =>
+  colour.replace(/^rgba?\(([^)]+)\)$/, (_, channels: string) => {
+    const [r, g, b, a = 1] = channels.split(/[,\s/]+/).filter(Boolean).map(Number) as number[];
+    return a === 1 ? `rgb(${r} ${g} ${b})` : `rgba(${r} ${g} ${b} / ${a.toFixed(2)})`;
+  });
+
 export const format = (colour: Rgba): string =>
   colour[3] === 1
     ? `rgb(${colour[0]} ${colour[1]} ${colour[2]})`
