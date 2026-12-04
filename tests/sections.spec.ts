@@ -109,24 +109,26 @@ test("contact rows are links to the real destinations", async ({ page }) => {
   }
 });
 
-test("the footer states design intent, credits and profile links", async ({ page }) => {
+test("the footer links the accessibility statement, credits and profile links", async ({
+  page,
+}) => {
   await page.goto("/");
 
   const site = page.locator("footer");
   await expect(site).toHaveAttribute("data-surface", "footer");
   await expect(site).toContainText(footer.copyright);
-  await expect(site).toContainText(footer.accessibility.statement);
 
-  /* No conformance claim until it has been validated in production. */
+  /* No conformance claim here or on the page this links to. */
   await expect(site).not.toContainText(/conforms|conformant|WCAG 2.2 AA compliant/i);
+
+  await expect(
+    site.getByRole("link", { name: footer.accessibility.statementLink.label }),
+  ).toHaveAttribute("href", footer.accessibility.statementLink.href!);
 
   await expect(site.getByRole("link", { name: /Let me know/ })).toHaveAttribute(
     "href",
     footer.accessibility.barrier.link.href!,
   );
-
-  /* The accessibility statement page does not exist, so it is not linked. */
-  await expect(site.getByRole("link", { name: /statement/i })).toHaveCount(0);
 
   /* The byline also links to GitHub, so the profile links are addressed as the
      list they are rather than by name. */

@@ -24,7 +24,7 @@ import { expect, test } from "@playwright/test";
 const WIDTHS = [320, 390, 768, 834, 1024, 1440];
 /* 1 and the maximum step of the text-size control (138%). */
 const TEXT_SCALES = [1, 1.375];
-const ROUTES = ["/"];
+const ROUTES = ["/", "/accessibility", "/404"];
 
 for (const route of ROUTES) {
   for (const width of WIDTHS) {

@@ -1,6 +1,7 @@
 // @ts-check
 import { readFileSync } from "node:fs";
 
+import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
 /*
@@ -48,13 +49,19 @@ const headScripts = {
 };
 
 export default defineConfig({
-  integrations: [devSpecimen, headScripts],
+  integrations: [
+    devSpecimen,
+    headScripts,
+    /* Astro emits the 404 as a page like any other; a sitemap entry for an
+       error response is an instruction to crawl one. */
+    sitemap({ filter: (page) => !page.endsWith("/404") }),
+  ],
   /*
-   * A GitHub Pages *user* site (repo `adcortes.github.io`) is served from the
-   * domain root, so there is no `base` path to set. Canonical and Open Graph
-   * URLs are derived from this value in BaseLayout.astro.
+   * The production domain, and the only place it is written down: canonical
+   * links, Open Graph URLs, the sitemap and robots.txt all derive from it.
+   * Served from the root, so there is no `base` path to set.
    */
-  site: "https://adcortes.github.io",
+  site: "https://adcortes.com",
   output: "static",
   trailingSlash: "ignore",
   build: {

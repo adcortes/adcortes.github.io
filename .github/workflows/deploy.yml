@@ -1,0 +1,57 @@
+# Publishes the built site to GitHub Pages.
+#
+# MANUAL ONLY. There is no `push` or `pull_request` trigger, deliberately: a
+# merge to main must not reach production on its own. The deployment is started
+# from the Actions tab, and only from `main` — the guard on the build job fails
+# the run if it is dispatched from any other ref.
+#
+# `pnpm check` and `pnpm test` are not run here. They run locally before a
+# commit, and a second copy of them in CI would only tell us what we already
+# know, with Playwright browsers to install on every run.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+# No job gets a token it does not need; each one below declares its own.
+permissions: {}
+
+# One deployment at a time, and never cancelled halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Refuse to publish anything but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::This workflow publishes production. Dispatch it from main, not ${{ github.ref }}."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      # Installs with the committed pnpm-lock.yaml (pnpm defaults to a frozen
+      # lockfile in CI), builds, and uploads dist/ as the Pages artifact.
+      # Node 24 and the pnpm version in package.json's `packageManager` field
+      # are what the action picks up.
+      - uses: withastro/action@v6
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -166,36 +166,6 @@ const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
     margin-top: var(--s-7);
   }
 
-  .actions :global(.btn) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-3);
-    min-height: 52px;
-    padding: 10px 26px;
-    border-radius: var(--radius-pill);
-    background: var(--button-bg);
-    color: var(--button-text);
-    font-weight: 700;
-    font-size: var(--fs-body);
-    text-decoration: none;
-    transition:
-      filter var(--dur-fast) ease,
-      transform var(--dur-fast) ease;
-  }
-
-  .actions :global(.btn svg) {
-    stroke: var(--button-icon);
-  }
-
-  .actions :global(a.btn:hover) {
-    filter: brightness(1.12);
-  }
-
-  .actions :global(a.btn:active) {
-    transform: translateY(1px);
-  }
-
   .actions :global(.icon-link) {
     display: inline-flex;
     align-items: center;
@@ -262,6 +232,7 @@ const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
 
     .actions {
       gap: var(--s-2) var(--s-6);
+      justify-content: center;
     }
 
     .actions :global(.btn) {

@@ -8,10 +8,9 @@ import type { WorkSection } from "./types";
  * Project links exist only where a public destination has been confirmed. The
  * airline work is client work: no public deployment or repository is assumed.
  *
- * TEMPORARY: Kosmos's and Email Foundry's four links are still unconfirmed and
- * carry `href: "#"` so the link treatment can be reviewed. THEY MUST NOT BE
- * DEPLOYED. Removing the `href` restores the real behaviour, which is that the
- * link is not rendered at all. tests/anchors.spec.ts holds the gate.
+ * Kosmos's and Email Foundry's links stay `provisional` with no `href` until
+ * their destinations are confirmed: Work.astro renders only links that have
+ * one, so they are absent rather than dead.
  */
 export const work: WorkSection = {
   label: "Selected Work",
@@ -47,8 +46,8 @@ export const work: WorkSection = {
       status: "In development",
       title: "Kosmos — Lightweight EMR",
       links: [
-        { label: "Live project", context: "Kosmos", external: true, provisional: true, href: "#" },
-        { label: "GitHub", context: "Kosmos repository", external: true, provisional: true, href: "#" },
+        { label: "Live project", context: "Kosmos", external: true, provisional: true },
+        { label: "GitHub", context: "Kosmos repository", external: true, provisional: true },
       ],
       summary:
         "A lightweight electronic medical record application designed to simplify patient management, appointment scheduling and clinical workflows for small clinics.",
@@ -84,14 +83,8 @@ export const work: WorkSection = {
       status: "In development",
       title: "Email Foundry",
       links: [
-        { label: "Live project", context: "Email Foundry", external: true, provisional: true, href: "#" },
-        {
-          label: "GitHub",
-          context: "Email Foundry repository",
-          external: true,
-          provisional: true,
-          href: "#",
-        },
+        { label: "Live project", context: "Email Foundry", external: true, provisional: true },
+        { label: "GitHub", context: "Email Foundry repository", external: true, provisional: true },
       ],
       summary:
         "A reusable development framework for building responsive, accessible and multi-brand HTML emails, informed by my professional experience with email development.",

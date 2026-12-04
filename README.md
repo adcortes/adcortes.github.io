@@ -41,7 +41,7 @@ pnpm exec playwright install chromium
 | Path            | What it holds                                            |
 | --------------- | -------------------------------------------------------- |
 | `src/content/`  | Every visible string, behind typed exports in `types.ts` |
-| `src/pages/`    | The single page                                          |
+| `src/pages/`    | The home page, the 404, the accessibility statement, `robots.txt` |
 | `src/components/` | Section and control components                         |
 | `src/layouts/`  | The document shell                                       |
 | `src/styles/`   | Global stylesheets, layered (see below)                  |
@@ -49,7 +49,9 @@ pnpm exec playwright install chromium
 | `src/dev/`      | Development-only pages, never built                      |
 | `src/assets/`   | Portrait and icons, with the icons' licences             |
 | `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
+| `scripts/`      | One-off asset generation, not part of the build          |
 | `tests/`        | Playwright specs and the helpers they share              |
+| `.github/workflows/` | The manual GitHub Pages deployment                  |
 
 ## Design tokens
 
@@ -138,6 +140,22 @@ added to a stylesheet but not here would otherwise go unreviewed in the one
 place built to review it, and a swatch naming a token that no longer exists
 draws transparent.
 
+### Brand assets
+
+The favicons and the Open Graph card are derived from the tokens above rather
+than drawn by hand: the wordmark and the masthead's own typography, set in the
+real WOFF2 binaries from `public/fonts/`. Regenerate them after a change to
+either:
+
+```bash
+node scripts/generate-brand-assets.mjs
+```
+
+It typesets in Chromium, which Playwright already provides, so nothing is
+installed for it. The outputs are `public/favicon.ico` (16/32/48),
+`public/favicon-32.png`, `public/apple-touch-icon.png` and
+`public/og-card.png`.
+
 ## Progressive enhancement
 
 The page renders as complete HTML with no JavaScript. Three small scripts in
@@ -158,8 +176,8 @@ anchor.
 ## Accessibility
 
 WCAG 2.2 AA is the baseline, and it is verified rather than asserted: no
-conformance claim appears on the site until it has been validated in
-production. The footer states design intent only.
+conformance claim appears on the site. `/accessibility` says what is in place
+and what has not been tested; the footer links it rather than summarising it.
 
 What the suite covers: landmarks and heading order, a single `h1`, the skip
 link, every in-page destination resolving, focus staying clear of the sticky
@@ -174,6 +192,27 @@ Movement is opt-in under `prefers-reduced-motion: no-preference`.
 - Progressive enhancement: the page is complete without JavaScript.
 - Minimal client-side JavaScript.
 - Reusable components and design tokens; no hard-coded colours or fonts in components.
+
+## Deployment
+
+Static output to GitHub Pages at `https://adcortes.com`, with GitHub Actions as
+the publishing source.
+
+`.github/workflows/deploy.yml` runs on `workflow_dispatch` **only**, and fails
+the run if it is dispatched from any branch other than `main`. A merge does not
+publish anything; somebody has to ask. No `CNAME` file is committed — with
+Actions as the publishing source GitHub neither writes nor reads one, and the
+custom domain lives in the repository settings.
+
+`site` in `astro.config.mjs` is the only place the production domain is
+written. Canonical links, Open Graph URLs, the sitemap and the `Sitemap:` line
+in `robots.txt` all derive from it.
+
+`published` in `src/content/site.ts` is the publication switch: while it is
+false, every page renders `noindex`. No page sets that flag itself — the one
+exception is the 404, which passes `neverIndex` to the layout and stays out of
+the index permanently. `robots.txt` disallows nothing, deliberately: a crawler
+has to fetch a page to read the directive.
 
 ## Content Security Policy
 
