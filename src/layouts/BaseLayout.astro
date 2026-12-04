@@ -19,14 +19,19 @@ import "../styles/fonts.css";
 import "../styles/semantic.css";
 import "../styles/foundations.css";
 
-import { appearanceDefaults, meta } from "../content/site";
+import { appearanceDefaults, meta, published } from "../content/site";
 
 interface Props {
-  /** Pages that are not finished work should not be indexed. */
-  noindex?: boolean;
+  /** Defaults to the home page's own title and description. */
+  title?: string;
+  description?: string;
+  /** An error response, never indexable however `published` is set. */
+  neverIndex?: boolean;
 }
 
-const { noindex = false } = Astro.props;
+const { title = meta.title, description = meta.description, neverIndex = false } = Astro.props;
+
+const noindex = neverIndex || !published;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 /* Open Graph requires an absolute URL, so it is derived from `site` too. */
@@ -54,8 +59,8 @@ const shareImage = new URL("/og-card.png", Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{meta.title}</title>
-    <meta name="description" content={meta.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
     {/*
@@ -91,8 +96,8 @@ const shareImage = new URL("/og-card.png", Astro.site).href;
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={meta.siteName} />
-    <meta property="og:title" content={meta.title} />
-    <meta property="og:description" content={meta.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
@@ -112,6 +117,17 @@ const shareImage = new URL("/og-card.png", Astro.site).href;
 </html>
 
 <style>
+  /* So a page shorter than the viewport — the 404 — still puts its footer at
+     the bottom. The home page is long enough to be unaffected. */
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body > :global(main) {
+    flex: 1;
+  }
+
   /*
    * Off-screen until focused, rather than `display: none`, so it stays in the
    * tab order. A filled button in the primary button colours, appearing at the

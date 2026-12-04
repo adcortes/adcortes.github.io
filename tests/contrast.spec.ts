@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { FLOOR, format, ratio, resolveTokens, type Requirement } from "./support/contrast";
+import { FLOOR, format, ratio, resolveTokens, type Requirement, type Rgba } from "./support/contrast";
 
 /*
  * Colour contrast, measured in a browser against the real production build.
@@ -223,5 +223,123 @@ for (const [index, combination] of COMBINATIONS.entries()) {
         `${combination.label} — [data-surface="${surface.id}"] re-map`,
       ).toEqual([]);
     }
+  });
+}
+
+/*
+ * The filled button, in every state it has.
+ *
+ * The table above measures the resting token pair only, and a hover regression
+ * hid behind that: `a:hover` outranks `.btn`, so the label took the page accent
+ * on the fill. So this measures the element the browser draws rather than the
+ * tokens it was built from.
+ *
+ * `brightness()` is applied here because a filter is a paint-time effect no
+ * computed style reports. Per Filter Effects it is a per-channel multiply in
+ * sRGB; sampling a screenshot instead would need a PNG decoder.
+ */
+
+const BUTTON_STATES = ["rest", "hover", "focus-visible", "active"] as const;
+
+const brighten = (colour: Rgba, amount: number): Rgba => [
+  Math.min(255, Math.round(colour[0] * amount)),
+  Math.min(255, Math.round(colour[1] * amount)),
+  Math.min(255, Math.round(colour[2] * amount)),
+  colour[3],
+];
+
+const parse = (colour: string): Rgba => {
+  const [r, g, b, a = 1] = colour.match(/[\d.]+/g)!.map(Number) as number[];
+  return [r!, g!, b!, a];
+};
+
+for (const combination of COMBINATIONS) {
+  test(`button states · ${combination.label}`, async ({ page }) => {
+    /* The 404 puts the button on the page surface with nothing around it. */
+    await page.goto("/404");
+    await selectCombination(page, combination.palette, combination.mode);
+
+    const button = page.locator("main a.btn");
+    const tokens = await resolveTokens(page, ["--button-text", "--button-bg", "--accent", "--page"]);
+
+    const read = async () =>
+      button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { color: style.color, background: style.backgroundColor, filter: style.filter };
+      });
+
+    const failures: string[] = [];
+
+    for (const state of BUTTON_STATES) {
+      if (state === "hover") await button.hover();
+      if (state === "focus-visible") {
+        await page.mouse.move(0, 0);
+        await button.focus();
+      }
+      if (state === "active") {
+        await button.hover();
+        await page.mouse.down();
+      }
+
+      const drawn = await read();
+      /* `none` for every state but hover, where it is brightness(1.12). */
+      const amount = Number(/[\d.]+/.exec(drawn.filter)?.[0] ?? 1);
+      const fg = brighten(parse(drawn.color), amount);
+      const bg = brighten(parse(drawn.background), amount);
+      const measured = ratio(fg, bg);
+
+      if (measured < FLOOR.text) {
+        failures.push(
+          `${state}: label ${measured.toFixed(2)} < ${FLOOR.text} (${format(fg)} on ${format(bg)})`,
+        );
+      }
+
+      /* The fill is what identifies the control against the page it sits on. */
+      const vsPage = ratio(bg, tokens["--page"]!);
+      if (vsPage < FLOOR["non-text"]) {
+        failures.push(`${state}: fill vs page ${vsPage.toFixed(2)} < ${FLOOR["non-text"]}`);
+      }
+
+      /* Released away from the link: a mouseup over it would complete the
+         click and navigate to the home page mid-test. */
+      if (state === "active") {
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+      }
+    }
+
+    expect(failures, `${combination.label} — filled button`).toEqual([]);
+
+    /* Separate from the ratio: any passing colour would satisfy that, only
+       this says the button kept its own. */
+    const expected = format(tokens["--button-text"]!);
+    const seen: Record<string, string> = {};
+
+    await page.mouse.move(0, 0);
+    seen.rest = format(parse((await read()).color));
+    await button.hover();
+    seen.hover = format(parse((await read()).color));
+    await page.mouse.move(0, 0);
+    await button.focus();
+    seen["focus-visible"] = format(parse((await read()).color));
+
+    expect(seen, `${combination.label} — the label must stay --button-text`).toEqual({
+      rest: expected,
+      hover: expected,
+      "focus-visible": expected,
+    });
+
+    /* Drawn at a 3px offset, so it is measured against the page, not the fill. */
+    const outline = await button.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { colour: style.outlineColor, width: style.outlineWidth, offset: style.outlineOffset };
+    });
+
+    expect(outline.width).toBe("2px");
+    expect(outline.offset).toBe("3px");
+    expect(
+      ratio(parse(outline.colour), tokens["--page"]!),
+      `${combination.label} — focus ring against the page it is drawn on`,
+    ).toBeGreaterThanOrEqual(FLOOR["non-text"]);
   });
 }

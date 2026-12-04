@@ -1,12 +1,9 @@
 ---
 /*
- * The header's appearance controls: the segmented text-size pill and the
- * light/dark button.
- *
- * Rendered once. The pill sits in the header on desktop and tablet and inside
- * the menu panel on mobile, which the mobile rules below do by reordering
- * these same elements rather than by rendering a second copy — one control
- * with two sets of tab stops is the problem the single navigation avoids too.
+ * The segmented text-size pill and the light/dark button. Appearance is
+ * site-wide, so both headers render this — one instance per page, because one
+ * control with two sets of tab stops is the problem the single navigation
+ * avoids too.
  *
  * `{value}` templates travel to the appearance script as data attributes; it
  * fills them and never holds a label of its own.
@@ -161,12 +158,9 @@ const defaultPercent = `${Math.round(parseFloat(appearanceDefaults.textSize) * 1
     transform: rotate(180deg);
   }
 
-  /*
-   * Mobile · the pill moves into the menu panel and the mode button stays in
-   * the bar. `display: contents` dissolves the group so both become flex
-   * children of the bar and can take their own place on its order scale,
-   * which Header.astro documents.
-   */
+  /* Mobile · `display: contents` dissolves the group so the mode button and
+     the pill become flex children of whichever bar hosts them, each taking its
+     own place on that bar's order scale. */
   @media (max-width: 639px) {
     :global(:root[data-appearance-ready]) .controls {
       display: contents;
@@ -180,15 +174,20 @@ const defaultPercent = `${Math.round(parseFloat(appearanceDefaults.textSize) * 1
       order: 4;
       flex-basis: 100%;
       justify-content: space-between;
-      display: none;
-    }
-
-    :global(:root[data-menu-open]) .control-row {
-      display: flex;
     }
 
     .control-row__label {
       display: block;
+    }
+
+    /* The home page's bar only: there the pill's row is the menu panel's.
+       PageHeader has no menu, so the pill stays on screen. */
+    :global(.site-header__bar) .control-row {
+      display: none;
+    }
+
+    :global(:root[data-menu-open]) :global(.site-header__bar) .control-row {
+      display: flex;
     }
   }
 </style>

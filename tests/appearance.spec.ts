@@ -866,3 +866,108 @@ test("the configured text size is one the control can step to", async ({ page })
 
   expect([...steps]).toContain(percent(appearanceDefaults.textSize));
 });
+
+/*
+ * Appearance is site-wide: the same three controls on every page, one instance
+ * of each — a second copy would be a second tab stop for one preference.
+ *
+ * Every width, because below 640px the pill collapses into the home page's
+ * menu panel and the standalone pages have no menu to open.
+ */
+
+const ROUTES = ["/", "/404", "/accessibility"] as const;
+
+const VIEWPORTS = [
+  { label: "mobile", width: 390, height: 800 },
+  { label: "tablet", width: 834, height: 900 },
+  { label: "desktop", width: 1280, height: 900 },
+] as const;
+
+for (const route of ROUTES) {
+  for (const viewport of VIEWPORTS) {
+    test(`every appearance control is reachable · ${route} · ${viewport.label}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveAttribute("data-appearance-ready", "");
+
+      const sizer = page.locator('[data-ts="reset"]');
+      const mode = page.locator("[data-mode-toggle]");
+      const palette = page.locator("[data-palette-toggle]");
+
+      for (const control of [sizer, mode, palette]) await expect(control).toHaveCount(1);
+
+      await expect(mode).toBeVisible();
+      await expect(palette).toBeVisible();
+
+      /* On the home page below 640px the pill is behind the menu button; that
+         button is the home page's and does not exist elsewhere. */
+      const behindMenu = route === "/" && viewport.width < 640;
+      if (behindMenu) {
+        await expect(sizer).toBeHidden();
+        await page.locator("[data-menu-toggle]").click();
+      }
+      await expect(sizer).toBeVisible();
+
+      /* Reached and operated from the keyboard, with a name that says what it
+         does — the pill's names carry the current value. */
+      await expect(mode).toHaveAccessibleName(appearance.mode);
+      await expect(sizer).toHaveAccessibleName(appearance.textReset.replace("{value}", "100%"));
+      await expect(palette).toHaveAccessibleName(/^Colour palette: /);
+
+      await page.locator('[data-ts="increase"]').focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("style", /--ts:\s*1\.125/);
+
+      await mode.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+
+      await palette.focus();
+      await page.keyboard.press("Enter");
+      const option = page.locator('[data-palette-option][aria-pressed="false"]').first();
+      await expect(option).toBeVisible();
+      await option.click();
+      await expect(page.locator("html")).toHaveAttribute("data-palette", STORED_PALETTE.id);
+    });
+  }
+}
+
+/* The back-to-top returns to the masthead, which only the home page has. */
+test("the back-to-top is the home page's alone", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-back-to-top]")).toHaveCount(1);
+
+  for (const route of ["/404", "/accessibility"]) {
+    await page.goto(route);
+    await expect(page.locator("[data-back-to-top]")).toHaveCount(0);
+    await expect(page.locator('a[href="#top"]')).toHaveCount(0);
+  }
+});
+
+/* A preference set on one page is the same preference on the next. */
+test("a choice made on the statement page holds on the home page", async ({ page }) => {
+  await page.goto("/accessibility");
+  await page.locator("[data-mode-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await expect(page.locator("[data-mode-toggle]")).toHaveAttribute("aria-pressed", "true");
+});
+
+/* Without scripting the controls change nothing, so they are absent rather
+   than present and inert — on every page, not only the home page. */
+test.describe("with JavaScript disabled", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no appearance control is rendered on any page", async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route);
+      await expect(page.locator("[data-mode-toggle]")).toBeHidden();
+      await expect(page.locator("[data-palette-toggle]")).toBeHidden();
+      await expect(page.locator('[data-ts="reset"]')).toBeHidden();
+    }
+  });
+});

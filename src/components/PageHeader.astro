@@ -1,0 +1,70 @@
+---
+/*
+ * The header for the pages outside the single-page document. No in-page
+ * navigation: the home page's nav is a list of fragments that do not exist
+ * here. The appearance controls stay, being site-wide.
+ *
+ * A wrapping flex row because that is what AppearanceControls needs of its
+ * host — below 640px it dissolves into `display: contents` and its two parts
+ * take their own places on this row's order scale.
+ */
+import { wordmark } from "../content/site";
+import AppearanceControls from "./AppearanceControls.astro";
+---
+
+<header class="page-header">
+  <div class="container page-header__inner">
+    <div class="page-header__bar">
+      <a class="wordmark" href="/" aria-label={wordmark.homeLabel}>
+        {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+      </a>
+
+      <AppearanceControls />
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Not sticky: there is no long document to scroll past. */
+  .page-header__inner {
+    position: relative;
+  }
+
+  .page-header__inner::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--gutter);
+    bottom: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The 6px of slack on each side, pulled back again, is room for a focus
+     ring at the right edge — see Header.astro. */
+  .page-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-5);
+    padding-inline: 6px;
+    margin-inline: -6px;
+  }
+
+  .wordmark {
+    order: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-wordmark);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .wordmark__dot {
+    color: var(--wordmark-dot);
+  }
+</style>

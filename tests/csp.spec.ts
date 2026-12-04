@@ -25,7 +25,7 @@ declare global {
   }
 }
 
-const ROUTES = ["/"];
+const ROUTES = ["/", "/accessibility", "/404"];
 
 for (const route of ROUTES) {
   test(`no inline style attributes · ${route}`, async ({ request }) => {

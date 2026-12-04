@@ -23,12 +23,11 @@ const { accessibility } = footer;
     </div>
 
     {/*
-      Design intent, not a conformance claim. Nothing stronger is said here
-      until conformance has been validated in production, and the
-      accessibility statement page is not linked until it exists.
+      The statement page carries the qualifications a footer line cannot, so
+      this links it rather than summarising it.
     */}
     <p class="site-footer__access">
-      {accessibility.statement} {accessibility.barrier.lead}{" "}
+      <Link link={accessibility.statementLink} /> · {accessibility.barrier.lead}{" "}
       <Link link={accessibility.barrier.link} />{accessibility.barrier.tail}
     </p>
 

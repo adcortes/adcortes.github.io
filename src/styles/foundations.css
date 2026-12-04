@@ -281,6 +281,47 @@ button:disabled {
   color: var(--text-muted);
 }
 
+/* The filled pill: the masthead's Download CV and the 404 page's way back.
+   It renders as a span while its destination does not exist, which is why the
+   interactive states are on `a.btn`. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 52px;
+  padding: 10px 26px;
+  border-radius: var(--radius-pill);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  text-decoration: none;
+  transition:
+    filter var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+.btn svg {
+  stroke: var(--button-icon);
+}
+
+/* Restated, not redundant: `a:hover` above outranks `.btn`, and without this
+   the label takes the page accent on the fill — 2:1. */
+a.btn:hover,
+a.btn:focus-visible,
+a.btn:active {
+  color: var(--button-text);
+}
+
+a.btn:hover {
+  filter: brightness(1.12);
+}
+
+a.btn:active {
+  transform: translateY(1px);
+}
+
 /* Visible to assistive technology, not on screen. */
 .sr-only {
   position: absolute;

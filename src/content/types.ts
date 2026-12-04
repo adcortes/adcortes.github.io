@@ -46,11 +46,14 @@ export interface AccentedText {
   accent: string;
 }
 
-/** The letters, the coloured full stop and the link's accessible name. */
+/** The letters, the coloured full stop and the link's accessible names. */
 export interface Wordmark {
   text: string;
   dot: string;
+  /** In the home page's header, where the wordmark returns to the top. */
   label: string;
+  /** On the standalone pages, where it leaves for the home page instead. */
+  homeLabel: string;
 }
 
 /** Accessible names for landmarks and controls that carry no visible text. */
@@ -245,14 +248,14 @@ export interface ContactSection {
 }
 
 /**
- * The accessibility note states design intent, not conformance: "Designed to
- * meet WCAG 2.2 AA" is a claim about how the site was built. Nothing stronger
- * is said until conformance has been validated in production.
+ * The footer's accessibility block: the statement page, then the invitation to
+ * report a barrier. No conformance claim is made here or on the page it links
+ * to — the statement says what was built and what was checked, nothing more.
  * `tail` carries the sentence's closing punctuation, so no copy is inlined in
  * markup around the link.
  */
 export interface AccessibilityNote {
-  statement: string;
+  statementLink: Link;
   barrier: {
     lead: string;
     link: Link;
@@ -338,4 +341,47 @@ export interface AppearanceLabels {
   };
   /** The floating control's accessible name: it carries no visible text. */
   backToTop: string;
+}
+
+/*
+ * The two standalone pages. Both carry their own document title and
+ * description, because BaseLayout's defaults describe the home page.
+ */
+
+export interface PageMeta {
+  title: string;
+  description: string;
+}
+
+/** The 404 page. `code` is the status, drawn as a label above the heading. */
+export interface NotFoundPage extends PageMeta {
+  code: string;
+  heading: string;
+  body: string;
+  home: Link;
+}
+
+/** One block of the accessibility statement: a heading, then prose or a list. */
+export interface AccessibilityBlock {
+  heading: string;
+  paragraphs?: string[];
+  items?: string[];
+}
+
+/**
+ * The accessibility statement. It says what was built and what was checked,
+ * and claims conformance with nothing: `reviewed` is the date of the last
+ * pass, not a certification date.
+ */
+export interface AccessibilityPage extends PageMeta {
+  heading: string;
+  intro: string;
+  blocks: AccessibilityBlock[];
+  feedback: {
+    heading: string;
+    lead: string;
+    link: Link;
+    tail: string;
+  };
+  reviewed: string;
 }
