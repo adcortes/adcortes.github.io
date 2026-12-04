@@ -1,0 +1,188 @@
+---
+import { footer, wordmark } from "../content/site";
+import Icon from "./Icon.astro";
+import Link from "./Link.astro";
+
+const MARKS = { linkedin: "linkedin", github: "github" } as const;
+
+const { accessibility } = footer;
+---
+
+<footer class="site-footer" data-surface="footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__group">
+      <p class="site-footer__credit">
+        <span class="wordmark" aria-hidden="true">
+          {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+        </span>
+        <span class="site-footer__copyright">{footer.copyright}</span>
+      </p>
+      <p class="site-footer__byline">
+        {footer.byline} · <Link link={footer.bylineLink} />
+      </p>
+    </div>
+
+    {/*
+      Design intent, not a conformance claim. Nothing stronger is said here
+      until conformance has been validated in production, and the
+      accessibility statement page is not linked until it exists.
+    */}
+    <p class="site-footer__access">
+      {accessibility.statement} {accessibility.barrier.lead}{" "}
+      <Link link={accessibility.barrier.link} />{accessibility.barrier.tail}
+    </p>
+
+    {/*
+      Icon-only — the one exception to pairing every icon with visible text.
+      The label is the accessible name.
+    */}
+    <ul class="site-footer__social">
+      {footer.social.map((link) => (
+        <li>
+          <Link link={link} class="site-footer__mark" labelHidden>
+            {link.id && link.id in MARKS && (
+              <Icon name={MARKS[link.id as keyof typeof MARKS]} size={20} />
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-8);
+    padding-block: 22px 26px;
+  }
+
+  .site-footer__group {
+    display: grid;
+    gap: 6px;
+  }
+
+  .site-footer__credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .wordmark {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-body);
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .wordmark__dot {
+    color: var(--wordmark-dot);
+  }
+
+  .site-footer__copyright,
+  .site-footer__byline,
+  .site-footer__access {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .site-footer__access {
+    max-width: 34ch;
+  }
+
+  /* The 44px targets are wider than their glyphs, so the trailing slack is
+     pulled back and the last mark still lines up with the container edge. */
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-right: -10px;
+  }
+
+  /*
+   * The brand mark, then the ↗ that says the link leaves the page. With the
+   * label hidden there is no text to size the target, so 44px is set directly;
+   * the ↗ is held at the top of the glyph, where an external marker reads as
+   * an annotation rather than as a second icon.
+   */
+  .site-footer__social :global(.site-footer__mark) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 10px;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .site-footer__social :global(.external-mark) {
+    align-self: flex-start;
+    margin-top: 11px;
+  }
+
+  .site-footer__social :global(.external-mark svg) {
+    width: 11px;
+    height: 11px;
+  }
+
+  .site-footer__social :global(a.site-footer__mark:hover) {
+    color: var(--accent);
+  }
+
+  .site-footer__byline :global(a),
+  .site-footer__access :global(a) {
+    color: var(--text);
+  }
+
+  /* An inline run, so the ↗ needs its own breathing room and a nudge onto the
+     text's optical centre; the flex rows elsewhere get both from their gap. */
+  .site-footer__byline :global(.external-mark) {
+    margin-left: 4px;
+    translate: 0 1px;
+  }
+
+  .site-footer__byline :global(.external-mark svg) {
+    width: 11px;
+    height: 11px;
+  }
+
+  /*
+   * One column once the three groups stop fitting: they read top to bottom in
+   * the same order, and the text keeps its line length at 138%.
+   */
+  @media (max-width: 1023px) {
+    .site-footer__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-5);
+    }
+
+    .site-footer__access {
+      max-width: none;
+    }
+
+    .site-footer__social {
+      margin-right: 0;
+      margin-left: -10px;
+    }
+  }
+
+  /*
+   * Clearance for the floating controls, which stack two 44px buttons in this
+   * corner.
+   */
+  @media (max-width: 639px) {
+    .site-footer__inner {
+      padding-bottom: 140px;
+    }
+  }
+</style>

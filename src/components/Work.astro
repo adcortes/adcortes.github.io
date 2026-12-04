@@ -1,140 +1,328 @@
 ---
-/*
- * Selected work, plus Earlier work as a compact subsection at the end.
- *
- * Each project is: context, title, one short paragraph of what the product is,
- * specific contributions, tools. No "outcome" field — an outcome line next to
- * a summary line only ever restates it.
- *
- * Markup order is text-then-visual while the composition puts the visual on
- * the left. That is deliberate: the figure holds no focusable elements, so
- * there is no keyboard-order mismatch, and this way a screen reader and a
- * CSS-less view both get the title before the artwork's caption. Placement is
- * handled by grid areas in layout.css.
- */
-import ArtworkPlaceholder from "./ArtworkPlaceholder.astro";
-import EarlierWork from "./EarlierWork.astro";
-import Provisional from "./Provisional.astro";
+import type { Link as ContentLink } from "../content/types";
 import { work } from "../content/work";
+import Artwork from "./Artwork.astro";
+import Bullets from "./Bullets.astro";
+import Link from "./Link.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+/* A link with no destination is not rendered at all. */
+const withDestination = (links: ContentLink[] = []) => links.filter((link) => link.href);
 ---
 
-<ol class="projects">
-  {
-    work.projects.map((project) => (
-      <li>
-        <article class="project">
-          <div class="project__text">
-            <p class="project__context meta">
-              {project.context}
-              {project.status && <span> · {project.status}</span>}
-            </p>
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeading number="02" title={work.label} id="work-title" class="work__heading reveal" />
 
-            <h3 class="project__title">{project.title}</h3>
+    {/* The artwork's modifier sits on the entry, not on the figure: the
+        illustration's motion is triggered by the whole project entry. */}
+    {work.projects.map((project) => (
+      <article
+        class={`project project--${project.artwork.id} grid-12 reveal`}
+        aria-labelledby={`project-${project.id}`}
+      >
+        <Artwork artwork={project.artwork} />
 
-            <p class="project__summary">{project.summary}</p>
+        <div class="project__content">
+          <p class="project__meta">
+            {project.context}{project.status && <span> · {project.status}</span>}
+          </p>
+          <h3 class="project__title" id={`project-${project.id}`}>{project.title}</h3>
 
-            <ul class="project__contributions">
-              {project.contributions.map((item) => (
-                <li>{item}</li>
+          {withDestination(project.links).length > 0 && (
+            <div class="project-links">
+              {withDestination(project.links).map((link) => (
+                <Link link={link} class="text-link" />
               ))}
-            </ul>
-
-            {project.stack && <p class="project__stack">{project.stack}</p>}
-            {project.practices && <p class="project__practices">{project.practices}</p>}
-            {project.postscript && <p class="project__postscript">{project.postscript}</p>}
-
-            {project.provisionalNote && <Provisional note={project.provisionalNote} />}
-          </div>
-
-          {project.visual?.kind === "placeholder" && (
-            <div class="project__visual">
-              <ArtworkPlaceholder
-                note={project.visual.note}
-                ratio={project.visual.ratio}
-              />
             </div>
           )}
-        </article>
-      </li>
-    ))
-  }
-</ol>
 
-<EarlierWork />
+          <p class="project__desc">{project.summary}</p>
+          <Bullets items={project.contributions} columns={2} />
+          {project.note && <p class="project__note">{project.note}</p>}
+
+          <div class="tag-groups">
+            {project.stack && (
+              <div class="tag-group">
+                <p class="label" id={`${project.id}-stack`}>{work.tagLabels.stack}</p>
+                <ul class="tags tags--stack" aria-labelledby={`${project.id}-stack`}>
+                  {project.stack.map((tag) => <li>{tag}</li>)}
+                </ul>
+              </div>
+            )}
+            {project.practices && (
+              <div class="tag-group">
+                <p class="label" id={`${project.id}-practices`}>{work.tagLabels.practices}</p>
+                <ul class="tags tags--practice" aria-labelledby={`${project.id}-practices`}>
+                  {project.practices.map((tag) => <li>{tag}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+
+    <section class="earlier reveal" aria-labelledby="earlier-title">
+      <h3 class="earlier__title" id="earlier-title">{work.earlier.label}</h3>
+      <ul class="earlier__list">
+        {work.earlier.items.map((item) => (
+          <li class="earlier__item">
+            <h4 class="earlier__name">{item.name}</h4>
+            <p class="earlier__desc">{item.description}</p>
+            <p class="earlier__disc">{item.discipline}</p>
+            {item.link?.href && (
+              <Link link={item.link} class="text-link" />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</section>
 
 <style>
-  .projects {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .work__heading {
+    margin-bottom: 4px;
   }
 
-  .projects > li + li {
-    margin-top: var(--space-2xl);
-    padding-top: var(--space-2xl);
-    border-top: 1px solid var(--rule);
+  .project {
+    padding-block: 44px 52px;
+    align-items: start;
+    row-gap: var(--s-6);
+  }
+
+  .project + .project {
+    border-top: 1px solid var(--border);
+    padding-top: 52px;
+  }
+
+  /* The panel the illustration is drawn in. It stays with its project while
+     that project scrolls; not sticky on mobile. Movement inside
+     it is kept within 8px of rest, so `overflow` never clips the picture. */
+  .project :global(.project__art) {
+    grid-column: 1 / span 4;
+    position: sticky;
+    /* Clear of the sticky header, which would otherwise cover it. */
+    top: calc(var(--header-h) + 28px);
+    height: 228px;
+    border-radius: var(--radius-sm);
+    background: var(--art-panel);
+    overflow: hidden;
+  }
+
+  .project__content {
+    grid-column: 6 / span 7;
+  }
+
+  .project__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
   }
 
   .project__title {
-    margin-top: var(--space-2xs);
-    font-family: var(--font-display);
-    font-size: var(--fs-project);
-    font-weight: var(--fw-title);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--ls-title);
+    margin-top: var(--s-2);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
-  .project__summary {
-    margin-top: var(--space-sm);
+  .project__desc {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+    line-height: 1.58;
+    font-weight: 500;
+  }
+
+  .project__note {
+    margin-top: var(--s-4);
+    font-size: var(--fs-body);
+    line-height: 1.58;
     color: var(--text-muted);
   }
 
-  .project__contributions {
-    margin: var(--space-md) 0 0;
-    padding: 0;
-    list-style: none;
+  .project :global(.bullets) {
+    margin-top: var(--s-5);
   }
 
-  .project__contributions > li {
-    position: relative;
-    padding-left: var(--space-md);
-    font-size: var(--fs-small);
+  /* Project and Earlier Work links: discreet mono text links. Every one of
+     them is external, so Link.astro draws the ↗. */
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) 22px;
+    margin-top: 10px;
   }
 
-  .project__contributions > li + li {
-    margin-top: var(--space-xs);
+  .project :global(.text-link),
+  .earlier :global(.text-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-decoration: underline;
   }
 
-  /* A short rule rather than a bullet glyph: quieter at this density. */
-  .project__contributions > li::before {
-    content: "";
-    position: absolute;
-    top: 0.7em;
-    left: 0;
-    width: 0.4375rem;
-    height: 1px;
-    background: var(--rule-strong);
+  .tag-groups {
+    margin-top: var(--s-6);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px var(--s-8);
   }
 
-  .project__stack {
-    margin-top: var(--space-md);
-    font-family: var(--font-meta);
-    font-size: var(--fs-tiny);
-    letter-spacing: var(--ls-meta);
-    color: var(--text-faint);
+  .tag-group .label {
+    margin-bottom: 10px;
   }
 
-  .project__practices {
-    margin-top: var(--space-2xs);
-    font-family: var(--font-meta);
-    font-size: var(--fs-tiny);
-    letter-spacing: var(--ls-meta);
-    color: var(--text-faint);
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
   }
 
-  .project__postscript {
-    margin-top: var(--space-md);
+  .tags--stack li {
+    padding: 5px 9px;
+    border-radius: var(--radius-xs);
+    background: var(--chip);
+  }
+
+  .tags--practice li {
+    padding: 4px 8px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+  }
+
+  .earlier {
+    margin-top: var(--s-2);
+    background: var(--earlier-surface);
+    border-radius: var(--radius-md);
+    padding: 32px 36px 34px;
+  }
+
+  .earlier__title {
+    margin-bottom: 22px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h4);
+    letter-spacing: -0.02em;
+  }
+
+  .earlier__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 40px;
+  }
+
+  .earlier__item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .earlier__name {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+  }
+
+  .earlier__desc {
+    margin-top: var(--s-2);
+    font-size: var(--fs-body);
+    line-height: 1.58;
     color: var(--text-muted);
-    font-size: var(--fs-small);
+  }
+
+  .earlier__disc {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .earlier :global(.text-link) {
+    margin-top: 6px;
+    align-self: flex-start;
+  }
+
+  @media (max-width: 1023px) {
+    .project {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .project :global(.project__art) {
+      grid-column: 1;
+      height: 208px;
+    }
+
+    .project__content {
+      grid-column: 2;
+    }
+
+    .earlier {
+      padding: 28px;
+    }
+
+    .earlier__list {
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 36px 40px;
+    }
+
+    .project + .project {
+      padding-top: 40px;
+    }
+
+    .project :global(.project__art),
+    .project__content {
+      grid-column: 1;
+    }
+
+    /* Not sticky, but still the stage's positioning context. */
+    .project :global(.project__art) {
+      position: relative;
+      top: auto;
+      height: 172px;
+    }
+
+    .tag-groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 44px targets on touch. */
+    .project :global(.text-link),
+    .earlier :global(.text-link) {
+      min-height: 44px;
+    }
+
+    .earlier {
+      padding: 24px 20px;
+    }
+
+    .earlier__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .earlier__item {
+      padding-block: 18px;
+    }
+
+    .earlier__item:first-child {
+      padding-top: 0;
+    }
+
+    .earlier__item + .earlier__item {
+      border-top: 1px solid var(--border);
+    }
   }
 </style>

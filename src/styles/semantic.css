@@ -1,0 +1,345 @@
+/*
+ * Semantic colour — layer 2 of 3. Forty role names, defined four times:
+ * once per palette x mode combination. Reads primitives, nothing else.
+ *
+ * Selected by two attributes on the root element:
+ *
+ *   <html data-palette="earth" data-mode="light">
+ *
+ * The selectors deliberately do not name `html`. Any element carrying both
+ * attributes re-defines the tokens for its own subtree, which is what lets the
+ * development specimen show all four combinations side by side on one page
+ * with no JavaScript. In production only the root element carries them.
+ *
+ * All four combinations ship in every build, and all four are reachable: the
+ * appearance script restores a stored palette and mode before first paint, and
+ * the appearance controls set them.
+ *
+ * Three of the forty are artwork roles that exist for reasons worth recording.
+ * --art-paper and --art-ticket name the illustrations' two paper colours, which
+ * would otherwise be hard-coded in a component. --art-outline exists because
+ * the boarding pass's outline drawn in --art-ink is a dark violet on a
+ * near-black panel: in both dark palettes the outline, and therefore half of
+ * the airline motion, was invisible. In light it resolves to --art-ink's value.
+ */
+
+/*
+ * Palette swatches — the one set of colour names that is NOT a role, and the
+ * one set that does not change with [data-palette].
+ *
+ * The palette selector shows five sample colours per palette, so it has to
+ * draw Warm's colours while Earth is active. Semantic roles always resolve to
+ * the *current* palette and cannot express that, and a component may not read
+ * a primitive — hence ten names, defined once, outside the four combinations.
+ *
+ * Decorative: these are pictures of a palette, not text or UI colours, and no
+ * contrast requirement applies to them.
+ */
+:root {
+  --swatch-earth-1: var(--earth-violet-25);
+  --swatch-earth-2: var(--earth-stone-32);
+  --swatch-earth-3: var(--earth-olive-48);
+  --swatch-earth-4: var(--earth-lime-75);
+  --swatch-earth-5: var(--earth-stone-96);
+
+  --swatch-warm-1: var(--warm-taupe-28);
+  --swatch-warm-2: var(--warm-taupe-55);
+  --swatch-warm-3: var(--warm-taupe-75);
+  --swatch-warm-4: var(--warm-taupe-97);
+  --swatch-warm-5: var(--warm-blush-75);
+}
+
+/* Earth · light */
+[data-palette="earth"][data-mode="light"] {
+  /* Page and text */
+  --page: var(--earth-stone-96);
+  --text: var(--earth-violet-20);
+  --text-muted: var(--earth-violet-39);
+  --border: var(--earth-sage-87);
+
+  /* Accents */
+  --accent: var(--earth-olive-39);
+  --accent-mark: var(--earth-olive-54);
+  --wordmark-dot: var(--earth-lime-71);
+
+  /* Controls */
+  --button-bg: var(--earth-violet-20);
+  --button-text: var(--earth-stone-96);
+  --button-icon: var(--earth-lime-80);
+  --hover: var(--earth-sage-91);
+  --chip: var(--earth-sage-91);
+  --card: var(--earth-white);
+
+  /* Profile surface */
+  --profile-bg: var(--earth-violet-25);
+  --profile-text: var(--earth-stone-96);
+  --profile-text-muted: var(--earth-violet-81);
+  --profile-accent: var(--earth-lime-81);
+  --profile-card: var(--earth-violet-30);
+  --profile-border: var(--earth-violet-37);
+
+  /* Selected Work */
+  --art-panel: var(--earth-sage-92);
+  --earlier-surface: var(--earth-sage-92);
+
+  /* Experience surface */
+  --experience-bg: var(--earth-sage-89);
+  --experience-card: var(--earth-stone-96);
+  --experience-text-muted: var(--earth-stone-33);
+  --experience-border: var(--earth-sage-81);
+
+  /* Contact surface */
+  --contact-bg: var(--earth-lime-75);
+  --contact-text: var(--earth-violet-16);
+  --contact-text-muted: var(--earth-sage-21);
+  --contact-border: var(--earth-lime-66);
+  --contact-accent: var(--earth-violet-16);
+
+  /* Footer surface */
+  --footer-bg: var(--earth-stone-32);
+  --footer-text: var(--earth-stone-96);
+  --footer-text-muted: var(--earth-sage-83);
+
+  /* Artwork */
+  --art-ink: var(--earth-violet-20);
+  --art-accent: var(--earth-lime-75);
+  --art-soft: var(--earth-stone-95);
+  --art-line: var(--earth-sage-87);
+  --art-paper: var(--earth-white);
+  --art-ticket: var(--earth-stone-98);
+  --art-outline: var(--earth-violet-20);
+}
+
+/* Earth · dark */
+[data-palette="earth"][data-mode="dark"] {
+  /* Page and text */
+  --page: var(--earth-violet-11);
+  --text: var(--earth-stone-96);
+  --text-muted: var(--earth-violet-73);
+  --border: var(--earth-violet-22);
+
+  /* Accents */
+  --accent: var(--earth-lime-81);
+  --accent-mark: var(--earth-lime-81);
+  --wordmark-dot: var(--earth-lime-81);
+
+  /* Controls */
+  --button-bg: var(--earth-lime-81);
+  --button-text: var(--earth-violet-11);
+  --button-icon: var(--earth-violet-11);
+  --hover: var(--earth-violet-16);
+  --chip: var(--earth-violet-16);
+  --card: var(--earth-violet-16);
+
+  /* Profile surface */
+  --profile-bg: var(--earth-violet-20);
+  --profile-text: var(--earth-stone-96);
+  --profile-text-muted: var(--earth-violet-78);
+  --profile-accent: var(--earth-lime-81);
+  --profile-card: var(--earth-violet-25);
+  --profile-border: var(--earth-violet-30);
+
+  /* Selected Work */
+  --art-panel: var(--earth-violet-16);
+  --earlier-surface: var(--earth-stone-15);
+
+  /* Experience surface */
+  --experience-bg: var(--earth-stone-15);
+  --experience-card: var(--earth-sage-20);
+  --experience-text-muted: var(--earth-sage-77);
+  --experience-border: var(--earth-sage-27);
+
+  /* Contact surface */
+  --contact-bg: var(--earth-olive-40);
+  --contact-text: var(--earth-stone-96);
+  --contact-text-muted: var(--earth-sage-89);
+  --contact-border: var(--earth-olive-49);
+  --contact-accent: var(--earth-lime-89);
+
+  /* Footer surface */
+  --footer-bg: var(--earth-violet-06);
+  --footer-text: var(--earth-stone-96);
+  --footer-text-muted: var(--earth-violet-69);
+
+  /* Artwork */
+  --art-ink: var(--earth-violet-20);
+  --art-accent: var(--earth-lime-81);
+  --art-soft: var(--earth-stone-95);
+  --art-line: var(--earth-sage-87);
+  --art-paper: var(--earth-white);
+  --art-ticket: var(--earth-stone-98);
+  --art-outline: var(--earth-sage-87);
+}
+
+/* Warm · light */
+[data-palette="warm"][data-mode="light"] {
+  /* Page and text */
+  --page: var(--warm-taupe-97);
+  --text: var(--warm-taupe-22);
+  --text-muted: var(--warm-taupe-41);
+  --border: var(--warm-taupe-87);
+
+  /* Accents */
+  --accent: var(--warm-blush-44);
+  --accent-mark: var(--warm-blush-54);
+  --wordmark-dot: var(--warm-blush-69);
+
+  /* Controls */
+  --button-bg: var(--warm-taupe-22);
+  --button-text: var(--warm-taupe-97);
+  --button-icon: var(--warm-blush-75);
+  --hover: var(--warm-taupe-92);
+  --chip: var(--warm-taupe-92);
+  --card: var(--warm-white);
+
+  /* Profile surface */
+  --profile-bg: var(--warm-taupe-28);
+  --profile-text: var(--warm-taupe-97);
+  --profile-text-muted: var(--warm-taupe-82);
+  --profile-accent: var(--warm-blush-79);
+  --profile-card: var(--warm-taupe-31);
+  --profile-border: var(--warm-taupe-40);
+
+  /* Selected Work */
+  --art-panel: var(--warm-taupe-92);
+  --earlier-surface: var(--warm-taupe-92);
+
+  /* Experience surface */
+  --experience-bg: var(--warm-taupe-87);
+  --experience-card: var(--warm-taupe-97);
+  --experience-text-muted: var(--warm-taupe-31);
+  --experience-border: var(--warm-taupe-77);
+
+  /* Contact surface */
+  --contact-bg: var(--warm-taupe-41);
+  --contact-text: var(--warm-taupe-97);
+  --contact-text-muted: var(--warm-taupe-89);
+  --contact-border: var(--warm-taupe-51);
+  --contact-accent: var(--warm-blush-89);
+
+  /* Footer surface */
+  --footer-bg: var(--warm-taupe-20);
+  --footer-text: var(--warm-taupe-97);
+  --footer-text-muted: var(--warm-taupe-78);
+
+  /* Artwork */
+  --art-ink: var(--warm-taupe-22);
+  --art-accent: var(--warm-blush-75);
+  --art-soft: var(--warm-taupe-97);
+  --art-line: var(--warm-taupe-87);
+  --art-paper: var(--warm-white);
+  --art-ticket: var(--warm-taupe-98);
+  --art-outline: var(--warm-taupe-22);
+}
+
+/* Warm · dark */
+[data-palette="warm"][data-mode="dark"] {
+  /* Page and text */
+  --page: var(--warm-taupe-11);
+  --text: var(--warm-taupe-97);
+  --text-muted: var(--warm-taupe-74);
+  --border: var(--warm-taupe-22);
+
+  /* Accents */
+  --accent: var(--warm-blush-79);
+  --accent-mark: var(--warm-blush-75);
+  --wordmark-dot: var(--warm-blush-75);
+
+  /* Controls */
+  --button-bg: var(--warm-blush-75);
+  --button-text: var(--warm-taupe-11);
+  --button-icon: var(--warm-taupe-11);
+  --hover: var(--warm-taupe-20);
+  --chip: var(--warm-taupe-20);
+  --card: var(--warm-taupe-20);
+
+  /* Profile surface */
+  --profile-bg: var(--warm-taupe-20);
+  --profile-text: var(--warm-taupe-97);
+  --profile-text-muted: var(--warm-taupe-78);
+  --profile-accent: var(--warm-blush-79);
+  --profile-card: var(--warm-taupe-22);
+  --profile-border: var(--warm-taupe-31);
+
+  /* Selected Work */
+  --art-panel: var(--warm-taupe-16);
+  --earlier-surface: var(--warm-taupe-16);
+
+  /* Experience surface */
+  --experience-bg: var(--warm-taupe-16);
+  --experience-card: var(--warm-taupe-22);
+  --experience-text-muted: var(--warm-taupe-78);
+  --experience-border: var(--warm-taupe-28);
+
+  /* Contact surface */
+  --contact-bg: var(--warm-taupe-30);
+  --contact-text: var(--warm-taupe-97);
+  --contact-text-muted: var(--warm-taupe-86);
+  --contact-border: var(--warm-taupe-39);
+  --contact-accent: var(--warm-blush-82);
+
+  /* Footer surface */
+  --footer-bg: var(--warm-taupe-07);
+  --footer-text: var(--warm-taupe-97);
+  --footer-text-muted: var(--warm-taupe-66);
+
+  /* Artwork */
+  --art-ink: var(--warm-taupe-22);
+  --art-accent: var(--warm-blush-75);
+  --art-soft: var(--warm-taupe-97);
+  --art-line: var(--warm-taupe-87);
+  --art-paper: var(--warm-white);
+  --art-ticket: var(--warm-taupe-98);
+  --art-outline: var(--warm-taupe-87);
+}
+
+/*
+ * Section surfaces. A section re-maps the generic names inside its own scope,
+ * so a component never needs to know which section it is in: it reads --text
+ * and gets the right colour for the band it happens to sit on.
+ *
+ * Experience deliberately does not re-map --text — its band is light enough
+ * that primary text is unchanged. The footer re-maps --border to its muted
+ * text colour, because it has no hairline token of its own.
+ *
+ * The selectors are inert until the section components exist. They are here
+ * because this re-mapping *is* the semantic layer's defining pattern, and
+ * because the specimen renders every surface to make them reviewable.
+ */
+
+[data-surface="profile"] {
+  background: var(--profile-bg);
+  color: var(--profile-text);
+  --text: var(--profile-text);
+  --text-muted: var(--profile-text-muted);
+  --accent: var(--profile-accent);
+  --accent-mark: var(--profile-accent);
+  --border: var(--profile-border);
+  --card: var(--profile-card);
+}
+
+[data-surface="experience"] {
+  background: var(--experience-bg);
+  --text-muted: var(--experience-text-muted);
+  --border: var(--experience-border);
+  --card: var(--experience-card);
+}
+
+[data-surface="contact"] {
+  background: var(--contact-bg);
+  color: var(--contact-text);
+  --text: var(--contact-text);
+  --text-muted: var(--contact-text-muted);
+  --accent: var(--contact-accent);
+  --accent-mark: var(--contact-accent);
+  --border: var(--contact-border);
+}
+
+[data-surface="footer"] {
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  --text: var(--footer-text);
+  --text-muted: var(--footer-text-muted);
+  --border: var(--footer-text-muted);
+  --accent: var(--footer-text);
+}

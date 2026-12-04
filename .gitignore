@@ -1,8 +1,9 @@
-# Private working references — factual sources only, never published.
-# Directory rule, not a filename rule: anything dropped here stays out of git.
+# Private working notes and references, never published. The first two rules are
+# redundant under /docs/ and kept deliberately: they are directory rules that
+# survive if /docs/ is ever narrowed, so anything dropped in either location
+# stays out of git whatever its filename.
 docs/references/
-
-# Private project context — internal working process, not part of the public repository.
+docs/design/references/
 /AGENTS.md
 /CLAUDE.md
 /docs/

@@ -1,51 +1,85 @@
 ---
 /*
- * The shared document: reset, tokens and element defaults only.
- *
- * The structure (layout.css) and the identity stylesheet are imported by the
- * page, not here — each Round 2 exploration loads exactly one of
- * identity-1.css / identity-2.css, so the two cannot collide and neither
- * carries dead rules from the other. When an identity is chosen, both of its
- * stylesheets move into this import list and the explore routes are deleted.
+ * The shared document shell: head, metadata and the skip link.
  *
  * Canonical and Open Graph URLs are derived from `site` in astro.config.mjs
  * rather than written by hand, so they cannot drift from the deployment.
+ *
+ * Stylesheet order is the token layering, and it is load-bearing:
+ * reset, then primitives (raw values), fonts, semantic colour (which reads
+ * primitives), then foundations (roles and base element rules, which read
+ * both). Nothing later is read by anything earlier.
+ *
+ * No appearance script is referenced below: astro.config.mjs injects
+ * src/scripts/appearance.js, which rewrites the attributes before first paint.
  */
 import "../styles/reset.css";
-import "../styles/tokens.css";
-import "../styles/base.css";
+import "../styles/primitives.css";
+import "../styles/fonts.css";
+import "../styles/semantic.css";
+import "../styles/foundations.css";
 
-import { meta } from "../content/site";
+import { appearanceDefaults, meta } from "../content/site";
 
 interface Props {
-  /** Recorded on <html> so it is obvious which variant is on screen. */
-  variant: "1" | "2";
-  /** Appended to the document title; exploration rounds only. */
-  variantLabel?: string;
-  /** Working drafts should not be indexed. */
+  /** Pages that are not finished work should not be indexed. */
   noindex?: boolean;
 }
 
-const { variant, variantLabel, noindex = false } = Astro.props;
+const { noindex = false } = Astro.props;
 
-const title = variantLabel ? `${meta.title} — ${variantLabel}` : meta.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={meta.lang} data-identity={variant}>
+{/*
+  The configured defaults, from src/content/site.ts. `prefers-color-scheme` is
+  deliberately not consulted, and these values stay correct when the script
+  does not run.
+
+  All three are read back by the appearance script, which Astro emits further
+  down this head: `<html>`'s attributes are parsed before anything inside it,
+  so they are already there when it runs. That is how a configured default
+  reaches a file that cannot import anything — the same route the controls'
+  `data-label-template` names take.
+*/}
+<html
+  lang={meta.lang}
+  data-palette={appearanceDefaults.palette}
+  data-mode={appearanceDefaults.mode}
+  data-ts-default={appearanceDefaults.textSize}
+>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* Both identities define a dark palette, so form controls and scrollbars
-        should follow the same preference rather than staying light. */}
-    <meta name="color-scheme" content="light dark" />
-    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <link rel="canonical" href={canonical} />
 
+    {/*
+      Only the two faces used above the fold, and only their `latin` subsets.
+      The -latin-ext files are fetched on demand through `unicode-range`;
+      preloading them would pull ~60 KB nobody asked for. `crossorigin` is
+      required even same-origin, or the preload will not match the font's own
+      CORS-mode request and the file is fetched twice.
+    */}
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
 
@@ -57,3 +91,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <slot />
   </body>
 </html>
+
+<style>
+  /*
+   * Off-screen until focused, rather than `display: none`, so it stays in the
+   * tab order. A filled button in the primary button colours, appearing at the
+   * top left.
+   *
+   * It needs no `!important` to beat the base `a` colour, because `.skip-link`
+   * outranks a bare element selector.
+   */
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 100;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+</style>

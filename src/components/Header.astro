@@ -1,0 +1,256 @@
+---
+import { nav, ui, wordmark } from "../content/site";
+import AppearanceControls from "./AppearanceControls.astro";
+import Icon from "./Icon.astro";
+
+/*
+ * Keep one nav to avoid duplicate tab stops across breakpoints.
+ *
+ * The bar's children share one `order` scale, because on mobile the appearance
+ * controls dissolve into it (`display: contents`) and take two of its places.
+ *
+ *   desktop          0 wordmark · 1 navigation · 2 controls
+ *   tablet           0 wordmark · 1 controls · 2 menu button · 3 navigation
+ *   mobile           0 wordmark · 1 mode toggle · 2 menu button ·
+ *                    3 navigation · 4 text size
+ *
+ * Desktop keeps everything on one row; below 1024px the navigation takes a row
+ * of its own, and below 640px the text-size pill takes another.
+ * AppearanceControls.astro owns the places its own elements occupy.
+ */
+---
+
+<header class="site-header" data-site-header>
+  {/* Full-bleed, so the sticky background covers the viewport beyond the
+      container; the hairline below still stops at the gutter. */}
+  <div class="site-header__inner container">
+    <div class="site-header__bar" data-header-bar>
+      <a class="wordmark" href="#top" aria-label={wordmark.label}>
+        {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label={ui.menuOpen}
+        data-label-open={ui.menuOpen}
+        data-label-close={ui.menuClose}
+      >
+        <span class="menu-toggle__open"><Icon name="menu" size={20} /></span>
+        <span class="menu-toggle__close"><Icon name="close" /></span>
+      </button>
+
+      <nav class="site-nav" id="primary-nav" aria-label={ui.nav}>
+        <ul class="site-nav__list">
+          {nav.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <AppearanceControls />
+    </div>
+  </div>
+</header>
+
+<style>
+  /*
+   * z-index is needed against the artwork panel, which is also sticky and
+   * comes later in the document: without it that panel would slide over the
+   * bar. The ladder is header 10 · floating controls 20 · skip link 100, with
+   * the palette popover above all three in the browser's top layer.
+   *
+   * html's scroll-padding-top keeps anchors and keyboard focus clear of this
+   * bar — see foundations.css.
+   */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--page);
+    transition: background-color var(--dur-theme) ease;
+  }
+
+  /*
+   * The bar is 6px wider than the container's content box on each side, and
+   * pulled back by the same amount, so its children sit exactly where they
+   * did. That strip is room for a focus ring: the open menu makes this a
+   * scroll container (below), and `overflow-y: auto` forces `overflow-x` to
+   * compute to `auto` as well — there is no way to scroll one axis and let the
+   * other overflow. Without it the close button's ring, 2px at a 3px offset
+   * against the right edge, is cut in half. WCAG 2.2 SC 2.4.11.
+   */
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    /* The extra pixel is the hairline's: the ::after below draws over it, so
+       the bar keeps the height its border gave it and --header-h is unchanged. */
+    padding-block: var(--s-5) calc(var(--s-5) + 1px);
+    padding-inline: 6px;
+    margin-inline: -6px;
+  }
+
+  /*
+   * The hairline cannot live on the bar any more: that element's border box is
+   * now 12px wider than the content it aligns with. Drawn on the container
+   * instead, inset to its content box, which is where it has always been.
+   */
+  .site-header__inner {
+    position: relative;
+  }
+
+  .site-header__inner::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--gutter);
+    bottom: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wordmark {
+    order: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-wordmark);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .wordmark__dot {
+    color: var(--wordmark-dot);
+  }
+
+  .site-nav {
+    order: 1;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-8);
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .menu-toggle {
+    order: 2;
+    /* Shown only once the script that reopens the navigation is listening. */
+    display: none;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .menu-toggle:hover {
+    background: var(--hover);
+  }
+
+  .menu-toggle:active {
+    transform: translateY(1px);
+  }
+
+  .menu-toggle__close,
+  .menu-toggle[aria-expanded="true"] .menu-toggle__open {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__close {
+    display: block;
+  }
+
+  /*
+   * Below the desktop breakpoint the navigation takes its own row under the
+   * bar. Without scripting it simply stays there — the layout the design
+   * specifies when the menu button is not shown.
+   */
+  @media (max-width: 1023px) {
+    /*
+     * No bottom padding and no hairline under the last link: the only thing
+     * either separates the navigation from is the text-size pill, which takes
+     * the row below it on mobile alone. With nothing there they just double
+     * the bar's own bottom rule, a hairline and a band of space apart.
+     */
+    .site-nav {
+      order: 3;
+      flex-basis: 100%;
+      border-top: 1px solid var(--border);
+      padding-block: var(--s-3) 0;
+    }
+
+    .site-nav li:last-child a {
+      border-bottom: 0;
+    }
+
+    .site-nav__list {
+      display: block;
+    }
+
+    .site-nav a {
+      /* Full-width rows, so the hairlines span the panel. */
+      display: flex;
+      justify-content: space-between;
+      min-height: 52px;
+      font-size: var(--fs-xl);
+      border-bottom: 1px solid var(--border);
+    }
+
+    :global(:root[data-menu-ready]) .site-nav {
+      display: none;
+    }
+
+    :global(:root[data-menu-ready]) .menu-toggle {
+      display: inline-flex;
+    }
+
+    :global(:root[data-menu-open]) .site-nav {
+      display: block;
+    }
+
+    /*
+     * The panel opens inside the sticky bar, so at 138% text on a short
+     * viewport it would otherwise grow past the bottom of the screen with the
+     * last link unreachable. Capped and scrollable instead.
+     */
+    :global(:root[data-menu-open]) .site-header__bar {
+      max-height: 100dvh;
+      overflow-y: auto;
+    }
+  }
+
+  /* Mobile · the pill is in the panel, so the separation is wanted again.
+     Both attributes together are exactly the condition under which
+     AppearanceControls.astro renders it there. */
+  @media (max-width: 639px) {
+    :global(:root[data-menu-open][data-appearance-ready]) .site-nav {
+      padding-bottom: var(--s-6);
+    }
+
+    :global(:root[data-menu-open][data-appearance-ready]) .site-nav li:last-child a {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

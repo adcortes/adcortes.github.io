@@ -1,0 +1,52 @@
+---
+/*
+ * Destination semantics for a content `Link`, and nothing else — presentation
+ * comes from the caller's class and the slot.
+ *
+ * A link with no `href` has no destination yet, so it renders as a span rather
+ * than as something that looks clickable and goes nowhere.
+ *
+ * EVERY link that opens a new tab says so twice: visibly with a trailing ↗,
+ * and to assistive technology with the visually hidden "(opens in a new tab)".
+ * Both are rendered here rather than at each call site, so the two can never
+ * come apart — a link cannot be marked `external` and quietly lose either one.
+ * `tests/sections.spec.ts` holds the invariant.
+ *
+ * A caller that draws its own trailing decoration owns it: the Contact rows
+ * put a ↗ at the right of every row, external or not, and that one glyph is
+ * the indicator for the two rows that are. Nothing else passes `after`.
+ */
+import { ui } from "../content/site";
+import type { Link } from "../content/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+  link: Link;
+  class?: string;
+  /** For the footer's icon-only marks: the label stays the accessible name. */
+  labelHidden?: boolean;
+}
+
+const { link, class: className, labelHidden = false } = Astro.props;
+const Tag = link.href ? "a" : "span";
+const markExternal = link.external && !Astro.slots.has("after");
+---
+
+<Tag
+  class={className}
+  href={link.href}
+  target={link.external ? "_blank" : undefined}
+  rel={link.external ? "noopener" : undefined}
+>
+  <slot />
+  {labelHidden ? <span class="sr-only">{link.label}</span> : link.label}
+  {link.context && <span class="sr-only">: {link.context}</span>}
+  {link.external && <span class="sr-only"> {ui.newTab}</span>}
+  {markExternal && (
+    <span class="external-mark">
+      <Icon name="arrow-up-right" size={13} />
+    </span>
+  )}
+  {/* Trailing decoration a caller draws itself — the contact rows' ↗. */}
+  <slot name="after" />
+</Tag>

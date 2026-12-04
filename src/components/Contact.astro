@@ -1,19 +1,141 @@
 ---
-/*
- * A plain closing: what she is open to, and how to reach her. No pitch line.
- */
-import LinkList from "./LinkList.astro";
 import { contact } from "../content/contact";
+import Icon from "./Icon.astro";
+import Link from "./Link.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+/*
+ * Which glyph belongs to which destination, keyed by the link's own `id`.
+ * Content names the destination; this component decides the icon, so the
+ * content model never has to know the icon registry exists.
+ */
+const ROW_ICONS = { email: "email", linkedin: "linkedin", github: "github" } as const;
+
+const iconFor = (id?: string) =>
+  id && id in ROW_ICONS ? ROW_ICONS[id as keyof typeof ROW_ICONS] : undefined;
 ---
 
-<div class="contact prose measure">
-  {contact.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-</div>
+<section class="section" id="contact" data-surface="contact" aria-labelledby="contact-title">
+  <div class="container grid-12 contact">
+    <div class="contact__text reveal">
+      <SectionHeading number="04" title={contact.label} id="contact-title" />
+      <p class="contact__lead">{contact.lead}</p>
+      <p class="contact__note">{contact.note}</p>
+    </div>
 
-<LinkList links={contact.links} class="contact__links" />
+    <ul class="contact__links reveal">
+      {contact.links.map((link) => (
+        <li>
+          {/* Icon slot, then the label Link renders itself, then the ↗ pushed right. */}
+          <Link link={link} class="contact__row">
+            <span class="contact__icon">
+              {iconFor(link.id) && <Icon name={iconFor(link.id)!} size={20} />}
+            </span>
+            <span class="contact__arrow" slot="after">
+              <Icon name="arrow-up-right" />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
 
 <style>
+  /* The band's own padding sits on the section; the grid adds none. */
+  .contact {
+    align-items: start;
+    row-gap: var(--s-8);
+  }
+
+  .section {
+    padding-bottom: 76px;
+  }
+
+  .contact__text {
+    grid-column: 1 / span 6;
+  }
+
+  .contact__text :global(.section-heading) {
+    margin-bottom: 26px;
+  }
+
+  .contact__lead {
+    max-width: 480px;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    font-weight: 500;
+  }
+
+  .contact__note {
+    margin-top: 10px;
+    font-size: var(--fs-body);
+    color: var(--text-muted);
+  }
+
   .contact__links {
-    margin-top: var(--space-lg);
+    grid-column: 8 / span 5;
+    margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .contact__links li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact__links :global(.contact__row) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* Fixed width whether or not it holds a glyph: every label starts here. */
+  .contact__links :global(.contact__icon) {
+    display: inline-flex;
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .contact__links :global(.contact__arrow) {
+    margin-left: auto;
+    display: inline-flex;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact__links :global(a.contact__row:hover .contact__arrow) {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .contact__links :global(a.contact__row:hover) {
+    color: var(--accent);
+  }
+
+  @media (max-width: 1023px) {
+    .contact__text,
+    .contact__links {
+      grid-column: 1 / -1;
+    }
+
+    .section {
+      padding-bottom: 64px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .contact__links :global(.contact__row) {
+      min-height: 56px;
+    }
+
+    /* Room for the floating palette button, which arrives with the controls. */
+    .section {
+      padding-bottom: 88px;
+    }
   }
 </style>

@@ -1,0 +1,306 @@
+---
+/*
+ * The two controls fixed to the viewport, bottom-right: back-to-top above the
+ * palette selector.
+ *
+ * One component rather than two, because the cluster's geometry is one piece
+ * of design: a shared corner, shared safe-area insets, a stacking order, and a
+ * back-to-top that steps aside while the popover is open.
+ *
+ * The popover is the platform's: opening, closing, Escape, light-dismiss and
+ * returning focus to the button all come from `popover` and `popovertarget`.
+ * The behaviours it does not give are in appearance.js, documented there.
+ *
+ * A group of toggle buttons, not a dialog or a menu. The popover follows the
+ * toggle in source order so the options are the next tab stops after it; the
+ * cluster's visual order is the stylesheet's.
+ */
+import { appearance, appearanceDefaults } from "../content/site";
+import Icon from "./Icon.astro";
+
+const { palette, backToTop } = appearance;
+
+/* The toggle names the palette it will open on, so it reads the configured
+   default by id rather than taking whichever option happens to be first. */
+const defaultPaletteLabel =
+  palette.options.find((option) => option.id === appearanceDefaults.palette)?.label ?? "";
+---
+
+<div class="floating" data-floating>
+  <a class="back-to-top" href="#top" data-back-to-top>
+    <Icon name="arrow-up" size={20} />
+    <span class="sr-only">{backToTop}</span>
+  </a>
+
+  <button
+    type="button"
+    class="palette-toggle"
+    popovertarget="palette-popover"
+    aria-controls="palette-popover"
+    aria-expanded="false"
+    data-palette-toggle
+    data-label-template={palette.toggle}
+    aria-label={palette.toggle.replace("{value}", defaultPaletteLabel)}
+  >
+    <Icon name="palette" size={20} />
+  </button>
+
+  <div
+    class="palette-popover"
+    id="palette-popover"
+    popover
+    data-palette-popover
+    role="group"
+    aria-label={palette.group}
+  >
+    {palette.options.map((option) => (
+      <button
+        type="button"
+        class="palette-option"
+        value={option.id}
+        aria-pressed={option.id === appearanceDefaults.palette ? "true" : "false"}
+        data-palette-option
+        data-palette-name={option.label}
+      >
+        <span class="palette-option__name">{option.label}</span>
+        {/*
+          A picture of the palette, so it cannot read the semantic tokens —
+          those always resolve to the palette in use. Five named swatch
+          tokens per palette, as classes: a `style` attribute would be
+          dropped by the Content Security Policy without a word.
+        */}
+        <span class={`swatches swatches--${option.id}`} aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </span>
+        <span class="palette-option__check" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  /*
+   * Absent without scripting: the options would change nothing and the
+   * back-to-top would duplicate the wordmark's own link to #top.
+   */
+  .floating {
+    display: none;
+  }
+
+  :global(:root[data-appearance-ready]) .floating {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-3);
+  }
+
+  .back-to-top,
+  .palette-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow-float);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) ease,
+      transform var(--dur-fast) ease;
+  }
+
+  .back-to-top:hover,
+  .palette-toggle:hover {
+    background: var(--hover);
+    /* It is a link, so it would otherwise take the global accent hover. */
+    color: var(--text);
+  }
+
+  .back-to-top:active,
+  .palette-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .palette-toggle :global(.dot-fill) {
+    fill: var(--wordmark-dot);
+  }
+
+  /*
+   * Hidden until the masthead has scrolled out of view, and hidden again while
+   * the popover is open — it would otherwise sit on top of it.
+   */
+  .back-to-top {
+    display: none;
+  }
+
+  :global(:root[data-scrolled]) .back-to-top {
+    display: inline-flex;
+  }
+
+  .floating:has(.palette-popover:popover-open) .back-to-top {
+    display: none;
+  }
+
+  .palette-popover {
+    position: fixed;
+    right: 20px;
+    /* Above the 44px toggle, clear of it. */
+    bottom: 76px;
+    left: auto;
+    top: auto;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: var(--s-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--page);
+    color: var(--text);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .palette-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--s-2) var(--s-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  /* Takes the free space and may shrink, so a long name wraps instead of
+     pushing the swatches out of the row. */
+  .palette-option__name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .palette-option:hover,
+  .palette-option[aria-pressed="true"] {
+    background: var(--chip);
+  }
+
+  .palette-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .palette-option:active {
+    transform: translateY(1px);
+  }
+
+  /* Hidden rather than absent, so selecting an option moves nothing. */
+  .palette-option__check {
+    display: inline-flex;
+    flex: none;
+    visibility: hidden;
+  }
+
+  .palette-option[aria-pressed="true"] .palette-option__check {
+    visibility: visible;
+  }
+
+  .swatches {
+    display: flex;
+    flex: none;
+    gap: var(--s-1);
+    margin-left: auto;
+  }
+
+  .swatches span {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-xs);
+    /* Every swatch, not only the pale ones: each palette has values close to
+       the popover's own background at one end or the other, and which end
+       depends on the mode. */
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .swatches--earth span:nth-child(1) {
+    background: var(--swatch-earth-1);
+  }
+
+  .swatches--earth span:nth-child(2) {
+    background: var(--swatch-earth-2);
+  }
+
+  .swatches--earth span:nth-child(3) {
+    background: var(--swatch-earth-3);
+  }
+
+  .swatches--earth span:nth-child(4) {
+    background: var(--swatch-earth-4);
+  }
+
+  .swatches--earth span:nth-child(5) {
+    background: var(--swatch-earth-5);
+  }
+
+  .swatches--warm span:nth-child(1) {
+    background: var(--swatch-warm-1);
+  }
+
+  .swatches--warm span:nth-child(2) {
+    background: var(--swatch-warm-2);
+  }
+
+  .swatches--warm span:nth-child(3) {
+    background: var(--swatch-warm-3);
+  }
+
+  .swatches--warm span:nth-child(4) {
+    background: var(--swatch-warm-4);
+  }
+
+  .swatches--warm span:nth-child(5) {
+    background: var(--swatch-warm-5);
+  }
+
+  @media (max-width: 639px) {
+    :global(:root[data-appearance-ready]) .floating {
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .palette-popover {
+      right: max(16px, env(safe-area-inset-right));
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+      max-width: calc(100vw - 32px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .palette-popover:popover-open {
+      animation: popover-in 0.18s var(--ease-out);
+    }
+
+    @keyframes popover-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+    }
+  }
+</style>
