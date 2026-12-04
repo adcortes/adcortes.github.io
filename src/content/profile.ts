@@ -23,11 +23,7 @@ export const github: Link = {
 };
 
 /** Masthead: Download CV, LinkedIn, GitHub. */
-export const actions: Link[] = [
-  { label: "Download CV", provisional: true },
-  linkedin,
-  github,
-];
+export const actions: Link[] = [{ label: "Download CV", provisional: true }, linkedin, github];
 
 /** Contact: Email, LinkedIn, GitHub — no CV. */
 export const contactLinks: Link[] = [email, linkedin, github];
@@ -41,9 +37,9 @@ export const masthead: Masthead = {
   /* The heading beside the photograph already names her, so the alt text
      describes what the photograph shows rather than repeating the name. */
   portraitAlt: "Adriana Cortes, smiling, outdoors",
-  lead: "I work at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality.",
+  lead: "I work with product teams, designers and frontend developers to build fast, reliable and maintainable interfaces.",
   intro:
-    "I enjoy turning ideas into well-crafted digital experiences, working closely with designers and developers, and finding simple solutions that work for both users and teams.",
+    "I enjoy turning ideas into well-crafted digital experiences with a focus on usability, accessibility and interface quality.",
   actions,
 };
 
@@ -58,17 +54,20 @@ export const profile: Profile = {
   label: "Profile",
   glanceLabel: "At a glance",
   statement: {
-    lead: "Designing and building interfaces that work for both",
-    accent: "users and teams.",
+    lead: "Exploring",
+    accent: "how we live and what we create.",
   },
   paragraphs: [
-    "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to usability and human–computer interaction. That curiosity led me into frontend development, where I found a natural connection between design and technology.",
-    "Over the years, I've worked across agency projects and digital products, contributing to everything from wireframes and interface design to reusable components and design systems.",
-    "My professional focus is on web accessibility and design systems, with a growing interest in frontend architecture and developer experience. Beyond work, I'm particularly interested in permaculture principles, gardening, hiking and the relationship between people and nature.",
+    "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to usability and human-computer interaction. That curiosity led me into frontend development, where I found my place between design and technology.",
+    "Over the years, I've held different roles — designer, UX engineer, UI developer and tech lead — but I've always enjoyed staying hands-on. In my freelance and personal projects, I'm now exploring AI-assisted development to build products end to end.",
+    "Genuinely interested in how nature can inspire the way we design — from digital products to our surroundings and the communities we live in.",
   ],
   glance: [
     { label: "Based in", value: ["Barcelona, Spain"] },
     { label: "Focus", value: ["Web accessibility", "Design systems"] },
-    { label: "Beyond work", value: ["Permaculture · Gardening · Hiking"] },
+    {
+      label: "Beyond work",
+      value: ["Permaculture · Gardening · Woodworking · Hiking · Bike/Camper Travels"],
+    },
   ],
 };
