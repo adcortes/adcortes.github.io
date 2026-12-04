@@ -5,8 +5,8 @@ import { FLOOR, format, ratio, resolveTokens, type Requirement } from "./support
 /*
  * Colour contrast, measured in a browser against the real production build.
  *
- * Twenty-nine text and non-text pairs across all four palette x mode
- * combinations: 116 ratios, measured from the pixels the engine actually
+ * Thirty text and non-text pairs across all four palette x mode
+ * combinations: 120 ratios, measured from the pixels the engine actually
  * resolves, each asserted two ways:
  *
  *   1. it meets its WCAG floor — 4.5 for text, 3 for non-text indicators, and
@@ -75,6 +75,7 @@ const PAIRS: readonly Pair[] = [
      any token pair. */
   { label: "Control label on hover fill", fg: "--text", bg: "--hover", requirement: "text", documented: [10.85, 13.52, 9.84, 12.6] },
   { label: "Control secondary on hover fill", fg: "--text-muted", bg: "--hover", requirement: "text", documented: [5.44, 7.03, 5.15, 6.84] },
+  { label: "Palette option on its selected fill", fg: "--text", bg: "--chip", requirement: "text", documented: [10.85, 13.52, 9.84, 12.6] },
   { label: "Focus ring vs page", fg: "--accent", bg: "--page", requirement: "non-text", documented: [6.15, 10.3, 5.08, 9.45] },
   { label: "Bullet mark vs page", fg: "--accent-mark", bg: "--page", requirement: "non-text", documented: [3.57, 10.3, 3.46, 8.61] },
   /* The illustrations' own labels — BCN / AMS, the fare, the times. The

@@ -166,7 +166,8 @@ test("no policy violation while the controls are used", async ({ page, context }
   await page.locator("[data-mode-toggle]").click();
   await page.locator('[data-ts="increase"]').click();
   await page.locator("[data-palette-toggle]").click();
-  await page.locator(".palette-option").nth(1).click();
+  await page.locator('[data-palette-option][aria-pressed="false"]').first().click();
+  await page.locator("[data-palette-toggle]").click();
   await page.keyboard.press("Escape");
   await page.evaluate(() => window.scrollTo(0, 3000));
   await expect(page.locator("[data-back-to-top]")).toBeVisible();

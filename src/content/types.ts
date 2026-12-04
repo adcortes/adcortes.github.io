@@ -328,13 +328,8 @@ export interface AppearanceLabels {
   palette: {
     /** Template · "Colour palette: {value}", the floating button's name. */
     toggle: string;
-    /** The popover's own heading, and its accessible name. */
-    title: string;
-    /** The radio group's legend, visually hidden. */
-    legend: string;
-    close: string;
-    /** Points at the light/dark control, which lives in the header. */
-    hint: string;
+    /** Names the group of options. Not visible. */
+    group: string;
     options: PaletteOption[];
   };
   /** The floating control's accessible name: it carries no visible text. */

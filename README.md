@@ -70,7 +70,7 @@ Appearance is selected by two attributes on the root element, which is also
 what makes all four combinations testable:
 
 ```html
-<html data-palette="earth" data-mode="light">
+<html data-palette="warm" data-mode="light">
 ```
 
 Sections re-map the generic names inside their own scope via
@@ -92,7 +92,7 @@ stored. Nothing else needs touching.
 
 ```ts
 export const appearanceDefaults: AppearanceDefaults = {
-  palette: "earth",
+  palette: "warm",
   mode: "light",
   textSize: "1",
 };

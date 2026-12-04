@@ -112,8 +112,9 @@
     let name = "";
 
     for (const option of all("[data-palette-option]")) {
-      option.checked = option.value === current;
-      if (option.checked) name = option.dataset.paletteName || "";
+      const selected = option.value === current;
+      option.setAttribute("aria-pressed", selected ? "true" : "false");
+      if (selected) name = option.dataset.paletteName || "";
     }
 
     const toggle = one("[data-palette-toggle]");
@@ -151,6 +152,19 @@
       return;
     }
 
+    const option = event.target.closest("[data-palette-option]");
+    if (option) {
+      if (!PALETTES.includes(option.value)) return;
+      root.dataset.palette = option.value;
+      store(KEYS.palette, option.value);
+      reflectPalette();
+
+      /* Choosing is the end of the task, so the popover closes behind it. */
+      option.closest("[data-palette-popover]")?.hidePopover();
+      one("[data-palette-toggle]")?.focus();
+      return;
+    }
+
     const sizer = event.target.closest("[data-ts]");
     if (!sizer) return;
 
@@ -170,34 +184,31 @@
     if (sizer.disabled) one('[data-ts="reset"]')?.focus();
   });
 
-  document.addEventListener("change", (event) => {
-    if (!(event.target instanceof Element)) return;
-
-    const option = event.target.closest("[data-palette-option]");
-    if (!option || !PALETTES.includes(option.value)) return;
-
-    root.dataset.palette = option.value;
-    store(KEYS.palette, option.value);
-    reflectPalette();
-  });
-
   /* ---- The palette popover -------------------------------------------- */
 
   /*
    * Opening, closing, Escape, light-dismiss and returning focus to the button
-   * are the native popover's job, and `popovertarget` keeps the button's
-   * aria-expanded in step. Two behaviours are not native, and are the only
-   * reason there is any script here:
+   * are the native popover's job. Two behaviours are not native, and with the
+   * selection above are the only reason there is any script here:
    */
 
-  /* The selected option takes focus when the popover opens. `toggle` does not
-     bubble, so it is caught in the capture phase. */
+  /*
+   * `popovertarget` gives the invoker an implicit expanded state but no
+   * attribute, so aria-expanded is written here alongside the aria-controls it
+   * is paired with. `toggle` does not bubble: hence the capture phase.
+   *
+   * Nothing takes focus when the popover opens — the options follow the toggle
+   * in source order and are simply the next tab stops.
+   */
   document.addEventListener(
     "toggle",
     (event) => {
       if (!(event.target instanceof Element)) return;
-      if (!event.target.matches("[data-palette-popover]") || event.newState !== "open") return;
-      event.target.querySelector("[data-palette-option]:checked")?.focus();
+      if (!event.target.matches("[data-palette-popover]")) return;
+      one("[data-palette-toggle]")?.setAttribute(
+        "aria-expanded",
+        event.newState === "open" ? "true" : "false",
+      );
     },
     true,
   );

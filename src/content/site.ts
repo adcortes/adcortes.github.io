@@ -1,9 +1,9 @@
 import { email, github, linkedin } from "./profile";
-import type { Link } from "./types";
 import type {
   AppearanceDefaults,
   AppearanceLabels,
   FooterContent,
+  Link,
   NavItem,
   SiteMeta,
   UiLabels,
@@ -58,13 +58,10 @@ export const appearance: AppearanceLabels = {
   mode: "Dark mode",
   palette: {
     toggle: "Colour palette: {value}",
-    title: "Colour palette",
-    legend: "Choose a colour palette",
-    close: "Close colour palette",
-    hint: "Light / dark is set in the header.",
+    group: "Colour palette",
     options: [
       { id: "earth", label: "Earth" },
-      { id: "warm", label: "Warm Editorial" },
+      { id: "warm", label: "Warm" },
     ],
   },
   backToTop: "Back to top",
@@ -88,7 +85,7 @@ export const appearance: AppearanceLabels = {
  * it stays correct when this changes. See the note beside it.
  */
 export const appearanceDefaults: AppearanceDefaults = {
-  palette: "earth",
+  palette: "warm",
   mode: "light",
   textSize: "1",
 };

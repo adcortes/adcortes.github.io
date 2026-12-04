@@ -24,6 +24,13 @@ const DEFAULTS = {
   ts: appearanceDefaults.textSize,
 } as const;
 
+/* The palette that is not the configured default. A test about *restoring* a
+   stored palette has to seed this one: seeding the default would pass with no
+   restore happening at all. */
+const STORED_PALETTE = appearance.palette.options.find(
+  (option) => option.id !== appearanceDefaults.palette,
+)!;
+
 type Sample = {
   hasBody: boolean;
   palette: string | undefined;
@@ -174,10 +181,13 @@ test("each combination restores to the pixels its attributes produce", async ({
   await page.goto("/");
   const reference: Record<string, { page: string; text: string }> = {};
   for (const { palette, mode } of COMBINATIONS) {
-    await page.evaluate(([p, m]) => {
-      document.documentElement.dataset.palette = p;
-      document.documentElement.dataset.mode = m;
-    }, [palette, mode]);
+    await page.evaluate(
+      ([p, m]) => {
+        document.documentElement.dataset.palette = p;
+        document.documentElement.dataset.mode = m;
+      },
+      [palette, mode],
+    );
 
     const tokens = await resolveTokens(page, ["--page", "--text"]);
     reference[`${palette} ${mode}`] = {
@@ -229,8 +239,8 @@ const CASES = [
   { label: "nothing stored", seeded: {}, expected: DEFAULTS },
   {
     label: "palette alone",
-    seeded: { "adc:palette": "warm" },
-    expected: { ...DEFAULTS, palette: "warm" },
+    seeded: { "adc:palette": STORED_PALETTE.id },
+    expected: { ...DEFAULTS, palette: STORED_PALETTE.id },
   },
   {
     label: "mode alone",
@@ -261,8 +271,8 @@ const CASES = [
   { label: "a padded number", seeded: { "adc:ts": " 1.125 " }, expected: DEFAULTS },
   {
     label: "an invalid mode beside a valid palette and text size",
-    seeded: { "adc:palette": "warm", "adc:mode": "banana", "adc:ts": "1.375" },
-    expected: { palette: "warm", mode: DEFAULTS.mode, ts: "1.375" },
+    seeded: { "adc:palette": STORED_PALETTE.id, "adc:mode": "banana", "adc:ts": "1.375" },
+    expected: { palette: STORED_PALETTE.id, mode: DEFAULTS.mode, ts: "1.375" },
   },
   {
     label: "an invalid palette beside a valid mode and text size",
@@ -316,7 +326,7 @@ test("survives a getItem that throws", async ({ page, context }) => {
 });
 
 test("stored preferences are left exactly as they were", async ({ page, context }) => {
-  const seeded = { "adc:palette": "warm", "adc:mode": "dark", "adc:ts": "1.375" };
+  const seeded = { "adc:palette": STORED_PALETTE.id, "adc:mode": "dark", "adc:ts": "1.375" };
   await seed(context, seeded);
   await page.goto("/");
 
@@ -345,15 +355,15 @@ test("preferences survive a reload and a fresh document navigation", async ({ pa
   await page.goto("/");
   expect(await applied(page)).toMatchObject(DEFAULTS);
 
-  await page.evaluate(() => {
-    window.localStorage.setItem("adc:palette", "warm");
+  await page.evaluate((palette) => {
+    window.localStorage.setItem("adc:palette", palette);
     window.localStorage.setItem("adc:mode", "dark");
     window.localStorage.setItem("adc:ts", "1.125");
-  });
+  }, STORED_PALETTE.id);
 
   await page.reload();
   expect(await applied(page)).toMatchObject({
-    palette: "warm",
+    palette: STORED_PALETTE.id,
     mode: "dark",
     ts: "1.125",
     colorScheme: "dark",
@@ -361,7 +371,11 @@ test("preferences survive a reload and a fresh document navigation", async ({ pa
   });
 
   await page.goto("/");
-  expect(await applied(page)).toMatchObject({ palette: "warm", mode: "dark", ts: "1.125" });
+  expect(await applied(page)).toMatchObject({
+    palette: STORED_PALETTE.id,
+    mode: "dark",
+    ts: "1.125",
+  });
 });
 
 test.describe("with JavaScript disabled", () => {
@@ -382,7 +396,7 @@ test("no observed frame with paintable content showed the wrong appearance", asy
   page,
   context,
 }) => {
-  await seed(context, { "adc:palette": "warm", "adc:mode": "dark", "adc:ts": "1.375" });
+  await seed(context, { "adc:palette": STORED_PALETTE.id, "adc:mode": "dark", "adc:ts": "1.375" });
 
   await context.addInitScript(() => {
     const samples: Sample[] = [];
@@ -419,12 +433,13 @@ test("no observed frame with paintable content showed the wrong appearance", asy
    */
   const tuple = (entry: Sample) => `${entry.palette}/${entry.mode}/${entry.ts}`;
   const tuples = new Set(samples.filter((entry) => entry.hasBody).map(tuple));
+  const expected = `${STORED_PALETTE.id}/dark/1.375`;
 
   expect(
     [...tuples],
-    "every observed frame with paintable content must already be warm/dark/1.375 — " +
+    `every observed frame with paintable content must already be ${expected} — ` +
       samples.map((entry) => `${entry.hasBody ? "body" : "nobody"} ${tuple(entry)}`).join(" | "),
-  ).toEqual(["warm/dark/1.375"]);
+  ).toEqual([expected]);
 });
 
 /*
@@ -528,15 +543,21 @@ test.describe("the appearance controls", () => {
   });
 
   test("a restored preference is what the controls show", async ({ page, context }) => {
-    await seed(context, { "adc:palette": "warm", "adc:mode": "dark", "adc:ts": "1.25" });
+    await seed(context, {
+      "adc:palette": STORED_PALETTE.id,
+      "adc:mode": "dark",
+      "adc:ts": "1.25",
+    });
     await page.goto("/");
 
     await expect(page.locator(MODE_TOGGLE)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-ts="reset"]')).toHaveText("125%");
     await expect(page.locator(PALETTE_TOGGLE)).toHaveAccessibleName(
-      "Colour palette: Warm Editorial",
+      `Colour palette: ${STORED_PALETTE.label}`,
     );
-    await expect(page.locator('[data-palette-option][value="warm"]')).toBeChecked();
+    await expect(
+      page.locator(`[data-palette-option][value="${STORED_PALETTE.id}"]`),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   test("the palette selector applies, renames its button and persists", async ({
@@ -552,20 +573,56 @@ test.describe("the appearance controls", () => {
     await toggle.click();
     await expect(page.locator(POPOVER)).toBeVisible();
 
-    /* The radio itself is off-screen by design; the bordered row is the target
-       a visitor hits, and clicking it is what checks the input. */
-    await page.locator(".palette-option").nth(1).click();
+    const earth = page.getByRole("button", { name: "Earth", exact: true });
+    const warm = page.getByRole("button", { name: "Warm", exact: true });
+
+    /* The whole row is the button; the swatches and the check are decorative,
+       so the palette's name is its accessible name. */
+    await expect(earth).toHaveAttribute("aria-pressed", "true");
+    await expect(warm).toHaveAttribute("aria-pressed", "false");
+
+    await warm.click();
 
     await expect(page.locator("html")).toHaveAttribute("data-palette", "warm");
-    await expect(toggle).toHaveAccessibleName("Colour palette: Warm Editorial");
+    await expect(toggle).toHaveAccessibleName("Colour palette: Warm");
     expect(await page.evaluate(() => window.localStorage.getItem("adc:palette"))).toBe("warm");
+
+    await expect(page.locator(POPOVER)).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await expect(warm).toHaveAttribute("aria-pressed", "true");
+    await expect(earth).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("the options are a labelled group and are gone when it is closed", async ({ page }) => {
+    await page.goto("/");
+
+    const group = page.getByRole("group", { name: appearance.palette.group });
+
+    /* Closed, the options are in the markup but out of the accessibility tree
+       and out of the tab order — `getByRole` matches neither. */
+    await expect(page.locator("[data-palette-option]")).toHaveCount(
+      appearance.palette.options.length,
+    );
+    await expect(group).toHaveCount(0);
+    for (const option of appearance.palette.options) {
+      await expect(page.getByRole("button", { name: option.label, exact: true })).toHaveCount(0);
+    }
+
+    await page.locator(PALETTE_TOGGLE).click();
+
+    await expect(group).toBeVisible();
+    for (const option of appearance.palette.options) {
+      await expect(group.getByRole("button", { name: option.label, exact: true })).toBeVisible();
+    }
+    await expect(group.getByRole("button")).toHaveCount(appearance.palette.options.length);
   });
 
   /* Seeding is no help here: an init script runs again on the reload and would
      put back what the clicks just changed. The test picks the other side of
      every control instead, so it says nothing about which side is configured. */
   test("a chosen appearance survives a reload", async ({ page }) => {
-    const other = appearance.palette.options.find((option) => option.id !== DEFAULTS.palette)!;
     const otherMode = DEFAULTS.mode === "dark" ? "light" : "dark";
 
     await page.goto("/");
@@ -573,15 +630,13 @@ test.describe("the appearance controls", () => {
     await page.locator(MODE_TOGGLE).click();
     await page.locator('[data-ts="increase"]').click();
     await page.locator(PALETTE_TOGGLE).click();
-    await page
-      .locator(".palette-option", { has: page.locator(`[value="${other.id}"]`) })
-      .click();
+    await page.getByRole("button", { name: STORED_PALETTE.label, exact: true }).click();
 
     const chosen = await applied(page);
     await page.reload();
 
     expect(await applied(page)).toMatchObject({
-      palette: other.id,
+      palette: STORED_PALETTE.id,
       mode: otherMode,
       ts: chosen.ts,
     });
@@ -596,8 +651,9 @@ test.describe("the appearance controls", () => {
     await page.goto("/");
     await page.locator(PALETTE_TOGGLE).click();
 
-    /* The point of the swatch tokens: the Warm strip shows Warm's colours
-       while Earth is the palette in use, which no semantic role can express. */
+    /* The point of the swatch tokens: each strip shows its own palette's
+       colours whichever palette is in use, which no semantic role can
+       express. */
     const [earth, warm] = await page.evaluate(() => {
       const strip = (selector: string) =>
         [...document.querySelectorAll(`${selector} span`)].map(
@@ -621,29 +677,53 @@ test.describe("the appearance controls", () => {
 });
 
 test.describe("the palette popover's keyboard and focus behaviour", () => {
-  test("opens with the selected option focused and closes on Escape", async ({ page }) => {
+  test("opens with focus on the trigger and the options next in tab order", async ({ page }) => {
+    await page.goto("/");
+
+    const toggle = page.locator(PALETTE_TOGGLE);
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(page.locator(POPOVER)).toBeVisible();
+    await expect(toggle, "opening must not move focus").toBeFocused();
+
+    for (const option of appearance.palette.options) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name: option.label, exact: true })).toBeFocused();
+    }
+  });
+
+  test("Space on an option selects it, closes and restores focus", async ({ page, context }) => {
+    await seed(context, { "adc:palette": "earth" });
+    await page.goto("/");
+
+    const toggle = page.locator(PALETTE_TOGGLE);
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "warm");
+    await expect(page.locator(POPOVER)).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test("closes on Escape and on a second activation of the trigger", async ({ page }) => {
     await page.goto("/");
 
     const toggle = page.locator(PALETTE_TOGGLE);
     await toggle.click();
-
-    const checked = page.locator("[data-palette-option]:checked");
-    await expect(checked).toBeFocused();
+    await expect(page.locator(POPOVER)).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(page.locator(POPOVER)).toBeHidden();
-    /* The platform returns focus to the invoker. */
     await expect(toggle).toBeFocused();
-  });
 
-  test("the close button dismisses it and returns focus", async ({ page }) => {
-    await page.goto("/");
-
-    await page.locator(PALETTE_TOGGLE).click();
-    await page.getByRole("button", { name: "Close colour palette" }).click();
-
+    await toggle.click();
+    await expect(page.locator(POPOVER)).toBeVisible();
+    await toggle.click();
     await expect(page.locator(POPOVER)).toBeHidden();
-    await expect(page.locator(PALETTE_TOGGLE)).toBeFocused();
   });
 
   test("a click outside dismisses it", async ({ page }) => {
@@ -673,47 +753,59 @@ test.describe("the palette popover's keyboard and focus behaviour", () => {
     await expect(page.locator("h1")).toBeFocused();
   });
 
-  test("the invoker's expanded state is in the accessibility tree", async ({ page }) => {
+  test("the invoker's expanded state follows the popover", async ({ page }) => {
     await page.goto("/");
 
-    /*
-     * `popovertarget` gives the button its expanded state without a DOM
-     * attribute, so this reads the accessibility tree rather than the markup.
-     * Nothing in the page sets aria-expanded, and nothing should.
-     */
-    const client = await page.context().newCDPSession(page);
-    await client.send("DOM.enable");
-    await client.send("Accessibility.enable");
+    const toggle = page.locator(PALETTE_TOGGLE);
+    await expect(toggle).toHaveAttribute("aria-controls", "palette-popover");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    /* A group of toggle buttons, not a dialog or a menu. */
+    await expect(toggle).not.toHaveAttribute("aria-haspopup");
 
-    const expanded = async () => {
-      const { root } = (await client.send("DOM.getDocument", { depth: -1 })) as unknown as {
-        root: { nodeId: number };
-      };
-      const { nodeId } = (await client.send("DOM.querySelector", {
-        nodeId: root.nodeId,
-        selector: PALETTE_TOGGLE,
-      })) as unknown as { nodeId: number };
-      const { nodes } = (await client.send("Accessibility.getPartialAXTree", {
-        nodeId,
-      })) as unknown as {
-        nodes: {
-          role?: { value: string };
-          properties?: { name: string; value: { value: unknown } }[];
-        }[];
-      };
-      const button = nodes.find((node) => node.role?.value === "button");
-      const property = button?.properties?.find((entry) => entry.name === "expanded");
-      return { expanded: property?.value.value, hasPopup: button?.properties?.find((entry) => entry.name === "hasPopup")?.value.value };
-    };
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-    expect(await expanded()).toEqual({ expanded: false, hasPopup: "dialog" });
-
-    await page.locator(PALETTE_TOGGLE).click();
-    expect(await expanded()).toEqual({ expanded: true, hasPopup: "dialog" });
-
-    await client.detach();
-    await expect(page.locator(PALETTE_TOGGLE)).not.toHaveAttribute("aria-expanded");
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
+});
+
+test.describe("the compact popover's layout", () => {
+  /* The widths where a full palette name and five swatches stop fitting on
+     one line. */
+  for (const width of [320, 390]) {
+    test(`fits at ${width}px with text at 138%`, async ({ page, context }) => {
+      await seed(context, { "adc:ts": "1.375" });
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto("/");
+
+      await page.locator(PALETTE_TOGGLE).click();
+      const popover = page.locator(POPOVER);
+      await expect(popover).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0);
+
+      const box = (await popover.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+
+      for (const option of appearance.palette.options) {
+        const row = page.getByRole("button", { name: option.label, exact: true });
+        const name = row.locator(".palette-option__name");
+
+        /* Wrapped, never clipped. */
+        expect(
+          await name.evaluate((element) => element.scrollWidth - element.clientWidth),
+        ).toBeLessThanOrEqual(1);
+
+        const rowBox = (await row.boundingBox())!;
+        expect(rowBox.height, "the whole row stays a 44px target").toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
 });
 
 test.describe("without JavaScript the controls are absent, not inert", () => {
@@ -747,7 +839,9 @@ test("the configured palette is one the site can actually render", async ({ page
   await page.goto("/");
   /* Not just declared — the tokens for it resolve, and the control opens on it. */
   await expect(page.locator("html")).toHaveAttribute("data-palette", appearanceDefaults.palette);
-  await expect(page.locator(`[data-palette-option][value="${appearanceDefaults.palette}"]`)).toBeChecked();
+  await expect(
+    page.locator(`[data-palette-option][value="${appearanceDefaults.palette}"]`),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the configured text size is one the control can step to", async ({ page }) => {
