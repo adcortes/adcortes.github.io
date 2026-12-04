@@ -1,5 +1,5 @@
 /*
- * Semantic colour — layer 2 of 3. Thirty-seven role names, defined four times:
+ * Semantic colour — layer 2 of 3. Forty role names, defined four times:
  * once per palette x mode combination. Reads primitives, nothing else.
  *
  * Selected by two attributes on the root element:
@@ -15,19 +15,12 @@
  * appearance script restores a stored palette and mode before first paint, and
  * the appearance controls set them.
  *
- * The 40 names, their four combinations and the surface re-maps below are
- * exactly the approved design, plus three artwork roles. --art-paper and
- * --art-ticket exist because the export writes the artwork's two paper colours
- * as literals and a component may not carry a hard-coded colour. --art-outline
- * exists because the export draws the boarding pass's outline in --art-ink,
- * which is a dark violet on a near-black panel: in both dark palettes the
- * outline, and therefore half of the airline motion, was invisible. In light
- * it still resolves to exactly the colour --art-ink does.
- *
- * The primitives they point at are the
- * consolidated set (69, down from the export's 104) — see primitives.css and
- * docs/design/handoff-status.md. No semantic name, mapping or re-map changed:
- * only the right-hand side of some mappings now names a different primitive.
+ * Three of the forty are artwork roles that exist for reasons worth recording.
+ * --art-paper and --art-ticket name the illustrations' two paper colours, which
+ * would otherwise be hard-coded in a component. --art-outline exists because
+ * the boarding pass's outline drawn in --art-ink is a dark violet on a
+ * near-black panel: in both dark palettes the outline, and therefore half of
+ * the airline motion, was invisible. In light it resolves to --art-ink's value.
  */
 
 /*

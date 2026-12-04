@@ -12,8 +12,7 @@ import { expect, test } from "@playwright/test";
  *
  * It cost two rounds of "why is this drawing flat" to find, because the
  * markup, the build and `astro check` are all perfectly happy. Nothing here is
- * theoretical: two artwork components were silently broken by it, and the
- * design prototype's palette swatches carry ten such attributes.
+ * theoretical: two artwork components were silently broken by it.
  *
  * Anything that must vary per element travels as a data attribute or a class
  * and is resolved in a stylesheet. Setting a custom property through the CSSOM

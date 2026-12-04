@@ -6,13 +6,12 @@
  * and adding a second language later means a sibling directory rather than a
  * rewrite of every component.
  *
- * Nothing here is invented to fill a factual gap — a gap stays a documented
- * gap, recorded in docs/design/references/content-decisions.md.
+ * Nothing here is invented to fill a factual gap: a gap stays a gap, and the
+ * field stays absent or `provisional`.
  *
- * These shapes follow what the approved design renders, so a component reads
- * one field per visual role instead of splitting or joining strings at render
- * time. Accessible names for interactive controls are added alongside the
- * controls themselves, not ahead of them.
+ * Each field maps to one visual role, so a component reads a field instead of
+ * splitting or joining strings at render time. Accessible names for
+ * interactive controls live alongside the controls themselves.
  */
 
 /** A labelled destination. `href` is absent while a destination does not exist. */
@@ -247,8 +246,8 @@ export interface ContactSection {
 
 /**
  * The accessibility note states design intent, not conformance: "Designed to
- * meet WCAG 2.2 AA" is a claim about how the site was built, and handoff §4
- * still has to be validated in production before anything stronger is said.
+ * meet WCAG 2.2 AA" is a claim about how the site was built. Nothing stronger
+ * is said until conformance has been validated in production.
  * `tail` carries the sentence's closing punctuation, so no copy is inlined in
  * markup around the link.
  */
@@ -268,9 +267,9 @@ export interface FooterContent {
   byline: string;
   bylineLink: Link;
   /**
-   * Profile links, rendered icon-only. An approved exception to the rule that
-   * every icon sits beside visible text: see docs/design/handoff-status.md.
-   * Each one's accessible name is its label.
+   * Profile links, rendered icon-only — the one exception to the rule that
+   * every icon sits beside visible text. Each one's accessible name is its
+   * label.
    */
   social: Link[];
 }

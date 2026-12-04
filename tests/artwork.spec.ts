@@ -102,8 +102,8 @@ test("every artwork token resolves in all four combinations", async ({ page }) =
 /* Mobile drops the sticky positioning, which is also what makes the panel the
    stage's positioning context — get that wrong and the panel draws empty.
    This asks where the picture is, not whether its edges are trimmed: the
-   mobile panel is shorter than the email frame, and the approved design
-   crops it there. */
+   mobile panel is shorter than the email frame, and it is cropped there by
+   design. */
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 },

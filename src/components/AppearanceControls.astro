@@ -1,13 +1,12 @@
 ---
 /*
- * The header's appearance controls: the segmented text-size pill (handoff
- * §2.15) and the light/dark button (§2.14).
+ * The header's appearance controls: the segmented text-size pill and the
+ * light/dark button.
  *
  * Rendered once. The pill sits in the header on desktop and tablet and inside
  * the menu panel on mobile, which the mobile rules below do by reordering
  * these same elements rather than by rendering a second copy — one control
- * with two sets of tab stops is the problem the single navigation avoids too
- * (D15).
+ * with two sets of tab stops is the problem the single navigation avoids too.
  *
  * `{value}` templates travel to the appearance script as data attributes; it
  * fills them and never holds a label of its own.
@@ -58,14 +57,13 @@ const defaultPercent = `${Math.round(parseFloat(appearanceDefaults.textSize) * 1
   </button>
 </div>
 
-{/* Every step change is announced here, politely (handoff §2.15). */}
+{/* Every step change is announced here, politely. */}
 <p class="sr-only" aria-live="polite" data-ts-status data-label-template={textAnnouncement}></p>
 
 <style>
   /*
    * Absent, not inert, without scripting: the flag is set only once the
-   * appearance script has reflected the restored state onto these controls
-   * (handoff §2.1, D16).
+   * appearance script has reflected the restored state onto these controls.
    */
   .controls {
     display: none;

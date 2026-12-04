@@ -117,7 +117,7 @@ test("the footer states design intent, credits and profile links", async ({ page
   await expect(site).toContainText(footer.copyright);
   await expect(site).toContainText(footer.accessibility.statement);
 
-  /* No conformance claim until handoff §4 has been validated in production. */
+  /* No conformance claim until it has been validated in production. */
   await expect(site).not.toContainText(/conforms|conformant|WCAG 2.2 AA compliant/i);
 
   await expect(site.getByRole("link", { name: /Let me know/ })).toHaveAttribute(
@@ -137,8 +137,8 @@ test("the footer states design intent, credits and profile links", async ({ page
     await expect(mark).toHaveAttribute("href", link.href!);
     await expect(mark).toHaveAccessibleName(new RegExp(`^${link.label}`));
 
-    /* Icon-only, the one approved exception to pairing every icon with visible
-       text: the brand mark shows and the label becomes the accessible name.
+    /* Icon-only — the one exception to pairing every icon with visible text:
+       the brand mark shows and the label becomes the accessible name.
        A target with no visible text has to be sized deliberately. */
     await expect(mark.locator("> svg")).toHaveCount(1);
     /* sr-only is clipped rather than display:none, so it is measured, not

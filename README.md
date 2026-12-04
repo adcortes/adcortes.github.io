@@ -41,11 +41,13 @@ pnpm exec playwright install chromium
 | Path            | What it holds                                            |
 | --------------- | -------------------------------------------------------- |
 | `src/content/`  | Every visible string, behind typed exports in `types.ts` |
+| `src/pages/`    | The single page                                          |
+| `src/components/` | Section and control components                         |
 | `src/layouts/`  | The document shell                                       |
 | `src/styles/`   | Global stylesheets, layered (see below)                  |
 | `src/scripts/`  | Scripts injected verbatim into the head, not processed    |
 | `src/dev/`      | Development-only pages, never built                      |
-| `src/assets/`   | Portrait and icons, processed by `astro:assets`          |
+| `src/assets/`   | Portrait and icons, with the icons' licences             |
 | `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
 | `tests/`        | Playwright specs and the helpers they share              |
 
@@ -55,8 +57,8 @@ Three layers, in one direction. Each reads the one above it and nothing below.
 
 | Stylesheet        | Holds                                                               |
 | ----------------- | ------------------------------------------------------------------- |
-| `primitives.css`  | Raw values: the colour palettes and the 14-step type scale          |
-| `semantic.css`    | Named roles — `--text`, `--accent`, `--profile-bg` — four times     |
+| `primitives.css`  | Raw values: 74 palette colours and the 14-step type scale           |
+| `semantic.css`    | Forty named roles — `--text`, `--accent`, `--profile-bg` — four times |
 | `foundations.css` | Type roles (`--fs-*`), spacing, layout, shape, motion, base styles  |
 | `fonts.css`       | The ten `@font-face` rules                                          |
 
@@ -75,16 +77,95 @@ Sections re-map the generic names inside their own scope via
 `data-surface="profile"`, so a component reads `--text` and gets the right
 colour for whichever band it sits on.
 
+## Appearance
+
+Three preferences — colour palette, light/dark mode and text size — are
+restored from `localStorage` before the first paint and changed by the controls
+in the header and the floating cluster.
+
+### The defaults live in one place
+
+`appearanceDefaults` in [`src/content/site.ts`](src/content/site.ts) is the
+single source. Editing it changes the attributes the server renders, the state
+the controls start in, and what the restore falls back to when nothing is
+stored. Nothing else needs touching.
+
+```ts
+export const appearanceDefaults: AppearanceDefaults = {
+  palette: "earth",
+  mode: "light",
+  textSize: "1",
+};
+```
+
+`src/scripts/appearance.js` deliberately holds **no default of its own**. It
+holds three allowlists saying which values are *permitted* — the palettes, the
+modes and the five text-size steps — and validates both the stored value and
+the configured one against them, so neither a hand-edited `localStorage` entry
+nor a typo in `site.ts` can put the page into a state this build has no tokens
+for. A configured value outside its allowlist is left as rendered, so the
+misconfiguration shows rather than being papered over.
+
+Those allowlists are not reachable from TypeScript, so `tests/appearance.spec.ts`
+asserts that each configured default is one of the values the script accepts.
+
+One value the centralization does not reach: `--ts` in `foundations.css`. A
+stylesheet cannot read a TypeScript module without build-time templating, and
+a `style` attribute would be dropped by the CSP — so the no-script page renders
+unscaled whatever `textSize` says. That is a difference between the baseline and
+the enhanced page, not a second copy of the value: `foundations.css` says "no
+scaling" rather than "the default is 1", and stays correct when the default
+changes.
+
+Restoring never writes. Nothing is persisted until a visitor actually chooses
+something.
+
 ### Reviewing the tokens
 
 `pnpm dev`, then open **`/dev/specimen`** — every type role at the current
-viewport, all four palette × mode combinations side by side, all 37 semantic
-colours in each, the section surfaces, and the spacing, shape and motion
-values. Resize to see the tablet (< 1024px) and mobile (< 640px) repoints.
+viewport, all four palette × mode combinations side by side, all forty semantic
+colours in each, all 74 primitives as lightness ladders, the section surfaces,
+and the spacing, shape and motion values. Resize to see the tablet (< 1024px)
+and mobile (< 640px) repoints.
 
 The specimen lives in `src/dev/`, outside Astro's router, and its route is
 injected only when the command is `dev`. It is not in the production build, and
 `tests/build.spec.ts` asserts that.
+
+Its colour lists are hand-maintained copies of the stylesheets, so
+`tests/tokens.spec.ts` asserts they match exactly, in both directions — a token
+added to a stylesheet but not here would otherwise go unreviewed in the one
+place built to review it, and a swatch naming a token that no longer exists
+draws transparent.
+
+## Progressive enhancement
+
+The page renders as complete HTML with no JavaScript. Three small scripts in
+`src/scripts/` are injected into the head and enhance it:
+
+| Script | Adds |
+|---|---|
+| `appearance.js` | Restores and changes palette, mode and text size |
+| `menu.js`       | The mobile navigation panel |
+| `scroll.js`     | The one-time section reveal and the back-to-top control |
+
+Controls that need scripting are **absent, not broken**, when it is off: the
+stylesheet reveals them only once the script has set a readiness flag, after it
+has reflected the restored state onto them. The same rule covers destinations —
+a link whose target does not exist yet renders as a `span` rather than a dead
+anchor.
+
+## Accessibility
+
+WCAG 2.2 AA is the baseline, and it is verified rather than asserted: no
+conformance claim appears on the site until it has been validated in
+production. The footer states design intent only.
+
+What the suite covers: landmarks and heading order, a single `h1`, the skip
+link, every in-page destination resolving, focus staying clear of the sticky
+header (SC 2.4.11), touch-target sizes, reflow to 320px, and 116 contrast
+ratios measured from real pixels across all four palette × mode combinations.
+Movement is opt-in under `prefers-reduced-motion: no-preference`.
 
 ## Development principles
 
@@ -122,7 +203,14 @@ Manrope, Playfair Display and DM Mono, all under the SIL Open Font License 1.1 a
 as Latin and Latin Extended WOFF2 subsets. Licences, exact copyright notices and the subsetting
 recipe are in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
 
-## Licence
+## Licence and third-party assets
 
 Original portfolio content, photography and visual design are protected. Third-party assets
-retain their respective licences.
+retain their respective licences:
+
+| Asset | Terms |
+|---|---|
+| Manrope, Playfair Display, DM Mono | SIL Open Font License 1.1 — [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md) |
+| GitHub and LinkedIn brand marks | Trademarks of their holders, used to link to owned profiles — [`src/assets/icons/LICENSES.md`](src/assets/icons/LICENSES.md) |
+
+Every other icon was drawn for this site.

@@ -16,8 +16,8 @@
 
   /*
    * The reveal flag is set here, during head parsing, so revealable content is
-   * never painted visible and then hidden — the prototype's end-of-body flag
-   * flashes. Everything that could leave content hidden for good is guarded:
+   * never painted visible and then hidden; a flag set at the end of body
+   * flashes instead. Everything that could leave content hidden for good is guarded:
    * the flag is only set when there is an IntersectionObserver to clear it
    * again, the stylesheet's hidden state additionally sits inside
    * prefers-reduced-motion: no-preference, and `fail()` below removes the flag

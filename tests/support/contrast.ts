@@ -21,9 +21,9 @@ import type { Page } from "@playwright/test";
  *
  * Driven by tests/contrast.spec.ts against the real token pairs.
  *
- * `decorative` is not a WCAG requirement: it marks the two pairs the handoff
- * records with no target (the wordmark full stop and the tag borders), which
- * are measured and reported but never floored.
+ * `decorative` is not a WCAG requirement: it marks the two pairs with no
+ * target (the wordmark full stop and the tag borders), which are measured and
+ * reported but never floored.
  */
 
 export type Requirement = "text" | "large-text" | "non-text" | "decorative";

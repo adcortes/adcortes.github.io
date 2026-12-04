@@ -95,8 +95,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <style>
   /*
    * Off-screen until focused, rather than `display: none`, so it stays in the
-   * tab order. Now drawn to its specification (handoff §2.1): a filled button
-   * in the primary button colours, appearing at the top left.
+   * tab order. A filled button in the primary button colours, appearing at the
+   * top left.
    *
    * It needs no `!important` to beat the base `a` colour, because `.skip-link`
    * outranks a bare element selector.

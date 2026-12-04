@@ -40,15 +40,14 @@ export const ui: UiLabels = {
 };
 
 /*
- * Appearance controls (handoff §2.14–2.16). Every accessible name is quoted
- * from the handoff.
+ * Appearance controls.
  *
  * The palette option ids are the stored and applied values, so they are the
  * same two strings the appearance script validates against — "earth" and
- * "warm". Their labels are the palette names as the design writes them.
+ * "warm".
  *
  * No EN/ES entry: the language control is not built while there is one
- * language. See docs/design/handoff-status.md.
+ * language.
  */
 export const appearance: AppearanceLabels = {
   textSize: "Text size",
@@ -108,16 +107,15 @@ export const nav: NavItem[] = [
 /*
  * Footer. Three groups: the credit, the accessibility note, the profile links.
  *
- * The note states design intent, not conformance — handoff §4 still has to be
- * validated in production before anything stronger is said. The accessibility
+ * The note states design intent, not conformance: nothing stronger is said
+ * until WCAG 2.2 AA has been validated in production. The accessibility
  * statement page does not exist yet and is not linked.
  *
  * The byline links to this site's own repository; the profile link on the
- * right goes to her GitHub account. Two destinations, deliberately.
+ * right goes to the GitHub account. Two destinations, deliberately.
  *
- * `social` is rendered icon-only, the one approved exception to pairing every
- * icon with visible text. The brand marks arrive in Phase 3; until then the
- * labels show, and they are the accessible name either way.
+ * `social` is rendered icon-only — the one exception to pairing every icon
+ * with visible text. The label remains the accessible name.
  */
 const repository: Link = {
   label: "GitHub",

@@ -4,9 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
  * Scroll behaviour: the sticky bar, the back-to-top control and the one-time
  * reveal.
  *
- * The sticky header is an addition to the approved design (handoff-status
- * D30), and it is what puts WCAG 2.2 SC 2.4.11 Focus Not Obscured at risk —
- * so the two assertions that matter most here are that a nav jump and a
+ * The sticky header is what puts WCAG 2.2 SC 2.4.11 Focus Not Obscured at
+ * risk, so the two assertions that matter most here are that a nav jump and a
  * keyboard focus move both land clear of the bar.
  */
 
@@ -110,9 +109,13 @@ test.describe("nothing the bar covers is unreachable", () => {
   });
 
   /*
-   * SC 2.4.11. Tabbing backwards up the page is the case that fails without
-   * scroll-padding-top: the browser scrolls the focused element just into view
-   * at the very top, where the bar is.
+   * SC 2.4.11, swept across every focusable element on the page. Tabbing
+   * backwards is the direction worth sweeping: it is the one that approaches
+   * each element from below, so a bar pinned to the top is what it runs into.
+   *
+   * This does NOT guard scroll-padding-top: Chromium's focus scrolling already
+   * leaves a margin, so removing it shifts these landings ~40px and still
+   * clears the bar. The back-to-top test below is what fails without it.
    *
    * Judged by hit-testing the focused element rather than by comparing it with
    * the bar's geometry, because geometry alone gives the wrong answer for the
@@ -128,12 +131,8 @@ test.describe("nothing the bar covers is unreachable", () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.locator("[data-palette-toggle]").focus();
 
-    /*
-     * The position has to be polled, not read: scroll-behavior is smooth, so
-     * the scroll that brings a focused element into view is animated and a
-     * synchronous read lands before it.
-     */
-    const settled = () =>
+    /* Where focus currently sits, and whether anything is drawn over it. */
+    const placement = () =>
       page.evaluate(() => {
         const active = document.activeElement as HTMLElement | null;
         if (!active || active === document.body) return null;
@@ -161,22 +160,29 @@ test.describe("nothing the bar covers is unreachable", () => {
     for (let step = 0; step < 40; step += 1) {
       await page.keyboard.press("Shift+Tab");
 
-      const first = await settled();
-      if (!first) continue;
+      /* Focus moves synchronously with the key press, so whether this element
+         is judged at all is settled here — unlike where it sits. */
+      const focused = await placement();
+      if (!focused) continue;
 
-      /* Wait for the scroll to stop moving, then judge where focus ended up. */
+      /*
+       * The assertion itself is polled, as in the nav-jump test above — never a
+       * wait for scrolling to stop. Stillness cannot tell "the smooth scroll
+       * has not started" from "it has finished", and the start is ~20-35ms
+       * after the key press, so a stillness check can read a pre-scroll
+       * position and fail an element that does come to rest perfectly visible.
+       *
+       * This condition depends on page state, not on animation timing: false
+       * while the scroll is pending or in flight, and never satisfied by an
+       * element that stays behind the bar.
+       */
       await expect
-        .poll(async () => {
-          const y = await page.evaluate(() => window.scrollY);
-          await page.waitForTimeout(60);
-          return (await page.evaluate(() => window.scrollY)) === y;
+        .poll(placement, {
+          message: `${focused.name} never came to rest clear of the bar`,
+          timeout: 10_000,
         })
-        .toBe(true);
+        .toMatchObject({ onScreen: true, covering: false, visible: true });
 
-      const clear = (await settled())!;
-      expect(clear.onScreen, `${clear.name} was not scrolled into view`).toBe(true);
-      expect(clear.covering, `the bar is drawn over ${clear.name}`).toBe(false);
-      expect(clear.visible, `${clear.name} is not the topmost element at its centre`).toBe(true);
       checked += 1;
     }
 
@@ -402,7 +408,7 @@ test.describe("the menu panel inside the sticky bar", () => {
     await page.setViewportSize(MOBILE);
     await page.goto("/");
 
-    /* One instance of the control, wherever it is drawn (D15). */
+    /* One instance of the control, wherever it is drawn. */
     await expect(page.locator('[data-ts="reset"]')).toHaveCount(1);
     await expect(page.locator('[data-ts="reset"]')).toBeHidden();
     await expect(page.locator("[data-mode-toggle]")).toBeVisible();

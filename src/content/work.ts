@@ -8,11 +8,10 @@ import type { WorkSection } from "./types";
  * Project links exist only where a public destination has been confirmed. The
  * airline work is client work: no public deployment or repository is assumed.
  *
- * TEMPORARY, approved 2026-12-03: Kosmos's and Email Foundry's four links are
- * still unconfirmed (handoff §5 items 6-7) and carry `href: "#"` so the link
- * treatment can be reviewed. They must not be deployed. Removing the `href`
- * restores the real behaviour, which is that the link is not rendered at all.
- * tests/anchors.spec.ts holds the deployment gate.
+ * TEMPORARY: Kosmos's and Email Foundry's four links are still unconfirmed and
+ * carry `href: "#"` so the link treatment can be reviewed. THEY MUST NOT BE
+ * DEPLOYED. Removing the `href` restores the real behaviour, which is that the
+ * link is not rendered at all. tests/anchors.spec.ts holds the gate.
  */
 export const work: WorkSection = {
   label: "Selected Work",

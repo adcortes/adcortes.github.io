@@ -8,9 +8,9 @@
  *
  * It exists to make the token layer reviewable before any component exists:
  * every type role at the current viewport, all four palette x mode
- * combinations side by side, all 37 semantic colours in each, the consolidated
- * 69-value primitive layer as lightness ladders, the five surfaces, and the
- * spacing, shape and motion values.
+ * combinations side by side, all forty semantic colours in each, the whole
+ * primitive layer as lightness ladders, the five surfaces, and the spacing,
+ * shape and motion values.
  *
  * This is the ONE page permitted to render primitives directly. It does so to
  * make the colour baseline reviewable; everywhere else the rule holds, and a
@@ -19,20 +19,21 @@
  * TWO CONSTRAINTS SHAPED HOW THIS IS BUILT.
  *
  * 1. No inline `style` attributes. The CSP drops them silently, so everything
- *    that varies per element — 148 colour swatches, 14 spacing bars — travels
- *    as a data attribute and is resolved by a static rule below. `define:vars`
- *    is unusable here for the same reason: it emits an inline style attribute.
+ *    that varies per element — 160 semantic swatches, 74 primitive steps and
+ *    14 spacing bars — travels as a data attribute and is resolved by a static
+ *    rule below. `define:vars` is unusable here for the same reason: it emits
+ *    an inline style attribute.
  *
  * 2. No JavaScript. The four combinations are shown as four nested scopes
  *    rather than a toggle, which is why semantic.css selects on the two
  *    attributes without naming `html`.
  *
- * The sample strings are deliberately neutral rather than the site's approved
- * copy: this page reviews type, not wording.
+ * The sample strings are deliberately neutral rather than the site's own copy:
+ * this page reviews type, not wording.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-/** The 11 component-facing roles, with their handoff §1.2 metrics. */
+/** The 11 component-facing roles, with their specified metrics. */
 const roles = [
   { id: "display", token: "--fs-display", px: "72 / 60 / 44", family: "Playfair Display", metrics: "400 · lh 0.98 · −0.035em", sample: "Hamburgefonstiv" },
   { id: "h2", token: "--fs-h2", px: "40 / 36 / 30", family: "Playfair Display", metrics: "400 · lh 1 · −0.03em", sample: "Section title" },
@@ -47,7 +48,11 @@ const roles = [
   { id: "wordmark", token: "--fs-wordmark", px: "20", family: "DM Mono", metrics: "500 · lh 1 · −0.06em", sample: "adcortes." },
 ] as const;
 
-/** The 37 semantic colours, grouped as in semantic.css. */
+/**
+ * Every semantic colour, grouped and ordered as in semantic.css. A role missing
+ * here is a role nobody reviews, so tests/tokens.spec.ts asserts this covers
+ * the stylesheet exactly.
+ */
 const colourGroups = [
   { label: "Page and text", tokens: ["page", "text", "text-muted", "border"] },
   { label: "Accents", tokens: ["accent", "accent-mark", "wordmark-dot"] },
@@ -57,7 +62,7 @@ const colourGroups = [
   { label: "Experience", tokens: ["experience-bg", "experience-card", "experience-text-muted", "experience-border"] },
   { label: "Contact", tokens: ["contact-bg", "contact-text", "contact-text-muted", "contact-border", "contact-accent"] },
   { label: "Footer", tokens: ["footer-bg", "footer-text", "footer-text-muted"] },
-  { label: "Artwork", tokens: ["art-ink", "art-accent", "art-soft", "art-line"] },
+  { label: "Artwork", tokens: ["art-ink", "art-accent", "art-soft", "art-line", "art-paper", "art-ticket", "art-outline"] },
 ] as const;
 
 const combinations = [
@@ -80,20 +85,22 @@ const spacing = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] as const;
 const radii = ["xs", "sm", "md", "lg", "pill"] as const;
 
 /*
- * The consolidated primitive layer, 69 values. Listed here only so the colour
- * baseline is reviewable: no component may read a primitive, and this is the
- * one page allowed to show them. Names carry the CIE L*, so each row reads as
- * a lightness ladder.
+ * Every primitive, in CIE L* order so each row reads as a lightness ladder.
+ * No component may read one, so this is both the only page allowed to show
+ * them and the only place the five that no semantic role points at — the three
+ * palette swatch colours and the two artwork papers — are ever seen.
+ *
+ * tests/tokens.spec.ts asserts this covers primitives.css exactly.
  */
 const primitiveFamilies = [
   { family: "earth-lime", tokens: ["earth-lime-66", "earth-lime-71", "earth-lime-75", "earth-lime-80", "earth-lime-81", "earth-lime-89"] },
-  { family: "earth-olive", tokens: ["earth-olive-39", "earth-olive-40", "earth-olive-49", "earth-olive-54"] },
+  { family: "earth-olive", tokens: ["earth-olive-39", "earth-olive-40", "earth-olive-48", "earth-olive-49", "earth-olive-54"] },
   { family: "earth-sage", tokens: ["earth-sage-20", "earth-sage-21", "earth-sage-27", "earth-sage-77", "earth-sage-81", "earth-sage-83", "earth-sage-87", "earth-sage-89", "earth-sage-91", "earth-sage-92"] },
-  { family: "earth-stone", tokens: ["earth-stone-15", "earth-stone-32", "earth-stone-33", "earth-stone-95", "earth-stone-96"] },
+  { family: "earth-stone", tokens: ["earth-stone-15", "earth-stone-32", "earth-stone-33", "earth-stone-95", "earth-stone-96", "earth-stone-98"] },
   { family: "earth-violet", tokens: ["earth-violet-06", "earth-violet-11", "earth-violet-16", "earth-violet-20", "earth-violet-22", "earth-violet-25", "earth-violet-30", "earth-violet-37", "earth-violet-39", "earth-violet-69", "earth-violet-73", "earth-violet-78", "earth-violet-81"] },
   { family: "earth-white", tokens: ["earth-white"] },
   { family: "warm-blush", tokens: ["warm-blush-44", "warm-blush-54", "warm-blush-69", "warm-blush-75", "warm-blush-79", "warm-blush-82", "warm-blush-89"] },
-  { family: "warm-taupe", tokens: ["warm-taupe-07", "warm-taupe-11", "warm-taupe-16", "warm-taupe-20", "warm-taupe-22", "warm-taupe-28", "warm-taupe-30", "warm-taupe-31", "warm-taupe-39", "warm-taupe-40", "warm-taupe-41", "warm-taupe-51", "warm-taupe-66", "warm-taupe-74", "warm-taupe-77", "warm-taupe-78", "warm-taupe-82", "warm-taupe-86", "warm-taupe-87", "warm-taupe-89", "warm-taupe-92", "warm-taupe-97"] },
+  { family: "warm-taupe", tokens: ["warm-taupe-07", "warm-taupe-11", "warm-taupe-16", "warm-taupe-20", "warm-taupe-22", "warm-taupe-28", "warm-taupe-30", "warm-taupe-31", "warm-taupe-39", "warm-taupe-40", "warm-taupe-41", "warm-taupe-51", "warm-taupe-55", "warm-taupe-66", "warm-taupe-74", "warm-taupe-75", "warm-taupe-77", "warm-taupe-78", "warm-taupe-82", "warm-taupe-86", "warm-taupe-87", "warm-taupe-89", "warm-taupe-92", "warm-taupe-97", "warm-taupe-98"] },
   { family: "warm-white", tokens: ["warm-white"] },
 ] as const;
 
@@ -179,8 +186,7 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
     <section class="sp__section">
       <h2 class="sp__h2">Primitive layer · {primitiveCount} values</h2>
       <p class="sp__note">
-        The consolidated colour baseline, down from the export's 104. Names carry the CIE
-        lightness, so each family reads as a ladder. <strong>No component may read these</strong> —
+        The colour baseline. Names carry the CIE lightness, so each family reads as a ladder. <strong>No component may read these</strong> —
         they exist only for the semantic layer above to point at. Shown here because this is the
         page where the palette gets reviewed.
       </p>
@@ -362,7 +368,7 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
 
   /*
    * One rule per role. This is the point of the page: each sample is drawn
-   * through the component-facing token, with the handoff's own line-height and
+   * through the component-facing token, with the specified line-height and
    * tracking, so a wrong repoint is visible rather than theoretical.
    */
   [data-role="display"] {
@@ -523,8 +529,8 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   }
 
   /*
-   * One rule per semantic colour. 37 rules serve 148 swatches, and no inline
-   * style attribute is needed — which is the whole reason this is written out.
+   * One rule per semantic colour, rather than an inline style attribute, which
+   * the Content Security Policy would drop.
    */
   [data-token="page"] { background: var(--page); }
   [data-token="text"] { background: var(--text); }
@@ -563,6 +569,9 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   [data-token="art-accent"] { background: var(--art-accent); }
   [data-token="art-soft"] { background: var(--art-soft); }
   [data-token="art-line"] { background: var(--art-line); }
+  [data-token="art-paper"] { background: var(--art-paper); }
+  [data-token="art-ticket"] { background: var(--art-ticket); }
+  [data-token="art-outline"] { background: var(--art-outline); }
 
   /* ---- 2b · Primitive layer ------------------------------------------ */
 
@@ -611,6 +620,7 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   [data-prim="earth-lime-89"] { background: var(--earth-lime-89); }
   [data-prim="earth-olive-39"] { background: var(--earth-olive-39); }
   [data-prim="earth-olive-40"] { background: var(--earth-olive-40); }
+  [data-prim="earth-olive-48"] { background: var(--earth-olive-48); }
   [data-prim="earth-olive-49"] { background: var(--earth-olive-49); }
   [data-prim="earth-olive-54"] { background: var(--earth-olive-54); }
   [data-prim="earth-sage-20"] { background: var(--earth-sage-20); }
@@ -641,6 +651,7 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   [data-prim="earth-violet-73"] { background: var(--earth-violet-73); }
   [data-prim="earth-violet-78"] { background: var(--earth-violet-78); }
   [data-prim="earth-violet-81"] { background: var(--earth-violet-81); }
+  [data-prim="earth-stone-98"] { background: var(--earth-stone-98); }
   [data-prim="earth-white"] { background: var(--earth-white); }
   [data-prim="warm-blush-44"] { background: var(--warm-blush-44); }
   [data-prim="warm-blush-54"] { background: var(--warm-blush-54); }
@@ -661,8 +672,10 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   [data-prim="warm-taupe-40"] { background: var(--warm-taupe-40); }
   [data-prim="warm-taupe-41"] { background: var(--warm-taupe-41); }
   [data-prim="warm-taupe-51"] { background: var(--warm-taupe-51); }
+  [data-prim="warm-taupe-55"] { background: var(--warm-taupe-55); }
   [data-prim="warm-taupe-66"] { background: var(--warm-taupe-66); }
   [data-prim="warm-taupe-74"] { background: var(--warm-taupe-74); }
+  [data-prim="warm-taupe-75"] { background: var(--warm-taupe-75); }
   [data-prim="warm-taupe-77"] { background: var(--warm-taupe-77); }
   [data-prim="warm-taupe-78"] { background: var(--warm-taupe-78); }
   [data-prim="warm-taupe-82"] { background: var(--warm-taupe-82); }
@@ -671,6 +684,7 @@ const primitiveCount = primitiveFamilies.reduce((total, f) => total + f.tokens.l
   [data-prim="warm-taupe-89"] { background: var(--warm-taupe-89); }
   [data-prim="warm-taupe-92"] { background: var(--warm-taupe-92); }
   [data-prim="warm-taupe-97"] { background: var(--warm-taupe-97); }
+  [data-prim="warm-taupe-98"] { background: var(--warm-taupe-98); }
   [data-prim="warm-white"] { background: var(--warm-white); }
 
 

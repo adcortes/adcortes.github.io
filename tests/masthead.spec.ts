@@ -14,7 +14,7 @@ test("the masthead is a labelled region with the page's only h1", async ({ page 
   await expect(heading).toHaveText(`${masthead.name.lead} ${masthead.name.accent}`);
 });
 
-test("the copy is the approved copy", async ({ page }) => {
+test("the masthead renders the content module's copy", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator(".masthead__role")).toHaveText(masthead.role);

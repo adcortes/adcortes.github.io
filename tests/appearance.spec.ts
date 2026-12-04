@@ -96,11 +96,10 @@ test("the appearance logic is not published as a fetchable asset", async ({ requ
 });
 
 /*
- * D12 behaviourally rather than textually. The appearance controls now live in
- * the same file as the restore, because the storage keys, the three allowlists
- * and the text-size steps are one contract and a second file would be a second
- * copy of it (D14). So "the source contains no setItem" no longer says
- * anything: what matters is that nothing is written until a visitor chooses
+ * Asserted behaviourally, not textually. The controls live in the same file as
+ * the restore, because the storage keys, the three allowlists and the text-size
+ * steps are one contract. So "the source contains no setItem" would say
+ * nothing: what matters is that nothing is written until a visitor chooses
  * something, and that is what this watches.
  */
 test("nothing is written to storage before a visitor chooses anything", async ({
@@ -429,7 +428,7 @@ test("no observed frame with paintable content showed the wrong appearance", asy
 });
 
 /*
- * The controls (handoff §2.14–2.16).
+ * The controls.
  *
  * They are gated on [data-appearance-ready], which the script sets only after
  * it has reflected the restored state onto them — so a visible control is

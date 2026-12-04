@@ -98,7 +98,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
   }
 
   /* The panel the illustration is drawn in. It stays with its project while
-     that project scrolls (handoff §2.7); not sticky on mobile. Movement inside
+     that project scrolls; not sticky on mobile. Movement inside
      it is kept within 8px of rest, so `overflow` never clips the picture. */
   .project :global(.project__art) {
     grid-column: 1 / span 4;
@@ -298,7 +298,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* 44px targets on touch, per handoff §2.4. */
+    /* 44px targets on touch. */
     .project :global(.text-link),
     .earlier :global(.text-link) {
       min-height: 44px;

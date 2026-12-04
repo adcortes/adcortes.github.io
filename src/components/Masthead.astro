@@ -87,8 +87,8 @@ const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
     grid-column: 1 / span 7;
     display: flex;
     flex-direction: column;
-    /* 30 and 22 below are off the spacing scale, as the approved design has
-       them. Adding steps for them would grow the scale to serve one block. */
+    /* 30 and 22 below are off the spacing scale, by design: adding steps for
+       them would grow the scale to serve one block. */
     gap: 30px;
   }
 
@@ -219,7 +219,7 @@ const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
     transition: transform var(--dur-fast) var(--ease-out);
   }
 
-  /* The mark lifts 1px under the pointer (handoff §3). */
+  /* The mark lifts 1px under the pointer. */
   @media (prefers-reduced-motion: no-preference) {
     .actions :global(a.icon-link:hover > svg) {
       transform: translateY(-1px);

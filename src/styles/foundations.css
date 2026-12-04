@@ -3,27 +3,20 @@
  * the base element rules. Reads font-size primitives and semantic colours;
  * nothing reads this file except components.
  *
- * Two things here differ deliberately from the reference prototype. Both are
- * recorded in docs/design/handoff-status.md.
+ * THE TYPE SCALING LIVES IN ONE PLACE. `--fs-h2-base` is the responsive
+ * pointer, `--fs-h2` is already scaled by --ts and rounded, and a component
+ * writes `font-size: var(--fs-h2)`. Scaling at the call site instead would
+ * repeat the multiplier at every one of them, let a component forget it, and
+ * need the round() fallback below in an @supports block per call site.
  *
- * 1. THE TYPE SCALING LIVES IN ONE PLACE. The prototype writes
- *    `round(calc(var(--fs-h2) * var(--ts)), 1px)` at roughly fifty call sites.
- *    Here the arithmetic moves up a layer: `--fs-h2-base` is the responsive
- *    pointer, `--fs-h2` is already scaled and rounded, and a component writes
- *    `font-size: var(--fs-h2)`. Eleven declarations instead of fifty, a
- *    component cannot forget the multiplier, and the round() fallback below
- *    needs one @supports block rather than fifty. Every value is unchanged.
+ * TOKENS ARE ON :root, not on a wrapper element. That is what lets the
+ * appearance script set data-palette, data-mode and --ts before first paint,
+ * when no element inside body exists yet.
  *
- * 2. TOKENS ARE ON :root, not on a wrapper element. The prototype scopes
- *    everything to `.page`, a div inside body. Keeping them on the root
- *    element is what lets the appearance script set data-palette, data-mode
- *    and --ts before first paint, when no div exists yet.
- *
- * Line-height and letter-spacing are NOT tokenised, on purpose. The handoff
- * tables them per role, but the prototype uses ten distinct line-heights and
- * --fs-body alone spans 1.58 / 1.6 / 1.68 / 1.7. A per-role token would be a
- * false abstraction that the first component then has to override. Components
- * set both, per handoff §1.2.
+ * Line-height and letter-spacing are NOT tokenised, on purpose: --fs-body
+ * alone spans 1.58 / 1.6 / 1.68 / 1.7 across its call sites. A per-role token
+ * would be a false abstraction that the first component then has to override.
+ * Components set both.
  */
 
 :root {
@@ -46,7 +39,7 @@
    */
   --ts: 1;
 
-  /* Families. Fallbacks per handoff §1.2. */
+  /* Families, each with its own fallback stack. */
   --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -72,7 +65,7 @@
    * The one role deliberately excluded from --ts. Artwork labels stay at
    * exactly 12px at every text-size step, because the illustrations are
    * pictures: they do not reflow, so enlarging their labels would overflow
-   * the panel (handoff §1.2). Declared here rather than read as a primitive
+   * the panel. Declared here rather than read as a primitive
    * inside the artwork stylesheet, so the "components never read a primitive"
    * rule holds with no exception.
    */
@@ -121,7 +114,7 @@
   --shadow-float: 0 6px 18px -8px rgba(20, 18, 30, 0.35);
   --shadow-popover: 0 18px 40px -18px rgba(20, 18, 30, 0.45);
 
-  /* Motion (handoff §3). Every movement these drive is opt-in under
+  /* Motion. Every movement these drive is opt-in under
      prefers-reduced-motion: no-preference. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-fast: 0.2s;
@@ -175,9 +168,9 @@
 }
 
 /*
- * Responsive repoints. Desktop is the base, so these are max-width queries,
- * matching the prototype. Only the pointers move; the component-facing roles
- * above re-resolve through them automatically.
+ * Responsive repoints. Desktop is the base, so these are max-width queries.
+ * Only the pointers move; the component-facing roles above re-resolve through
+ * them automatically.
  *
  * --fs-lead, --fs-body, --fs-small, --fs-xs and --fs-wordmark never repoint.
  */
@@ -233,7 +226,7 @@ body {
   font-size: var(--fs-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* Mode and palette changes cross-fade rather than snap (handoff §3). */
+  /* Mode and palette changes cross-fade rather than snap. */
   transition:
     background-color var(--dur-theme) ease,
     color var(--dur-theme) ease;
@@ -256,7 +249,7 @@ a:hover {
 /*
  * One global focus style, in the accent of whichever surface the element sits
  * on — a section re-maps --accent, so this follows it without any component
- * needing to know. 2px at 3px offset, per handoff §2.
+ * needing to know. 2px at 3px offset.
  */
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -323,7 +316,7 @@ button:disabled {
   }
 }
 
-/* Anchor navigation (handoff §3). reset.css already forces the behaviour back
+/* Anchor navigation. reset.css already forces the behaviour back
    to `auto` under prefers-reduced-motion.
  *
  * scroll-padding-top is what keeps the sticky bar from covering whatever is
@@ -364,7 +357,7 @@ html {
 /* ---- Motion ----------------------------------------------------------- */
 
 /*
- * Scroll reveal (handoff §3). Fourteen blocks across five components, so it
+ * Scroll reveal. Fourteen blocks across five components, so it
  * lives here rather than being written into each of them.
  *
  * The hidden state is guarded twice, because content that stays hidden is the

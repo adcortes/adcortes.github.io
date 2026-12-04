@@ -5,9 +5,8 @@ import { nav } from "../src/content/site";
 /*
  * Every in-page destination resolves.
  *
- * This is the gate Phase 2.2 deferred: the four nav links pointed at sections
- * that did not exist yet, and the site must not deploy while any of them is
- * dead. It is asserted twice on purpose — explicitly for the fixed navigation,
+ * The site must not deploy while any in-page destination is dead. It is
+ * asserted twice on purpose — explicitly for the fixed navigation,
  * whose targets are a release requirement, and then generally, so a fragment
  * added later cannot slip through unchecked.
  */
@@ -42,12 +41,12 @@ test("every in-page link resolves to an element", async ({ page }) => {
 });
 
 /*
- * MANDATORY BEFORE DEPLOYMENT (Phase 4).
+ * MANDATORY BEFORE DEPLOYMENT.
  *
  * Four project links — Kosmos and Email Foundry, Live project and GitHub —
- * carry `href="#"` as an approved temporary review aid, so this fails today by
- * design. Confirm the real URLs (or remove the `href`, which stops the link
- * being rendered at all), then delete the `.fixme` and keep it green.
+ * carry `href="#"` as a temporary review aid, so this fails today by design.
+ * Confirm the real URLs (or remove the `href`, which stops the link being
+ * rendered at all), then delete the `.fixme` and keep it green.
  */
 test.fixme("no bare href=\"#\" placeholders remain", async ({ page }) => {
   await page.goto("/");

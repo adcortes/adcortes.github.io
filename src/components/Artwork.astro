@@ -102,7 +102,7 @@ const { artwork } = Astro.props;
     color: var(--art-ink);
   }
 
-  /* --- Airline: a boarding pass with its outline behind it (handoff §2.7.1).
+  /* --- Airline: a boarding pass with its outline behind it.
      Sized in whole pixels, with no scale(), so the labels stay at 12px. */
   .art--airline .art__stage {
     width: 240px;
@@ -409,7 +409,7 @@ const { artwork } = Astro.props;
   }
 
   /*
-   * Motion (handoff §2.7.1 and §3). The trigger is the whole project entry,
+   * Motion. The trigger is the whole project entry,
    * not the figure: pointing at the title, or tabbing to a link inside the
    * project, plays it too. Only transform and opacity move, and never further
    * than 8px, so nothing is clipped by the panel's overflow.

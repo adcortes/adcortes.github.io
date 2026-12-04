@@ -5,29 +5,22 @@ import { FLOOR, format, ratio, resolveTokens, type Requirement } from "./support
 /*
  * Colour contrast, measured in a browser against the real production build.
  *
- * Twenty-six text and non-text pairs across all four palette x mode
- * combinations. This measures all 104 ratios from the pixels the engine actually
- * resolves, and asserts two different things about each:
+ * Twenty-nine text and non-text pairs across all four palette x mode
+ * combinations: 116 ratios, measured from the pixels the engine actually
+ * resolves, each asserted two ways:
  *
  *   1. it meets its WCAG floor — 4.5 for text, 3 for non-text indicators, and
  *      nothing for the two pairs recorded as decorative;
  *   2. it is within ±0.1 of the value this file documents.
  *
  * The second assertion is the one that earns its keep. The first proves the
- * result passes AA; only the second proves the implementation is the *approved*
+ * result passes AA; only the second proves the implementation is the intended
  * palette rather than some other one that also happens to pass. If a value ever
- * drifts, the fix is to report it — not to adjust an approved colour, and not to
- * widen the tolerance, until the test goes quiet.
+ * drifts, the fix is to report it — not to adjust a colour, and not to widen
+ * the tolerance, until the test goes quiet.
  *
- * THE DOCUMENTED VALUES ARE THE CONSOLIDATED BASELINE, not the figures in
- * handoff §4.1. The colour primitives were reduced from 104 to 69 after a
- * CIEDE2000 audit (see docs/design/handoff-status.md), which moved 34 of these
- * 96 ratios by more than ±0.1 — none below a floor, and the four tightest pairs
- * in the design untouched. The handoff's original figures are recorded in that
- * file alongside every substitution; these are what the approved palette now
- * measures. The two floors below are WCAG requirements; the perceptual
- * thresholds used during that audit were visual heuristics and are not
- * asserted anywhere.
+ * The two floors are WCAG requirements. The documented ratios are what this
+ * palette measures today; they are a drift detector, not a requirement.
  *
  * NO SPECIMEN IS INVOLVED. This runs against `/` from the same static build the
  * rest of the suite serves. All four combinations ship in every build, so the
@@ -41,7 +34,7 @@ type Pair = {
   fg: string;
   bg: string;
   requirement: Requirement;
-  /** Consolidated-baseline ratios, in COMBINATIONS order. */
+  /** Measured ratios, in COMBINATIONS order. */
   documented: readonly [number, number, number, number];
 };
 
@@ -52,9 +45,7 @@ const COMBINATIONS = [
   { palette: "warm", mode: "dark", label: "Warm dark" },
 ] as const;
 
-/* The handoff §4.1 pairs, in its document order, measured against the
-   consolidated palette, plus the two control-surface pairs the appearance
-   controls introduced. */
+/* Every text and non-text pair the design puts on screen. */
 const PAIRS: readonly Pair[] = [
   { label: "Body text on page", fg: "--text", bg: "--page", requirement: "text", documented: [12.26, 15.29, 11.03, 15.06] },
   { label: "Secondary text on page", fg: "--text-muted", bg: "--page", requirement: "text", documented: [6.14, 7.95, 5.78, 8.18] },
@@ -86,11 +77,9 @@ const PAIRS: readonly Pair[] = [
   { label: "Control secondary on hover fill", fg: "--text-muted", bg: "--hover", requirement: "text", documented: [5.44, 7.03, 5.15, 6.84] },
   { label: "Focus ring vs page", fg: "--accent", bg: "--page", requirement: "non-text", documented: [6.15, 10.3, 5.08, 9.45] },
   { label: "Bullet mark vs page", fg: "--accent-mark", bg: "--page", requirement: "non-text", documented: [3.57, 10.3, 3.46, 8.61] },
-  /* The illustrations' own labels — BCN / AMS, the fare, the times. Handoff
-     §4.1 has no artwork row; §4.1's "to validate" list asks for text over
-     artwork to be measured, and these four values are that measurement rather
-     than a transcription from the approved table. The artwork always draws on
-     paper, so the ratio does not change with the mode. The accent fills and
+  /* The illustrations' own labels — BCN / AMS, the fare, the times. The
+     artwork always draws on paper, so the ratio does not change with the
+     mode. The accent fills and
      hairlines inside an illustration are not measured: they are decorative
      graphics carrying nothing the text does not say. */
   { label: "Artwork label on ticket", fg: "--art-ink", bg: "--art-ticket", requirement: "text", documented: [12.93, 12.93, 11.72, 11.72] },
@@ -195,8 +184,8 @@ for (const [index, combination] of COMBINATIONS.entries()) {
     const drifted = rows.filter((row) => Math.abs(row.measured - row.expected) > TOLERANCE);
     expect(
       drifted.map((row) => `${row.label}: measured ${row.measured.toFixed(2)}, baseline says ${row.expected} (${row.colours})`),
-      `${combination.label} — measured ratios disagree with the approved baseline by more than ±${TOLERANCE}. ` +
-        `Report the discrepancy; do not adjust an approved colour to satisfy this test`,
+      `${combination.label} — measured ratios disagree with the documented baseline by more than ±${TOLERANCE}. ` +
+        `Report the discrepancy; do not adjust a colour to satisfy this test`,
     ).toEqual([]);
   });
 

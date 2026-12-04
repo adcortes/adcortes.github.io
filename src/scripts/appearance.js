@@ -4,7 +4,7 @@
  *
  * Injected verbatim by Astro: no imports, exports or transpilation.
  *
- * ONE FILE, resolving handoff-status D14. The storage keys and the three
+ * ONE FILE. The storage keys and the three
  * allowlists are the contract between restoring a preference and setting one;
  * a second file would be a second copy of all four, kept in step by a test
  * rather than by being the same text.
@@ -14,8 +14,8 @@
  * src/content/site.ts and arrive as attributes on `<html>`, already parsed by
  * the time this runs. Ordering in these arrays carries no meaning.
  *
- * Restoring still never writes (D12): the only calls to `store` are inside the
- * listeners below, so nothing is persisted until a visitor chooses it.
+ * Restoring never writes: the only calls to `store` are inside the listeners
+ * below, so nothing is persisted until a visitor chooses it.
  *
  * No label is written here. The two parameterised names travel from
  * src/content/ as `data-label-template` attributes, the same way menu.js
@@ -186,8 +186,8 @@
   /*
    * Opening, closing, Escape, light-dismiss and returning focus to the button
    * are the native popover's job, and `popovertarget` keeps the button's
-   * aria-expanded in step. Two behaviours handoff §4.6 asks for are not
-   * native, and are the only reason there is any script here:
+   * aria-expanded in step. Two behaviours are not native, and are the only
+   * reason there is any script here:
    */
 
   /* The selected option takes focus when the popover opens. `toggle` does not
@@ -205,7 +205,7 @@
   /* It is non-modal, so tabbing out of it closes it. Focus has already moved
      by then and the popover no longer holds it, so hiding does not pull focus
      back to the button. A null relatedTarget means focus left the document
-     entirely — the popover is left alone, as the design's prototype has it. */
+     entirely — the popover is then left alone. */
   document.addEventListener("focusout", (event) => {
     const popover = one("[data-palette-popover]:popover-open");
     if (!popover || !(event.relatedTarget instanceof Node)) return;
@@ -222,7 +222,7 @@
    * The stylesheet shows the controls only under [data-appearance-ready],
    * which is set after their state has been reflected onto them — so nothing
    * is ever shown mid-initialization, and without scripting they are absent
-   * rather than inert (handoff §2.1). Same mechanism as menu.js (D16).
+   * rather than inert. Same mechanism as menu.js.
    */
   const ready = () => {
     reflectMode();

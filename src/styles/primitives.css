@@ -5,33 +5,26 @@
  * Nothing outside src/styles/ may read a primitive. Components read the
  * semantic colour names (semantic.css) and the type roles (foundations.css).
  *
- * Generated from the approved Iteration 6 export, docs/design/export/css/
- * tokens.css, and verified value-for-value against it. Colour names are
- * --{palette}-{family}-{CIE L*}, so the second number says how light the
- * colour is. The type scale is the only 14 font sizes the design allows; each
- * is written in rem, so the browser's own text-size preference still applies.
+ * Colour names are --{palette}-{family}-{CIE L*}, so the second number says
+ * how light the colour is. The type scale is the only 14 font sizes the design
+ * allows; each is written in rem, so the browser's own text-size preference
+ * still applies.
  *
- * CONSOLIDATED BASELINE. The export defines 104 colour primitives; 35 of them
- * were pairs or clusters no eye can separate — over half the warm taupe ramp's
- * intervals were under one CIE L* unit. They were consolidated to 69 after a
- * CIEDE2000 audit that preserved every visible relationship: layered surfaces,
- * hairlines, interactive states, text pairs and adjacent section bands all keep
- * the separation they had. The lime and olive identity ramps are untouched, and
- * the two palettes share nothing.
+ * 74 colours across the two palettes: 72 numbered ramp steps, where the number
+ * is the CIE L*, plus --earth-white and --warm-white. The ramps are
+ * deliberately sparse: an
+ * earlier, denser set had clusters separated by under one CIE L* unit, which no
+ * eye resolves and which only invited a component to pick the wrong one of a
+ * pair. Every interval that carries meaning is still here — layered surfaces,
+ * hairlines, interactive states, text pairs and adjacent section bands.
  *
- * The substitutions, the before/after values and the affected semantic mappings
- * are recorded in docs/design/handoff-status.md. The export itself is unchanged:
- * this file, not the export, is now the approved colour baseline.
+ * The two palettes share no value, and near-duplicates across them
+ * (--earth-white / --warm-white, --earth-stone-98 / --warm-taupe-98) are
+ * duplicated rather than shared so either palette can move on its own.
  *
- * Three values were added back for the palette selector's swatch strips
- * (--earth-olive-48, --warm-taupe-55, --warm-taupe-75). Those swatches
- * advertise a palette's identity, so snapping them to a near neighbour would
- * show a colour the palette does not contain.
- *
- * Two more arrived with the artwork: --earth-stone-98 and --warm-taupe-98, the
- * boarding pass's paper. The export writes it as a literal #FAFAF7 in both
- * palettes; it is duplicated here rather than shared, for the same reason
- * --earth-white and --warm-white are.
+ * The palette selector's swatch strips need three colours no role maps to
+ * (--earth-olive-48, --warm-taupe-55, --warm-taupe-75): a swatch advertises a
+ * palette's identity, so it may not be snapped to a near neighbour.
  */
 
 :root {

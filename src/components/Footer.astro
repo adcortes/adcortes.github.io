@@ -23,9 +23,9 @@ const { accessibility } = footer;
     </div>
 
     {/*
-      Design intent, not a conformance claim: handoff §4 is validated in
-      production before anything stronger is said here, and the accessibility
-      statement page is not linked until it exists.
+      Design intent, not a conformance claim. Nothing stronger is said here
+      until conformance has been validated in production, and the
+      accessibility statement page is not linked until it exists.
     */}
     <p class="site-footer__access">
       {accessibility.statement} {accessibility.barrier.lead}{" "}
@@ -33,8 +33,8 @@ const { accessibility } = footer;
     </p>
 
     {/*
-      Icon-only, the one approved exception to pairing every icon with visible
-      text (docs/design/handoff-status.md). The label is the accessible name.
+      Icon-only — the one exception to pairing every icon with visible text.
+      The label is the accessible name.
     */}
     <ul class="site-footer__social">
       {footer.social.map((link) => (
@@ -178,8 +178,7 @@ const { accessibility } = footer;
 
   /*
    * Clearance for the floating controls, which stack two 44px buttons in this
-   * corner. The handoff's 84px was sized for the palette button alone, before
-   * back-to-top joined it (D23).
+   * corner.
    */
   @media (max-width: 639px) {
     .site-footer__inner {
