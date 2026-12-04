@@ -94,7 +94,13 @@ import Icon from "./Icon.astro";
     padding-block: var(--s-5) calc(var(--s-5) + 1px);
     padding-inline: 6px;
     margin-inline: -6px;
+    transition: padding-block var(--dur-fast) ease;
+
   }
+  :global(:root[data-scrolled]) .site-header__bar {
+    padding-block: var(--s-2) calc(var(--s-2) + 1px);
+  }
+  
 
   /*
    * The hairline cannot live on the bar any more: that element's border box is

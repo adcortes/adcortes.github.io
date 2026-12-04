@@ -280,6 +280,10 @@ export interface SiteMeta {
   title: string;
   description: string;
   skipLinkLabel: string;
+  /** Names the site in a shared link's preview card. */
+  siteName: string;
+  /** Alternative text for the Open Graph card in public/og-card.png. */
+  shareImageAlt: string;
 }
 
 /** One choice in the palette selector. `id` is the value stored and applied. */

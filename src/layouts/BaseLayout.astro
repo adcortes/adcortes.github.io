@@ -29,6 +29,8 @@ interface Props {
 const { noindex = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+/* Open Graph requires an absolute URL, so it is derived from `site` too. */
+const shareImage = new URL("/og-card.png", Astro.site).href;
 ---
 
 <!doctype html>
@@ -57,6 +59,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="canonical" href={canonical} />
 
     {/*
+      The PNGs cover browsers and iOS; favicon.ico is here only for the
+      implicit /favicon.ico probe some clients make regardless of these tags.
+      All four brand binaries come from scripts/generate-brand-assets.mjs.
+    */}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    {/*
       Only the two faces used above the fold, and only their `latin` subsets.
       The -latin-ext files are fetched on demand through `unicode-range`;
       preloading them would pull ~60 KB nobody asked for. `crossorigin` is
@@ -79,9 +90,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={meta.siteName} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.shareImageAlt} />
+
+    {/* Twitter reads og:* for everything but the card shape itself. */}
+    <meta name="twitter:card" content="summary_large_image" />
 
     {noindex && <meta name="robots" content="noindex, nofollow" />}
   </head>

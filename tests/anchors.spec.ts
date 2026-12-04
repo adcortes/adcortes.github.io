@@ -40,15 +40,9 @@ test("every in-page link resolves to an element", async ({ page }) => {
   expect(dead, "these fragments match no element").toEqual([]);
 });
 
-/*
- * MANDATORY BEFORE DEPLOYMENT.
- *
- * Four project links — Kosmos and Email Foundry, Live project and GitHub —
- * carry `href="#"` as a temporary review aid, so this fails today by design.
- * Confirm the real URLs (or remove the `href`, which stops the link being
- * rendered at all), then delete the `.fixme` and keep it green.
- */
-test.fixme("no bare href=\"#\" placeholders remain", async ({ page }) => {
+/* A bare "#" is a placeholder, not a destination: a link whose target does not
+   exist must render non-interactive instead. */
+test("no bare href=\"#\" placeholders remain", async ({ page }) => {
   await page.goto("/");
 
   const placeholders = await page.evaluate(() =>

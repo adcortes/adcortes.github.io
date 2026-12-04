@@ -49,6 +49,7 @@ pnpm exec playwright install chromium
 | `src/dev/`      | Development-only pages, never built                      |
 | `src/assets/`   | Portrait and icons, with the icons' licences             |
 | `public/fonts/` | Self-hosted WOFF2 subsets and their licences             |
+| `scripts/`      | One-off asset generation, not part of the build          |
 | `tests/`        | Playwright specs and the helpers they share              |
 
 ## Design tokens
@@ -137,6 +138,22 @@ Its colour lists are hand-maintained copies of the stylesheets, so
 added to a stylesheet but not here would otherwise go unreviewed in the one
 place built to review it, and a swatch naming a token that no longer exists
 draws transparent.
+
+### Brand assets
+
+The favicons and the Open Graph card are derived from the tokens above rather
+than drawn by hand: the wordmark and the masthead's own typography, set in the
+real WOFF2 binaries from `public/fonts/`. Regenerate them after a change to
+either:
+
+```bash
+node scripts/generate-brand-assets.mjs
+```
+
+It typesets in Chromium, which Playwright already provides, so nothing is
+installed for it. The outputs are `public/favicon.ico` (16/32/48),
+`public/favicon-32.png`, `public/apple-touch-icon.png` and
+`public/og-card.png`.
 
 ## Progressive enhancement
 

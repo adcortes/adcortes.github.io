@@ -21,6 +21,8 @@ export const meta: SiteMeta = {
   description:
     "Adriana Cortes works at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality. Based in Barcelona.",
   skipLinkLabel: "Skip to content",
+  siteName: "Adriana Cortes",
+  shareImageAlt: "adcortes. — Adriana Cortes, UX Engineer · UI Developer",
 };
 
 /* The full stop is a separate field because it is the one coloured glyph in
