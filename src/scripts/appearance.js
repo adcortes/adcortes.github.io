@@ -4,10 +4,15 @@
  *
  * Injected verbatim by Astro: no imports, exports or transpilation.
  *
- * ONE FILE, resolving handoff-status D14. The storage keys, the three
- * allowlists and the text-size steps are the contract between restoring a
- * preference and setting one; a second file would be a second copy of all
- * four, kept in step by a test rather than by being the same text.
+ * ONE FILE, resolving handoff-status D14. The storage keys and the three
+ * allowlists are the contract between restoring a preference and setting one;
+ * a second file would be a second copy of all four, kept in step by a test
+ * rather than by being the same text.
+ *
+ * NO DEFAULT IS WRITTEN HERE. The lists below say which values are *allowed*,
+ * never which one is chosen: the chosen ones are configured in
+ * src/content/site.ts and arrive as attributes on `<html>`, already parsed by
+ * the time this runs. Ordering in these arrays carries no meaning.
  *
  * Restoring still never writes (D12): the only calls to `store` are inside the
  * listeners below, so nothing is persisted until a visitor chooses it.
@@ -22,11 +27,12 @@
   const root = document.documentElement;
 
   const KEYS = { palette: "adc:palette", mode: "adc:mode", ts: "adc:ts" };
+
+  /* Allowlists, in no significant order. Exact strings, never parsed: "1.0"
+     and " 1.125 " are not stored values. */
   const PALETTES = ["earth", "warm"];
   const MODES = ["light", "dark"];
-  /* Exact strings, never parsed: "1.0" and " 1.125 " are not stored values. */
   const STEPS = ["0.875", "1", "1.125", "1.25", "1.375"];
-  const DEFAULT_STEP = 1;
 
   /* Reading `window.localStorage` itself throws where site data is blocked,
      not only `getItem`. */
@@ -46,17 +52,41 @@
     }
   };
 
-  const choose = (key, allowed, fallback) => {
+  /* What the visitor chose, else what the document was configured with. Both
+     are validated, so a value this build cannot render never reaches the page
+     — from storage a visitor edited, or from a typo in site.ts. */
+  const choose = (key, allowed, configured) => {
     const value = stored(key);
-    return allowed.includes(value) ? value : fallback;
+    if (allowed.includes(value)) return value;
+    return allowed.includes(configured) ? configured : null;
   };
 
   /* ---- Restore · runs during head parsing, before first paint ---------- */
 
-  let step = STEPS.indexOf(choose(KEYS.ts, STEPS, STEPS[DEFAULT_STEP]));
+  const palette = choose(KEYS.palette, PALETTES, root.dataset.palette);
+  const mode = choose(KEYS.mode, MODES, root.dataset.mode);
 
-  root.dataset.palette = choose(KEYS.palette, PALETTES, PALETTES[0]);
-  root.dataset.mode = choose(KEYS.mode, MODES, MODES[0]);
+  /* A null means site.ts configured something this build has no tokens for.
+     The attribute is then left exactly as rendered, so the misconfiguration
+     shows rather than being quietly papered over. */
+  if (palette) root.dataset.palette = palette;
+  if (mode) root.dataset.mode = mode;
+
+  /*
+   * Where the page starts, and where A↺ returns to. The stored step wins for
+   * this visit; the configured one is the page's own.
+   *
+   * The `indexOf("1")` is the same misconfiguration case as above and the only
+   * step this file names: not a default but the unscaled value, which is what
+   * foundations.css renders anyway and what the control has to be able to
+   * count from. tests/appearance.spec.ts keeps the configured size inside
+   * STEPS, so it stays unreachable.
+   */
+  const configured = STEPS.indexOf(root.dataset.tsDefault);
+  const defaultStep = configured < 0 ? STEPS.indexOf("1") : configured;
+  const restored = STEPS.indexOf(stored(KEYS.ts));
+
+  let step = restored < 0 ? defaultStep : restored;
 
   /* Through the CSSOM: in a `style` attribute the CSP would drop it. */
   const applyTextSize = () => root.style.setProperty("--ts", STEPS[step]);
@@ -127,7 +157,7 @@
     const action = sizer.dataset.ts;
     if (action === "decrease") step = Math.max(0, step - 1);
     else if (action === "increase") step = Math.min(STEPS.length - 1, step + 1);
-    else step = DEFAULT_STEP;
+    else step = defaultStep;
 
     applyTextSize();
     store(KEYS.ts, STEPS[step]);

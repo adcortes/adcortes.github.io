@@ -64,8 +64,9 @@ test("the profile links open in a new tab and say so", async ({ page }) => {
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener");
     await expect(link).toHaveAccessibleName(`${label} (opens in a new tab)`);
-    /* Each one now carries its brand mark beside the visible label. */
-    await expect(link.locator("svg")).toHaveCount(1);
+    /* The brand mark beside the label, and the ↗ that says it leaves. */
+    await expect(link.locator("> svg")).toHaveCount(1);
+    await expect(link.locator(".external-mark")).toHaveCount(1);
   }
 });
 

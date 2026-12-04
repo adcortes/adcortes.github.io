@@ -19,7 +19,7 @@ import "../styles/fonts.css";
 import "../styles/semantic.css";
 import "../styles/foundations.css";
 
-import { meta } from "../content/site";
+import { appearanceDefaults, meta } from "../content/site";
 
 interface Props {
   /** Pages that are not finished work should not be indexed. */
@@ -33,10 +33,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 <!doctype html>
 {/*
-  Earth Light on every first visit: `prefers-color-scheme` is deliberately not
-  consulted, and these values stay correct when the script does not run.
+  The configured defaults, from src/content/site.ts. `prefers-color-scheme` is
+  deliberately not consulted, and these values stay correct when the script
+  does not run.
+
+  All three are read back by the appearance script, which Astro emits further
+  down this head: `<html>`'s attributes are parsed before anything inside it,
+  so they are already there when it runs. That is how a configured default
+  reaches a file that cannot import anything — the same route the controls'
+  `data-label-template` names take.
 */}
-<html lang={meta.lang} data-palette="earth" data-mode="light">
+<html
+  lang={meta.lang}
+  data-palette={appearanceDefaults.palette}
+  data-mode={appearanceDefaults.mode}
+  data-ts-default={appearanceDefaults.textSize}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

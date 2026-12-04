@@ -1,6 +1,7 @@
 import { email, github, linkedin } from "./profile";
 import type { Link } from "./types";
 import type {
+  AppearanceDefaults,
   AppearanceLabels,
   FooterContent,
   NavItem,
@@ -68,6 +69,29 @@ export const appearance: AppearanceLabels = {
     ],
   },
   backToTop: "Back to top",
+};
+
+/*
+ * THE APPEARANCE DEFAULTS. Changing any of these three changes the attributes
+ * the server renders, the state the controls start in and what the appearance
+ * script restores when nothing is stored. Nothing else needs editing.
+ *
+ * `palette` must be one of `appearance.palette.options[].id` and `textSize`
+ * one of the steps in src/scripts/appearance.js — neither list is reachable
+ * from TypeScript, so tests/appearance.spec.ts asserts both.
+ *
+ * ONE VALUE THIS DOES NOT REACH: `--ts` in foundations.css. A stylesheet
+ * cannot read this file without build-time templating, and a `style`
+ * attribute would be dropped by the Content Security Policy, so the no-script
+ * path renders unscaled whatever is configured here. That is a difference
+ * between the baseline and the enhanced page rather than a second copy of
+ * this value: foundations.css says "no scaling", not "the default is 1", and
+ * it stays correct when this changes. See the note beside it.
+ */
+export const appearanceDefaults: AppearanceDefaults = {
+  palette: "earth",
+  mode: "light",
+  textSize: "1",
 };
 
 /*

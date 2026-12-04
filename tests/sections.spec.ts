@@ -140,7 +140,7 @@ test("the footer states design intent, credits and profile links", async ({ page
     /* Icon-only, the one approved exception to pairing every icon with visible
        text: the brand mark shows and the label becomes the accessible name.
        A target with no visible text has to be sized deliberately. */
-    await expect(mark.locator("svg")).toHaveCount(1);
+    await expect(mark.locator("> svg")).toHaveCount(1);
     /* sr-only is clipped rather than display:none, so it is measured, not
        asked whether it is visible. */
     const label = (await mark.getByText(link.label, { exact: true }).boundingBox())!;
@@ -151,7 +151,7 @@ test("the footer states design intent, credits and profile links", async ({ page
   }
 });
 
-test("every external link opens in a new tab and says so", async ({ page }) => {
+test("every external link opens in a new tab and says so, twice", async ({ page }) => {
   await page.goto("/");
 
   const external = page.locator('a[target="_blank"]');
@@ -159,7 +159,27 @@ test("every external link opens in a new tab and says so", async ({ page }) => {
   expect(count).toBeGreaterThan(0);
 
   for (let index = 0; index < count; index += 1) {
-    await expect(external.nth(index)).toHaveAttribute("rel", /noopener/);
-    await expect(external.nth(index)).toContainText("(opens in a new tab)");
+    const link = external.nth(index);
+    await expect(link).toHaveAttribute("rel", /noopener/);
+    /* To assistive technology, through the accessible name. */
+    await expect(link).toContainText("(opens in a new tab)");
+    /* And on screen, with the ↗. Link.astro draws it as `.external-mark`
+       everywhere except the contact rows, which draw one of their own at the
+       right of every row — see the note in Link.astro. */
+    await expect(link.locator(".external-mark, .contact__arrow")).toHaveCount(1);
+  }
+});
+
+test("the ↗ marks nothing that stays in this tab", async ({ page }) => {
+  await page.goto("/");
+
+  /* The navigation, the wordmark, the skip link, back to top, the contact
+     email and the CV. A download or an in-page jump is not a new tab. */
+  const internal = page.locator("a:not([target])");
+  const count = await internal.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    await expect(internal.nth(index).locator(".external-mark")).toHaveCount(0);
   }
 });

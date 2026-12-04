@@ -28,11 +28,18 @@
 
 :root {
   /*
-   * Text-size multiplier. This is the value with nothing stored; the appearance
-   * script re-applies a saved step before first paint, and the control that
-   * will change it arrives with the header. Both move it between 0.875 and
-   * 1.375 through the CSSOM, which the Content Security Policy permits — only
-   * parsed markup is policed.
+   * Text-size multiplier. Unscaled: this is the baseline the page renders at
+   * with no scripting at all, not a copy of a configured value. The configured
+   * default lives in src/content/site.ts and is applied here through the
+   * CSSOM, before first paint, along with any step the visitor has saved —
+   * the Content Security Policy permits that, because only parsed markup is
+   * policed, which is also why this cannot be a `style` attribute.
+   *
+   * SO THIS ONE VALUE IS NOT DERIVED FROM THE CONFIGURATION. Reaching it from
+   * site.ts would mean generating this file at build time. The consequence is
+   * narrow and deliberate: configure a default other than 1 and a visitor with
+   * JavaScript off reads the page unscaled. The content is identical either
+   * way, and this declaration stays correct whatever site.ts says.
    *
    * Because the scale is written in rem, the browser's own text-size
    * preference applies on top of this independently.
@@ -292,6 +299,28 @@ button:disabled {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * The ↗ that marks a link opening in a new tab. Link.astro renders it; four
+ * components draw links that carry one, so the shared part — the box and the
+ * lean towards the destination, which every ↗ on the page does — is here.
+ * Size and spacing stay with each component.
+ */
+.external-mark {
+  display: inline-flex;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .external-mark svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  a:hover > .external-mark svg,
+  a:focus-visible > .external-mark svg {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* Anchor navigation (handoff §3). reset.css already forces the behaviour back

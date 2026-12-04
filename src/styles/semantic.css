@@ -15,10 +15,16 @@
  * appearance script restores a stored palette and mode before first paint, and
  * the appearance controls set them.
  *
- * The 39 names, their four combinations and the surface re-maps below are
- * exactly the approved design, plus --art-paper and --art-ticket: the export
- * writes the artwork's two paper colours as literals, and a component may not
- * carry a hard-coded colour. The primitives they point at are the
+ * The 40 names, their four combinations and the surface re-maps below are
+ * exactly the approved design, plus three artwork roles. --art-paper and
+ * --art-ticket exist because the export writes the artwork's two paper colours
+ * as literals and a component may not carry a hard-coded colour. --art-outline
+ * exists because the export draws the boarding pass's outline in --art-ink,
+ * which is a dark violet on a near-black panel: in both dark palettes the
+ * outline, and therefore half of the airline motion, was invisible. In light
+ * it still resolves to exactly the colour --art-ink does.
+ *
+ * The primitives they point at are the
  * consolidated set (69, down from the export's 104) — see primitives.css and
  * docs/design/handoff-status.md. No semantic name, mapping or re-map changed:
  * only the right-hand side of some mappings now names a different primitive.
@@ -108,6 +114,7 @@
   --art-line: var(--earth-sage-87);
   --art-paper: var(--earth-white);
   --art-ticket: var(--earth-stone-98);
+  --art-outline: var(--earth-violet-20);
 }
 
 /* Earth · dark */
@@ -168,6 +175,7 @@
   --art-line: var(--earth-sage-87);
   --art-paper: var(--earth-white);
   --art-ticket: var(--earth-stone-98);
+  --art-outline: var(--earth-sage-87);
 }
 
 /* Warm · light */
@@ -228,6 +236,7 @@
   --art-line: var(--warm-taupe-87);
   --art-paper: var(--warm-white);
   --art-ticket: var(--warm-taupe-98);
+  --art-outline: var(--warm-taupe-22);
 }
 
 /* Warm · dark */
@@ -288,6 +297,7 @@
   --art-line: var(--warm-taupe-87);
   --art-paper: var(--warm-white);
   --art-ticket: var(--warm-taupe-98);
+  --art-outline: var(--warm-taupe-87);
 }
 
 /*

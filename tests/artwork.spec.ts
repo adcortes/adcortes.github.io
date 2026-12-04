@@ -50,8 +50,10 @@ test("illustration labels do not grow with the text-size control", async ({ page
   const route = page.locator(".pass__route");
   const before = await route.evaluate((el) => getComputedStyle(el).fontSize);
 
+  /* Stepped to the top of the scale rather than counted from the configured
+     start: the ceiling is a property of the scale, the start is not. */
   const increase = page.locator('[data-ts="increase"]');
-  for (let step = 0; step < 3; step += 1) await increase.click();
+  while (!(await increase.isDisabled())) await increase.click();
   await expect(page.locator('[data-ts="reset"]')).toHaveText("138%");
 
   expect(await route.evaluate((el) => getComputedStyle(el).fontSize)).toBe(before);

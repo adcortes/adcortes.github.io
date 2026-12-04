@@ -62,10 +62,10 @@ test.describe("the sticky bar", () => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/");
 
+    /* Stepped to the top of the scale rather than counted from the configured
+       start: the ceiling is a property of the scale, the start is not. */
     const increase = page.locator('[data-ts="increase"]');
-    await increase.click();
-    await increase.click();
-    await increase.click();
+    while (!(await increase.isDisabled())) await increase.click();
     await expect(page.locator('[data-ts="reset"]')).toHaveText("138%");
 
     await expect
@@ -381,7 +381,9 @@ test.describe("the menu panel inside the sticky bar", () => {
     const increase = page.locator('[data-ts="increase"]');
     /* The pill is inside the panel on mobile, so the menu opens first. */
     await page.locator("[data-menu-toggle]").click();
-    for (let step = 0; step < 3; step += 1) await increase.click();
+    /* Stepped to the top of the scale rather than counted from the configured
+       start: the ceiling is a property of the scale, the start is not. */
+    while (!(await increase.isDisabled())) await increase.click();
     await expect(page.locator('[data-ts="reset"]')).toHaveText("138%");
 
     const bar = page.locator("[data-header-bar]");

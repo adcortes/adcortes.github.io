@@ -3,6 +3,8 @@ import { join, relative, resolve } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
+import { appearanceDefaults } from "../src/content/site";
+
 /*
  * What the build does and does not contain.
  *
@@ -88,7 +90,7 @@ test("all four palette combinations ship", async ({ page }) => {
   }
 });
 
-test("the root element resolves to Earth Light with nothing stored", async ({
+test("the root element resolves to the configured appearance with nothing stored", async ({
   page,
   request,
 }) => {
@@ -104,8 +106,8 @@ test("the root element resolves to Earth Light with nothing stored", async ({
     inline: document.querySelectorAll("script:not([src])").length,
   }));
 
-  expect(root.palette).toBe("earth");
-  expect(root.mode).toBe("light");
+  expect(root.palette).toBe(appearanceDefaults.palette);
+  expect(root.mode).toBe(appearanceDefaults.mode);
   expect(root.external).toBe(0);
   expect(root.inline).toBe(3);
   expect((await request.get("/scripts/appearance.js")).status()).toBe(404);

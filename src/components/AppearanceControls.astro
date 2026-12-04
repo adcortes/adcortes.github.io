@@ -12,10 +12,14 @@
  * `{value}` templates travel to the appearance script as data attributes; it
  * fills them and never holds a label of its own.
  */
-import { appearance } from "../content/site";
+import { appearance, appearanceDefaults } from "../content/site";
 import Icon from "./Icon.astro";
 
 const { textSize, textSmaller, textLarger, textReset, textAnnouncement, mode } = appearance;
+
+/* The same rounding the script applies to every step, so the value shown
+   before any scripting is the value shown after it. */
+const defaultPercent = `${Math.round(parseFloat(appearanceDefaults.textSize) * 100)}%`;
 ---
 
 <div class="controls" data-appearance-controls>
@@ -33,9 +37,9 @@ const { textSize, textSmaller, textLarger, textReset, textAnnouncement, mode } =
         class="text-size__reset"
         data-ts="reset"
         data-label-template={textReset}
-        aria-label={textReset.replace("{value}", "100%")}
+        aria-label={textReset.replace("{value}", defaultPercent)}
       >
-        <span data-ts-value>100%</span>
+        <span data-ts-value>{defaultPercent}</span>
       </button>
       <button type="button" data-ts="increase" aria-label={textLarger}>
         <Icon name="text-larger" size={16} />
@@ -47,7 +51,7 @@ const { textSize, textSmaller, textLarger, textReset, textAnnouncement, mode } =
     type="button"
     class="icon-btn mode-toggle"
     data-mode-toggle
-    aria-pressed="false"
+    aria-pressed={appearanceDefaults.mode === "dark" ? "true" : "false"}
     aria-label={mode}
   >
     <Icon name="theme" />

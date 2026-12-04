@@ -290,6 +290,24 @@ export interface PaletteOption {
 }
 
 /**
+ * What the page looks like before anyone has chosen anything: the values the
+ * server renders onto `<html>`, the state the controls start in, and what the
+ * appearance script falls back to when nothing is stored. The one place any of
+ * the three is written down.
+ *
+ * `palette` is a `PaletteOption.id`. `textSize` is a multiplier written exactly
+ * as the control stores it — "1", never "1.0". Neither can be a TypeScript
+ * union: the ids live in the labels object below and the steps live in
+ * src/scripts/appearance.js, which this build does not type-check.
+ * tests/appearance.spec.ts checks both against what actually ships.
+ */
+export interface AppearanceDefaults {
+  palette: string;
+  mode: "light" | "dark";
+  textSize: string;
+}
+
+/**
  * The appearance controls' copy. Mostly accessible names, which are visible
  * copy by this project's rules.
  *

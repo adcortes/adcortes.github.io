@@ -1,4 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
+
+/* The text-size control is independent of the browser's own root size, so the
+   tests that measure one seed the other rather than inheriting whatever
+   src/content/site.ts configures. */
+async function seed(context: BrowserContext, entries: Record<string, string>): Promise<void> {
+  await context.addInitScript((pairs) => {
+    for (const [key, value] of Object.entries(pairs)) window.localStorage.setItem(key, value);
+  }, entries);
+}
 
 /*
  * Self-hosted font loading, verified rather than assumed.
@@ -125,10 +134,16 @@ test("only the two above-the-fold faces are preloaded", async ({ page }) => {
   ]);
 });
 
-test("the type scale is in rem, so the browser's own text size still applies", async ({ page }) => {
+test("the type scale is in rem, so the browser's own text size still applies", async ({
+  page,
+  context,
+}) => {
+  /* Seeded unscaled, so --fs-body resolves to exactly its scale value: this is
+     about the root font size, which the text-size control is independent of. */
+  await seed(context, { "adc:ts": "1" });
   await page.goto("/");
 
-  /* 16px root: --fs-body resolves to exactly its scale value. */
+  /* 16px root. */
   const atDefault = await page.evaluate(() =>
     getComputedStyle(document.body).fontSize,
   );

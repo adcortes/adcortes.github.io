@@ -77,15 +77,42 @@ import Icon from "./Icon.astro";
     transition: background-color var(--dur-theme) ease;
   }
 
-  /* The container is on the inner element, so the hairline stops at the
-     gutter while the background above it does not. */
+  /*
+   * The bar is 6px wider than the container's content box on each side, and
+   * pulled back by the same amount, so its children sit exactly where they
+   * did. That strip is room for a focus ring: the open menu makes this a
+   * scroll container (below), and `overflow-y: auto` forces `overflow-x` to
+   * compute to `auto` as well — there is no way to scroll one axis and let the
+   * other overflow. Without it the close button's ring, 2px at a 3px offset
+   * against the right edge, is cut in half. WCAG 2.2 SC 2.4.11.
+   */
   .site-header__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3) var(--s-5);
-    padding-block: var(--s-5);
+    /* The extra pixel is the hairline's: the ::after below draws over it, so
+       the bar keeps the height its border gave it and --header-h is unchanged. */
+    padding-block: var(--s-5) calc(var(--s-5) + 1px);
+    padding-inline: 6px;
+    margin-inline: -6px;
+  }
+
+  /*
+   * The hairline cannot live on the bar any more: that element's border box is
+   * now 12px wider than the content it aligns with. Drawn on the container
+   * instead, inset to its content box, which is where it has always been.
+   */
+  .site-header__inner {
+    position: relative;
+  }
+
+  .site-header__inner::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--gutter);
+    bottom: 0;
     border-bottom: 1px solid var(--border);
   }
 
@@ -164,11 +191,21 @@ import Icon from "./Icon.astro";
    * specifies when the menu button is not shown.
    */
   @media (max-width: 1023px) {
+    /*
+     * No bottom padding and no hairline under the last link: the only thing
+     * either separates the navigation from is the text-size pill, which takes
+     * the row below it on mobile alone. With nothing there they just double
+     * the bar's own bottom rule, a hairline and a band of space apart.
+     */
     .site-nav {
       order: 3;
       flex-basis: 100%;
       border-top: 1px solid var(--border);
-      padding-block: var(--s-3) var(--s-6);
+      padding-block: var(--s-3) 0;
+    }
+
+    .site-nav li:last-child a {
+      border-bottom: 0;
     }
 
     .site-nav__list {
@@ -204,6 +241,19 @@ import Icon from "./Icon.astro";
     :global(:root[data-menu-open]) .site-header__bar {
       max-height: 100dvh;
       overflow-y: auto;
+    }
+  }
+
+  /* Mobile · the pill is in the panel, so the separation is wanted again.
+     Both attributes together are exactly the condition under which
+     AppearanceControls.astro renders it there. */
+  @media (max-width: 639px) {
+    :global(:root[data-menu-open][data-appearance-ready]) .site-nav {
+      padding-bottom: var(--s-6);
+    }
+
+    :global(:root[data-menu-open][data-appearance-ready]) .site-nav li:last-child a {
+      border-bottom: 1px solid var(--border);
     }
   }
 </style>

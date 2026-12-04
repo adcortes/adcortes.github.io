@@ -3,7 +3,6 @@ import type { Link as ContentLink } from "../content/types";
 import { work } from "../content/work";
 import Artwork from "./Artwork.astro";
 import Bullets from "./Bullets.astro";
-import Icon from "./Icon.astro";
 import Link from "./Link.astro";
 import SectionHeading from "./SectionHeading.astro";
 
@@ -33,9 +32,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
           {withDestination(project.links).length > 0 && (
             <div class="project-links">
               {withDestination(project.links).map((link) => (
-                <Link link={link} class="text-link">
-                  <Icon name="arrow-up-right" size={13} slot="after" />
-                </Link>
+                <Link link={link} class="text-link" />
               ))}
             </div>
           )}
@@ -75,9 +72,7 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
             <p class="earlier__desc">{item.description}</p>
             <p class="earlier__disc">{item.discipline}</p>
             {item.link?.href && (
-              <Link link={item.link} class="text-link">
-                <Icon name="arrow-up-right" size={13} slot="after" />
-              </Link>
+              <Link link={item.link} class="text-link" />
             )}
           </li>
         ))}
@@ -153,7 +148,8 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
     margin-top: var(--s-5);
   }
 
-  /* Project and Earlier Work links: discreet mono text links with a ↗. */
+  /* Project and Earlier Work links: discreet mono text links. Every one of
+     them is external, so Link.astro draws the ↗. */
   .project-links {
     display: flex;
     flex-wrap: wrap;
@@ -170,20 +166,6 @@ const withDestination = (links: ContentLink[] = []) => links.filter((link) => li
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     text-decoration: underline;
-  }
-
-  .project :global(.text-link svg),
-  .earlier :global(.text-link svg) {
-    flex: none;
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  /* The arrow leans towards its destination on hover (handoff §3). */
-  @media (prefers-reduced-motion: no-preference) {
-    .project :global(a.text-link:hover svg),
-    .earlier :global(a.text-link:hover svg) {
-      transform: translate(2px, -2px);
-    }
   }
 
   .tag-groups {

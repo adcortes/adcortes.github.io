@@ -13,10 +13,15 @@
  * which also keeps aria-expanded in step. The two behaviours it does not give
  * are in appearance.js, documented there.
  */
-import { appearance } from "../content/site";
+import { appearance, appearanceDefaults } from "../content/site";
 import Icon from "./Icon.astro";
 
 const { palette, backToTop } = appearance;
+
+/* The toggle names the palette it will open on, so it reads the configured
+   default by id rather than taking whichever option happens to be first. */
+const defaultPaletteLabel =
+  palette.options.find((option) => option.id === appearanceDefaults.palette)?.label ?? "";
 ---
 
 <div class="floating" data-floating>
@@ -43,7 +48,7 @@ const { palette, backToTop } = appearance;
 
     <fieldset class="palette-popover__options">
       <legend class="sr-only">{palette.legend}</legend>
-      {palette.options.map((option, index) => (
+      {palette.options.map((option) => (
         <label class="palette-option">
           {/*
             The input is the control; the row beside it carries the focus ring,
@@ -54,7 +59,7 @@ const { palette, backToTop } = appearance;
             type="radio"
             name="palette"
             value={option.id}
-            checked={index === 0}
+            checked={option.id === appearanceDefaults.palette}
             data-palette-option
             data-palette-name={option.label}
           />
@@ -90,7 +95,7 @@ const { palette, backToTop } = appearance;
     data-palette-toggle
     data-label-template={palette.toggle}
     aria-haspopup="dialog"
-    aria-label={palette.toggle.replace("{value}", palette.options[0]!.label)}
+    aria-label={palette.toggle.replace("{value}", defaultPaletteLabel)}
   >
     <Icon name="palette" size={20} />
   </button>

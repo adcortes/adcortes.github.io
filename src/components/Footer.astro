@@ -103,18 +103,35 @@ const { accessibility } = footer;
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin-right: -12px;
+    margin-right: -10px;
   }
 
-  /* 44px square: with the label hidden there is no text to size these. */
+  /*
+   * The brand mark, then the ↗ that says the link leaves the page. With the
+   * label hidden there is no text to size the target, so 44px is set directly;
+   * the ↗ is held at the top of the glyph, where an external marker reads as
+   * an annotation rather than as a second icon.
+   */
   .site-footer__social :global(.site-footer__mark) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 3px;
     min-width: 44px;
     min-height: 44px;
+    padding-inline: 10px;
     color: var(--text-muted);
     text-decoration: none;
+  }
+
+  .site-footer__social :global(.external-mark) {
+    align-self: flex-start;
+    margin-top: 11px;
+  }
+
+  .site-footer__social :global(.external-mark svg) {
+    width: 11px;
+    height: 11px;
   }
 
   .site-footer__social :global(a.site-footer__mark:hover) {
@@ -124,6 +141,18 @@ const { accessibility } = footer;
   .site-footer__byline :global(a),
   .site-footer__access :global(a) {
     color: var(--text);
+  }
+
+  /* An inline run, so the ↗ needs its own breathing room and a nudge onto the
+     text's optical centre; the flex rows elsewhere get both from their gap. */
+  .site-footer__byline :global(.external-mark) {
+    margin-left: 4px;
+    translate: 0 1px;
+  }
+
+  .site-footer__byline :global(.external-mark svg) {
+    width: 11px;
+    height: 11px;
   }
 
   /*
@@ -143,7 +172,7 @@ const { accessibility } = footer;
 
     .site-footer__social {
       margin-right: 0;
-      margin-left: -12px;
+      margin-left: -10px;
     }
   }
 

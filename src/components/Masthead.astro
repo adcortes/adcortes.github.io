@@ -212,14 +212,16 @@ const PROFILE_ICONS = { linkedin: "linkedin", github: "github" } as const;
     border-bottom-color: currentColor;
   }
 
-  .actions :global(.icon-link svg) {
+  /* The brand mark only: the ↗ beside it leans towards its destination
+     instead, which foundations.css gives every external mark on the page. */
+  .actions :global(.icon-link > svg) {
     flex: none;
     transition: transform var(--dur-fast) var(--ease-out);
   }
 
   /* The mark lifts 1px under the pointer (handoff §3). */
   @media (prefers-reduced-motion: no-preference) {
-    .actions :global(a.icon-link:hover svg) {
+    .actions :global(a.icon-link:hover > svg) {
       transform: translateY(-1px);
     }
   }

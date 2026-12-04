@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
+import { appearance, appearanceDefaults } from "../src/content/site";
 import { format, resolveTokens } from "./support/contrast";
 
 /*
@@ -14,7 +15,14 @@ import { format, resolveTokens } from "./support/contrast";
 
 const DIST = resolve(process.cwd(), "dist");
 
-const DEFAULTS = { palette: "earth", mode: "light", ts: "1" } as const;
+/* Read from the configuration, never restated: these tests have to fail when
+   site.ts and what ships disagree, which they cannot do if they carry their
+   own copy of the answer. */
+const DEFAULTS = {
+  palette: appearanceDefaults.palette,
+  mode: appearanceDefaults.mode,
+  ts: appearanceDefaults.textSize,
+} as const;
 
 type Sample = {
   hasBody: boolean;
@@ -28,6 +36,9 @@ declare global {
     __appearanceSamples?: Sample[];
   }
 }
+
+/* The rounding the controls apply to every step. */
+const percent = (value: string) => `${Math.round(parseFloat(value) * 100)}%`;
 
 async function seed(context: BrowserContext, entries: Record<string, string>): Promise<void> {
   await context.addInitScript((pairs) => {
@@ -127,24 +138,22 @@ test("nothing is written to storage before a visitor chooses anything", async ({
   );
 });
 
-test("with nothing stored the page is Earth Light at 100%", async ({ page }) => {
+test("with nothing stored the page is exactly what site.ts configures", async ({ page }) => {
   await page.goto("/");
 
-  expect(await applied(page)).toMatchObject({
-    ...DEFAULTS,
-    colorScheme: "light",
-    bodyFontSize: "16px",
-  });
+  expect(await applied(page)).toMatchObject({ ...DEFAULTS, colorScheme: DEFAULTS.mode });
 });
 
 for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`with the OS colour preference set to ${colorScheme}`, () => {
     test.use({ colorScheme });
 
-    test("the default appearance is still Earth Light", async ({ page }) => {
+    /* The OS preference is deliberately not consulted: the configured default
+       holds whichever way it is set. */
+    test("the configured default holds", async ({ page }) => {
       await page.goto("/");
 
-      expect(await applied(page)).toMatchObject({ ...DEFAULTS, colorScheme: "light" });
+      expect(await applied(page)).toMatchObject({ ...DEFAULTS, colorScheme: DEFAULTS.mode });
     });
   });
 }
@@ -246,7 +255,7 @@ const CASES = [
   },
   {
     label: "wrong case",
-    seeded: { "adc:palette": "EARTH", "adc:mode": "Dark", "adc:ts": "1" },
+    seeded: { "adc:palette": "EARTH", "adc:mode": "Dark", "adc:ts": "1.0" },
     expected: DEFAULTS,
   },
   { label: "a near-miss number", seeded: { "adc:ts": "1.0" }, expected: DEFAULTS },
@@ -254,12 +263,12 @@ const CASES = [
   {
     label: "an invalid mode beside a valid palette and text size",
     seeded: { "adc:palette": "warm", "adc:mode": "banana", "adc:ts": "1.375" },
-    expected: { palette: "warm", mode: "light", ts: "1.375" },
+    expected: { palette: "warm", mode: DEFAULTS.mode, ts: "1.375" },
   },
   {
     label: "an invalid palette beside a valid mode and text size",
     seeded: { "adc:palette": "", "adc:mode": "dark", "adc:ts": "0.875" },
-    expected: { palette: "earth", mode: "dark", ts: "0.875" },
+    expected: { palette: DEFAULTS.palette, mode: "dark", ts: "0.875" },
   },
 ] as const;
 
@@ -323,7 +332,7 @@ test("an invalid value is applied as a default but not corrected in storage", as
   await seed(context, seeded);
   await page.goto("/");
 
-  expect(await applied(page)).toMatchObject({ palette: "earth", mode: "dark", ts: "1" });
+  expect(await applied(page)).toMatchObject({ ...DEFAULTS, mode: "dark" });
   expect(await storage(page)).toEqual({ entries: seeded, length: 2 });
 });
 
@@ -359,12 +368,12 @@ test("preferences survive a reload and a fresh document navigation", async ({ pa
 test.describe("with JavaScript disabled", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the page is complete at the static Earth Light default", async ({ page }) => {
+  test("the page is complete at the static configured default", async ({ page }) => {
     await page.goto("/");
 
     /* Locators rather than page.evaluate, which is unavailable here. */
-    await expect(page.locator("html")).toHaveAttribute("data-palette", "earth");
-    await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-palette", DEFAULTS.palette);
+    await expect(page.locator("html")).toHaveAttribute("data-mode", DEFAULTS.mode);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("a.skip-link")).toHaveAttribute("href", "#content");
   });
@@ -432,7 +441,12 @@ const PALETTE_TOGGLE = "[data-palette-toggle]";
 const POPOVER = "[data-palette-popover]";
 
 test.describe("the appearance controls", () => {
-  test("the light/dark button applies, reflects and persists the mode", async ({ page }) => {
+  test("the light/dark button applies, reflects and persists the mode", async ({
+    page,
+    context,
+  }) => {
+    /* Seeded light: what is under test is the transition, not the default. */
+    await seed(context, { "adc:mode": "light" });
     await page.goto("/");
 
     const toggle = page.locator(MODE_TOGGLE);
@@ -451,7 +465,10 @@ test.describe("the appearance controls", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("adc:mode"))).toBe("light");
   });
 
-  test("the text-size pill steps, resets, announces and persists", async ({ page }) => {
+  test("the text-size pill steps, resets, announces and persists", async ({ page, context }) => {
+    /* Seeded at 100% rather than started from the configured default: what is
+       under test here is the scale, which does not move when site.ts does. */
+    await seed(context, { "adc:ts": "1" });
     await page.goto("/");
 
     const decrease = page.locator('[data-ts="decrease"]');
@@ -474,12 +491,16 @@ test.describe("the appearance controls", () => {
     await expect(reset).toHaveText("88%");
     await expect(page.locator("body")).toHaveCSS("font-size", "14px");
 
+    /* Reset returns to the configured default, not to wherever it started. */
     await reset.click();
-    await expect(reset).toHaveText("100%");
-    expect(await page.evaluate(() => window.localStorage.getItem("adc:ts"))).toBe("1");
+    await expect(reset).toHaveText(percent(appearanceDefaults.textSize));
+    expect(await page.evaluate(() => window.localStorage.getItem("adc:ts"))).toBe(
+      appearanceDefaults.textSize,
+    );
   });
 
-  test("the pill's ends disable, and keep focus inside the control", async ({ page }) => {
+  test("the pill's ends disable, and keep focus inside the control", async ({ page, context }) => {
+    await seed(context, { "adc:ts": "1" });
     await page.goto("/");
 
     const reset = page.locator('[data-ts="reset"]');
@@ -519,7 +540,11 @@ test.describe("the appearance controls", () => {
     await expect(page.locator('[data-palette-option][value="warm"]')).toBeChecked();
   });
 
-  test("the palette selector applies, renames its button and persists", async ({ page }) => {
+  test("the palette selector applies, renames its button and persists", async ({
+    page,
+    context,
+  }) => {
+    await seed(context, { "adc:palette": "earth" });
     await page.goto("/");
 
     const toggle = page.locator(PALETTE_TOGGLE);
@@ -537,19 +562,35 @@ test.describe("the appearance controls", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("adc:palette"))).toBe("warm");
   });
 
+  /* Seeding is no help here: an init script runs again on the reload and would
+     put back what the clicks just changed. The test picks the other side of
+     every control instead, so it says nothing about which side is configured. */
   test("a chosen appearance survives a reload", async ({ page }) => {
+    const other = appearance.palette.options.find((option) => option.id !== DEFAULTS.palette)!;
+    const otherMode = DEFAULTS.mode === "dark" ? "light" : "dark";
+
     await page.goto("/");
 
     await page.locator(MODE_TOGGLE).click();
     await page.locator('[data-ts="increase"]').click();
     await page.locator(PALETTE_TOGGLE).click();
-    await page.locator(".palette-option").nth(1).click();
+    await page
+      .locator(".palette-option", { has: page.locator(`[value="${other.id}"]`) })
+      .click();
 
+    const chosen = await applied(page);
     await page.reload();
 
-    expect(await applied(page)).toMatchObject({ palette: "warm", mode: "dark", ts: "1.125" });
-    await expect(page.locator(MODE_TOGGLE)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator('[data-ts="reset"]')).toHaveText("113%");
+    expect(await applied(page)).toMatchObject({
+      palette: other.id,
+      mode: otherMode,
+      ts: chosen.ts,
+    });
+    await expect(page.locator(MODE_TOGGLE)).toHaveAttribute(
+      "aria-pressed",
+      String(otherMode === "dark"),
+    );
+    await expect(page.locator('[data-ts="reset"]')).toHaveText(percent(chosen.ts));
   });
 
   test("the swatches draw both palettes at once, from tokens", async ({ page }) => {
@@ -691,4 +732,44 @@ test.describe("without JavaScript the controls are absent, not inert", () => {
       await expect(page.locator(selector), selector).toBeHidden();
     }
   });
+});
+
+/*
+ * The configuration contract. `appearanceDefaults` names a palette and a text
+ * size that live in lists TypeScript cannot see — the ids are in a labels
+ * object, the steps are in a plain-JavaScript file this build does not
+ * type-check. These two tests are what stands in for that type.
+ */
+test("the configured palette is one the site can actually render", async ({ page }) => {
+  expect(appearance.palette.options.map((option) => option.id)).toContain(
+    appearanceDefaults.palette,
+  );
+
+  await page.goto("/");
+  /* Not just declared — the tokens for it resolve, and the control opens on it. */
+  await expect(page.locator("html")).toHaveAttribute("data-palette", appearanceDefaults.palette);
+  await expect(page.locator(`[data-palette-option][value="${appearanceDefaults.palette}"]`)).toBeChecked();
+});
+
+test("the configured text size is one the control can step to", async ({ page }) => {
+  await page.goto("/");
+
+  /* The reset button announces the current step, so the steps the control
+     knows are reachable through it. Stepping down to the floor and back up
+     enumerates them without the test holding its own copy of the list. */
+  const reset = page.locator('[data-ts="reset"]');
+  const decrease = page.locator('[data-ts="decrease"]');
+  const increase = page.locator('[data-ts="increase"]');
+
+  await expect(reset).toHaveText(percent(appearanceDefaults.textSize));
+
+  const steps = new Set<string>();
+  while (!(await decrease.isDisabled())) await decrease.click();
+  steps.add((await reset.textContent())!);
+  while (!(await increase.isDisabled())) {
+    await increase.click();
+    steps.add((await reset.textContent())!);
+  }
+
+  expect([...steps]).toContain(percent(appearanceDefaults.textSize));
 });
