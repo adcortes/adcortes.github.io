@@ -19,7 +19,7 @@ import "../styles/fonts.css";
 import "../styles/semantic.css";
 import "../styles/foundations.css";
 
-import { appearanceDefaults, meta, published } from "../content/site";
+import { analytics, appearanceDefaults, meta, published } from "../content/site";
 
 interface Props {
   /** Defaults to the home page's own title and description. */
@@ -32,6 +32,23 @@ interface Props {
 const { title = meta.title, description = meta.description, neverIndex = false } = Astro.props;
 
 const noindex = neverIndex || !published;
+
+/*
+ * The Cloudflare Web Analytics beacon, rendered only by the build that
+ * actually deploys.
+ *
+ * `published` alone is not the gate, and neither is `import.meta.env.PROD`:
+ * both are true for a local `pnpm build`, so the Playwright suite — which
+ * builds and serves the real output — would load the beacon on every one of
+ * its page loads and report each as a page view. GITHUB_ACTIONS is set by the
+ * runner and by nothing local, so it is the one signal that distinguishes the
+ * deployment from a build on this machine.
+ *
+ * The consequence is that no local build carries the beacon, so
+ * tests/analytics.spec.ts builds its own copy to assert the markup.
+ */
+const beacon =
+  published && import.meta.env.PROD && process.env.GITHUB_ACTIONS === "true";
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 /* Open Graph requires an absolute URL, so it is derived from `site` too. */
@@ -113,6 +130,30 @@ const shareImage = new URL("/og-card.png", Astro.site).href;
   <body>
     <a class="skip-link" href="#content">{meta.skipLinkLabel}</a>
     <slot />
+
+    {/*
+      Cloudflare's snippet verbatim but for the token, which comes from
+      src/content/site.ts rather than being written twice.
+
+      At the end of the body, not in the head, and that is load-bearing: Astro
+      emits the CSP meta after the author's head markup, so a tag up there
+      would be parsed before the policy existed and would never be covered by
+      it. Here the policy is already in force, which is what makes
+      tests/analytics.spec.ts able to prove the beacon is permitted rather than
+      merely unpoliced.
+
+      `is:inline` is required. The tag has no content to hash, so 'self' and
+      the origin in script-src are what admit it; without the directive Astro
+      would treat it as a script to process and rewrite it.
+    */}
+    {beacon && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analytics.beaconToken })}
+      />
+    )}
   </body>
 </html>
 

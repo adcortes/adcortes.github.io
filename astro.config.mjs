@@ -83,7 +83,22 @@ export default defineConfig({
    * generated policy will block them.
    */
   security: {
-    csp: true,
+    csp: {
+      /*
+       * Cloudflare Web Analytics, the only third-party origin on the site: the
+       * beacon is fetched from one host and reports to another.
+       *
+       * `resources` REPLACES Astro's default sources for script-src instead of
+       * adding to them, and does not imply 'self' — hence the explicit entry.
+       * The generated hashes are a separate list and are unaffected.
+       */
+      scriptDirective: {
+        resources: ["'self'", "https://static.cloudflareinsights.com"],
+      },
+      /* There is no default-src, so connect-src was previously unrestricted:
+         naming the beacon's endpoint narrows the policy rather than widening it. */
+      directives: ["connect-src 'self' https://cloudflareinsights.com"],
+    },
   },
   /*
    * There is no Markdown content, and Shiki's inline styles are incompatible

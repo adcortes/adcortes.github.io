@@ -81,7 +81,7 @@ test("the masthead control saves the file rather than navigating to it", async (
  * would be a silent no-op dressed as a feature. Only the CV carries it.
  */
 test("no other link claims to be a download", async ({ page }) => {
-  for (const route of ["/", "/accessibility", "/404"]) {
+  for (const route of ["/", "/accessibility", "/privacy", "/404"]) {
     await page.goto(route);
 
     const downloads = await page.evaluate(() =>

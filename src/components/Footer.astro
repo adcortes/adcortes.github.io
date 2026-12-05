@@ -23,12 +23,14 @@ const { accessibility } = footer;
     </div>
 
     {/*
-      The statement page carries the qualifications a footer line cannot, so
-      this links it rather than summarising it.
+      Both statements carry qualifications a footer line cannot, so this links
+      them rather than summarising them.
     */}
     <p class="site-footer__access">
-      <Link link={accessibility.statementLink} /> · {accessibility.barrier.lead}{" "}
-      <Link link={accessibility.barrier.link} />{accessibility.barrier.tail}
+      <Link link={accessibility.statementLink} /> · <Link link={footer.privacyLink} /> ·{" "}
+      {accessibility.barrier.lead} <Link link={accessibility.barrier.link} />{
+        accessibility.barrier.tail
+      }
     </p>
 
     {/*

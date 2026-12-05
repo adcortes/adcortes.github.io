@@ -875,7 +875,7 @@ test("the configured text size is one the control can step to", async ({ page })
  * menu panel and the standalone pages have no menu to open.
  */
 
-const ROUTES = ["/", "/404", "/accessibility"] as const;
+const ROUTES = ["/", "/404", "/accessibility", "/privacy"] as const;
 
 const VIEWPORTS = [
   { label: "mobile", width: 390, height: 800 },
@@ -939,7 +939,7 @@ test("the back-to-top is the home page's alone", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-back-to-top]")).toHaveCount(1);
 
-  for (const route of ["/404", "/accessibility"]) {
+  for (const route of ["/404", "/accessibility", "/privacy"]) {
     await page.goto(route);
     await expect(page.locator("[data-back-to-top]")).toHaveCount(0);
     await expect(page.locator('a[href="#top"]')).toHaveCount(0);
