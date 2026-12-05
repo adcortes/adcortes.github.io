@@ -95,7 +95,7 @@ export const appearance: AppearanceLabels = {
  * it stays correct when this changes. See the note beside it.
  */
 export const appearanceDefaults: AppearanceDefaults = {
-  palette: "warm",
+  palette: "earth",
   mode: "light",
   textSize: "1",
 };
