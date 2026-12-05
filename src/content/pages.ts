@@ -14,7 +14,7 @@ export const notFound: NotFoundPage = {
   description: "That page does not exist on adcortes.com.",
   code: "404",
   heading: "This page doesn't exist",
-  body: "The address may be mistyped, or the page may have moved. Everything on this site lives on one page.",
+  body: "The address may be mistyped, or the page may have moved.",
   home: { label: "Back to the home page", href: "/" },
 };
 
@@ -41,7 +41,7 @@ export const accessibility: AccessibilityPage = {
     {
       heading: "What I have checked",
       paragraphs: [
-        "An automated suite runs on every build: document structure, horizontal overflow at six viewport widths and two text sizes, and the colour contrast of each text pair in all four palette and mode combinations.",
+        "An automated test suite checks: document structure, horizontal overflow at six viewport widths and two text sizes, and the colour contrast of each text pair in all four palette and mode combinations.",
         "By hand, I have gone through the page with the keyboard only, read the heading order and landmarks, and confirmed it works with JavaScript switched off.",
       ],
     },
