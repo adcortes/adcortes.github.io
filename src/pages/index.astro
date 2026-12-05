@@ -1,8 +1,7 @@
 ---
 /*
- * `noindex` until launch: the accessibility statement and the 404 page do not
- * exist yet, and four project links still carry placeholder destinations.
- * Remove it once those are resolved.
+ * Not indexable until `published` in src/content/site.ts is true. No flag is
+ * set here: one switch covers every page.
  */
 import Contact from "../components/Contact.astro";
 import Experience from "../components/Experience.astro";
@@ -15,7 +14,7 @@ import Work from "../components/Work.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout noindex>
+<BaseLayout>
   <Header />
   <main id="content">
     <Masthead />

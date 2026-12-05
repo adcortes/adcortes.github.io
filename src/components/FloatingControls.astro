@@ -7,6 +7,9 @@
  * of design: a shared corner, shared safe-area insets, a stacking order, and a
  * back-to-top that steps aside while the popover is open.
  *
+ * The palette selector is site-wide; the back-to-top points at `#top`, the
+ * home page's masthead, so pages without one opt out.
+ *
  * The popover is the platform's: opening, closing, Escape, light-dismiss and
  * returning focus to the button all come from `popover` and `popovertarget`.
  * The behaviours it does not give are in appearance.js, documented there.
@@ -18,6 +21,13 @@
 import { appearance, appearanceDefaults } from "../content/site";
 import Icon from "./Icon.astro";
 
+interface Props {
+  /** Off where there is no `#top` to return to. */
+  showBackToTop?: boolean;
+}
+
+const { showBackToTop = true } = Astro.props;
+
 const { palette, backToTop } = appearance;
 
 /* The toggle names the palette it will open on, so it reads the configured
@@ -27,10 +37,12 @@ const defaultPaletteLabel =
 ---
 
 <div class="floating" data-floating>
-  <a class="back-to-top" href="#top" data-back-to-top>
-    <Icon name="arrow-up" size={20} />
-    <span class="sr-only">{backToTop}</span>
-  </a>
+  {showBackToTop && (
+    <a class="back-to-top" href="#top" data-back-to-top>
+      <Icon name="arrow-up" size={20} />
+      <span class="sr-only">{backToTop}</span>
+    </a>
+  )}
 
   <button
     type="button"

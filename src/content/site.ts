@@ -21,7 +21,16 @@ export const meta: SiteMeta = {
   description:
     "Adriana Cortes works at the intersection of design and frontend development, with a focus on usability, accessibility and interface quality. Based in Barcelona.",
   skipLinkLabel: "Skip to content",
+  siteName: "Adriana Cortes",
+  shareImageAlt: "adcortes. — Adriana Cortes, UX Engineer · UI Developer",
 };
+
+/*
+ * The publication switch. BaseLayout turns it into each page's `noindex`, so
+ * flipping it is the whole of going live. The 404 opts out of it and stays
+ * unindexable either way.
+ */
+export const published = false;
 
 /* The full stop is a separate field because it is the one coloured glyph in
    the wordmark, and the only part a component styles differently. */
@@ -29,6 +38,7 @@ export const wordmark: Wordmark = {
   text: "adcortes",
   dot: ".",
   label: "adcortes, back to top",
+  homeLabel: "adcortes, back to the home page",
 };
 
 export const ui: UiLabels = {
@@ -104,9 +114,9 @@ export const nav: NavItem[] = [
 /*
  * Footer. Three groups: the credit, the accessibility note, the profile links.
  *
- * The note states design intent, not conformance: nothing stronger is said
- * until WCAG 2.2 AA has been validated in production. The accessibility
- * statement page does not exist yet and is not linked.
+ * The note links the accessibility statement rather than summarising it: a
+ * conformance claim in a footer line cannot carry the qualifications the
+ * statement itself makes.
  *
  * The byline links to this site's own repository; the profile link on the
  * right goes to the GitHub account. Two destinations, deliberately.
@@ -126,7 +136,7 @@ export const footer: FooterContent = {
   byline: "Designed & built by adcortes",
   bylineLink: repository,
   accessibility: {
-    statement: "Designed to meet WCAG 2.2 AA.",
+    statementLink: { label: "Accessibility statement", href: "/accessibility" },
     barrier: {
       lead: "Found a barrier?",
       link: { ...email, label: "Let me know" },
