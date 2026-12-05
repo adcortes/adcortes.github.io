@@ -23,7 +23,9 @@ export const experience: ExperienceSection = {
         period: "2023 – Present",
         title: "UI/UX Developer / UX Engineer — Avianca",
         bullets: [
-          "Contributed to Avianca's Angular frontend modernisation and CMS integration.",
+          "Contributed to the modernisation of Avianca's web platform, transitioning from a shared platform to a standalone Angular SPA with a headless Umbraco CMS.",
+          "Working closely with the technical lead, I focused on UI refactoring, reusable components, responsive grid systems and CSS foundations.",
+          "I helped define component properties, variants and configuration options in Umbraco, balancing editorial flexibility with design system consistency and supporting the content team's ability to build and maintain pages independently.",
           "Led the frontend design system and Storybook documentation.",
           "Improved component accessibility through semantic markup, keyboard interaction, focus management and testing with NVDA and axe.",
           "Created reusable AI skills, development guidelines and internal tools supporting component governance across 500+ production pages.",
