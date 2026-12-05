@@ -1,0 +1,269 @@
+/*
+ * The CV print sheet, deliberately independent of the site's token layers: a
+ * fixed-A4 document has no palette, mode or text-size control, so reading
+ * --page, --text or --fs-* would couple it to controls it does not have. Ink
+ * and accent still trace to the site primitives (earth violet 20, olive 39).
+ *
+ * The accent carries no information — name and hairlines only — so nothing is
+ * lost in grayscale.
+ */
+
+@page {
+  size: A4;
+  margin: 16mm 18mm 14mm;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e9e8e3;
+}
+
+.cv {
+  --ink: #2f2c3f;
+  --muted: #55525f;
+  --accent: #4a631e;
+  /* 3.5:1 on white: decorative, so 1.4.11 does not apply, but it still has to
+     be visible. */
+  --separator: #8c897f;
+
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --fs-name: 21pt;
+  --fs-title: 11pt;
+  --fs-qualifier: 9.4pt;
+  --fs-contact: 8.6pt;
+  --fs-section: 8.2pt;
+  --fs-org: 10.6pt;
+  --fs-role: 9.8pt;
+  --fs-period: 8.6pt;
+  --fs-body: 9pt;
+  --lh-body: 1.34;
+
+  --gap-section: 3.9mm;
+  --gap-role: 2.8mm;
+
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+}
+
+/* Screen preview only: an A4 sheet on a backdrop. Print sees none of it. */
+@media screen {
+  .cv {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 12mm auto;
+    padding: 16mm 18mm 14mm;
+    background: #fff;
+    box-shadow: 0 2mm 8mm rgb(0 0 0 / 18%);
+  }
+}
+
+p,
+ul,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Masthead */
+
+.cv__name {
+  font-family: var(--font-serif);
+  font-size: var(--fs-name);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+
+.cv__name em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.cv__title {
+  margin-top: 1.3mm;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+.cv__qualifier {
+  margin-top: 0.8mm;
+  color: var(--muted);
+  font-size: var(--fs-qualifier);
+}
+
+.cv__contact {
+  margin-top: 2.2mm;
+  font-size: var(--fs-contact);
+  line-height: 1.5;
+}
+
+/*
+ * Spaced with literal characters in the markup, not margins: a text extractor
+ * reads characters, not boxes, and margins alone yield
+ * "Spain·hello@adcortes.com" — an unparseable email.
+ */
+.cv__sep {
+  color: var(--separator);
+}
+
+.cv__muted {
+  color: var(--muted);
+}
+
+/* Sections */
+
+.cv__section {
+  margin-top: var(--gap-section);
+}
+
+.cv__section-title {
+  padding-bottom: 1.2mm;
+  border-bottom: 0.35mm solid var(--accent);
+  margin-bottom: 2mm;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cv__summary + .cv__summary {
+  margin-top: 2mm;
+}
+
+.cv__line + .cv__line {
+  margin-top: 1.4mm;
+}
+
+.cv__section--compact {
+  margin-top: 4.2mm;
+}
+
+/* Core competencies */
+
+.comp {
+  padding: 0;
+  list-style: none;
+}
+
+.comp__item + .comp__item {
+  margin-top: 1.3mm;
+}
+
+.comp__label {
+  font-weight: 600;
+}
+
+/* Experience */
+
+.role + .role {
+  margin-top: var(--gap-role);
+}
+
+.role__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+.role__org {
+  font-size: var(--fs-org);
+  font-weight: 600;
+}
+
+.role__period {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-period);
+  font-variant-numeric: tabular-nums;
+}
+
+.role__meta {
+  margin-top: 0.4mm;
+  font-size: var(--fs-role);
+}
+
+.role__title {
+  font-weight: 500;
+}
+
+.role__arrangement,
+.role__meta span:not(.role__title):not(.cv__sep) {
+  color: var(--muted);
+}
+
+.role__intro {
+  margin-top: 1.4mm;
+  color: var(--muted);
+}
+
+.role__bullets {
+  margin-top: 1.4mm;
+  padding-left: 4.2mm;
+}
+
+.role__bullets li + li {
+  margin-top: 0.75mm;
+}
+
+.role__lead {
+  font-weight: 500;
+}
+
+/* Pagination
+ *
+ * A long bullet list is deliberately allowed to flow onto the next page:
+ * keeping whole entries together leaves large gaps, and it is the heading
+ * rules below that keep the break readable.
+ */
+
+.cv__section-title,
+.role__head,
+.role__meta {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+li,
+.cv__line {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.cv__section--compact,
+.comp__item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .cv {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

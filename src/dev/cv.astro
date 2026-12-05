@@ -1,0 +1,141 @@
+---
+/*
+ * The CV document, rendered to PDF by `pnpm cv`. Routed only in dev — see
+ * astro.config.mjs; tests/build.spec.ts asserts it never reaches a build.
+ *
+ * Not built on BaseLayout: that carries the site's token layers, appearance
+ * controls and palette state, none of which a fixed-A4 document has. Only
+ * the @font-face declarations are shared.
+ *
+ * No inline `style` attributes — the generated CSP has no 'unsafe-inline'
+ * and would drop them silently.
+ */
+import "../styles/fonts.css";
+import "./cv.css";
+
+import { cv } from "../content/cv";
+import type { Link } from "../content/types";
+
+/* A destination that does not exist yet is text, never a link. */
+const live = (link: Link) => Boolean(link.href) && !link.provisional;
+---
+
+<!doctype html>
+<html lang={cv.meta.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{cv.meta.documentTitle}</title>
+  </head>
+  <body>
+    <article class="cv">
+      <header class="cv__head">
+        <h1 class="cv__name">{cv.header.name.lead}<em>{cv.header.name.accent}</em></h1>
+        <p class="cv__title">{cv.header.title}</p>
+        <p class="cv__qualifier">{cv.header.qualifier}</p>
+        <p class="cv__contact">
+          <span>{cv.header.location}</span>
+          {
+            cv.header.links.map((link) => (
+              <>
+                <span class="cv__sep" aria-hidden="true">{" · "}</span>
+                {live(link) ? (
+                  <a href={link.href}>{link.label}</a>
+                ) : (
+                  <span>{link.label}</span>
+                )}
+              </>
+            ))
+          }
+        </p>
+      </header>
+
+      <section class="cv__section">
+        <h2 class="cv__section-title">{cv.labels.summary}</h2>
+        {cv.summary.map((paragraph) => <p class="cv__summary">{paragraph}</p>)}
+      </section>
+
+      <section class="cv__section">
+        <h2 class="cv__section-title">{cv.labels.competencies}</h2>
+        <ul class="comp">
+          {
+            cv.competencies.map((competency) => (
+              <li class="comp__item">
+                <strong class="comp__label">{competency.label}:</strong>{" "}
+                {competency.items.join(", ")}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="cv__section">
+        <h2 class="cv__section-title">{cv.labels.experience}</h2>
+        {
+          cv.experience.map((role) => (
+            <div class="role">
+              <div class="role__head">
+                <h3 class="role__org">{role.organisation}</h3>
+                <p class="role__period">{role.period}</p>
+              </div>
+              <p class="role__meta">
+                <span class="role__title">{role.title}</span>
+                {role.arrangement && <span class="role__arrangement"> ({role.arrangement})</span>}
+                {role.location && (
+                  <>
+                    <span class="cv__sep" aria-hidden="true">{" · "}</span>
+                    <span>{role.location}</span>
+                  </>
+                )}
+              </p>
+              {role.intro && <p class="role__intro">{role.intro}</p>}
+              {
+                role.bullets && (
+                  <ul class="role__bullets">
+                    {role.bullets.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                )
+              }
+              {
+                role.ledBullets && (
+                  <ul class="role__bullets">
+                    {
+                      role.ledBullets.map((bullet) => (
+                        <li>
+                          <strong class="role__lead">{bullet.lead}</strong> — {bullet.text}
+                        </li>
+                      ))
+                    }
+                  </ul>
+                )
+              }
+            </div>
+          ))
+        }
+      </section>
+
+      <div class="cv__tail">
+        <section class="cv__section cv__section--compact">
+          <h2 class="cv__section-title">{cv.labels.education}</h2>
+          {
+            cv.education.map((entry) => (
+              <p class="cv__line">
+                <strong>{entry.qualification}</strong>
+                <span class="cv__sep" aria-hidden="true">{" · "}</span>
+                <span>{entry.institution}</span>
+                <span class="cv__sep" aria-hidden="true">{" · "}</span>
+                <span class="cv__muted">{entry.period}</span>
+              </p>
+            ))
+          }
+        </section>
+
+        <section class="cv__section cv__section--compact">
+          <h2 class="cv__section-title">{cv.labels.languages}</h2>
+          <p class="cv__line">{cv.languages.join(" · ")}</p>
+        </section>
+      </div>
+    </article>
+  </body>
+</html>

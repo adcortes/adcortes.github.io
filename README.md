@@ -29,12 +29,29 @@ pnpm dev
 | `pnpm build`   | Generate the static website                    |
 | `pnpm preview` | Preview the production build                   |
 | `pnpm test`    | Run the Playwright suite against a fresh build |
+| `pnpm cv`      | Regenerate the CV PDF from its HTML source     |
 
 The test suite builds the site and serves the real static output, so it needs a browser:
 
 ```bash
 pnpm exec playwright install chromium
 ```
+
+## The CV
+
+The CV is a separate document, not a view of the site. Its content lives in
+`src/content/cv.ts`, its markup in `src/dev/cv.astro` and its print styles in
+`src/dev/cv.css`, with its own typography and spacing values rather than the
+site's appearance tokens — a fixed-A4 document has no palette, mode or text-size
+control to read.
+
+`src/dev/` is injected only when the command is `dev`, so there is no public HTML
+CV and nothing CV-related reaches a build. Preview it at `/dev/cv` while
+`pnpm dev` is running; `pnpm cv` renders the same route to a tagged PDF with the
+Chromium that Playwright installs, and reports the page count, size, structure
+and links it produced.
+
+To change the CV: edit `src/content/cv.ts`, check `/dev/cv`, run `pnpm cv`.
 
 ## Structure
 

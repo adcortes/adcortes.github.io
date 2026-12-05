@@ -5,24 +5,29 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
 /*
- * The design-token specimen, available only while developing.
+ * Routes available only while developing: the design-token specimen, and the
+ * CV document that `pnpm cv` renders to PDF.
  *
- * It lives in src/dev/ rather than src/pages/, so Astro's file-based router
- * never sees it and `astro build` cannot emit it. This integration injects the
- * route when the command is `dev` and at no other time — so it is absent from
- * the static output, and absent from `astro preview`, which serves dist/.
- * `astro check` still type-checks the file, because tsconfig includes it
- * regardless of routing.
+ * They live in src/dev/ rather than src/pages/, so Astro's file-based router
+ * never sees them and `astro build` cannot emit them. This integration injects
+ * the routes when the command is `dev` and at no other time — so they are
+ * absent from the static output, and absent from `astro preview`, which serves
+ * dist/. `astro check` still type-checks the files, because tsconfig includes
+ * them regardless of routing.
  *
- * tests/build.spec.ts asserts the route is not in the build.
+ * For the CV there is a second reason: the public deliverable is the PDF,
+ * and there is to be no public HTML CV page.
+ *
+ * tests/build.spec.ts asserts the routes are not in the build.
  */
 /** @type {import("astro").AstroIntegration} */
-const devSpecimen = {
-  name: "dev-specimen",
+const devRoutes = {
+  name: "dev-routes",
   hooks: {
     "astro:config:setup"({ command, injectRoute }) {
       if (command !== "dev") return;
       injectRoute({ pattern: "/dev/specimen", entrypoint: "./src/dev/specimen.astro" });
+      injectRoute({ pattern: "/dev/cv", entrypoint: "./src/dev/cv.astro" });
     },
   },
 };
@@ -50,7 +55,7 @@ const headScripts = {
 
 export default defineConfig({
   integrations: [
-    devSpecimen,
+    devRoutes,
     headScripts,
     /* Astro emits the 404 as a page like any other; a sitemap entry for an
        error response is an instruction to crawl one. */
