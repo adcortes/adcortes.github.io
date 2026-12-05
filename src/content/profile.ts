@@ -1,12 +1,9 @@
+import { cv } from "./cv";
 import type { Link, Masthead, Profile } from "./types";
 
 /*
  * Shared link set. The masthead and contact section render the same
  * destinations rather than keeping two lists that can drift.
- *
- * The CV has no `href`: the real PDF does not exist yet, so the element
- * renders non-interactive rather than as a link leading nowhere. Supplying
- * `href` here is the only change needed when the PDF lands.
  */
 export const email: Link = { id: "email", label: "Email", href: "mailto:hello@adcortes.com" };
 export const linkedin: Link = {
@@ -22,8 +19,23 @@ export const github: Link = {
   external: true,
 };
 
+/*
+ * The PDF `pnpm cv` renders, served from public/ under the filename
+ * src/content/cv.ts gives it — the one place it is written down. Saved rather
+ * than opened in the browser's viewer, which is what a visitor asking for a
+ * download means.
+ */
+export const downloadCv: Link = {
+  id: "cv",
+  /* The format is in the visible label, not hidden text: everyone deciding
+     whether to click wants to know what lands in their downloads folder. */
+  label: "Download CV (PDF)",
+  href: `/${cv.meta.fileName}`,
+  download: true,
+};
+
 /** Masthead: Download CV, LinkedIn, GitHub. */
-export const actions: Link[] = [{ label: "Download CV", provisional: true }, linkedin, github];
+export const actions: Link[] = [downloadCv, linkedin, github];
 
 /** Contact: Email, LinkedIn, GitHub — no CV. */
 export const contactLinks: Link[] = [email, linkedin, github];

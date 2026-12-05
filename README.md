@@ -46,12 +46,35 @@ site's appearance tokens — a fixed-A4 document has no palette, mode or text-si
 control to read.
 
 `src/dev/` is injected only when the command is `dev`, so there is no public HTML
-CV and nothing CV-related reaches a build. Preview it at `/dev/cv` while
-`pnpm dev` is running; `pnpm cv` renders the same route to a tagged PDF with the
-Chromium that Playwright installs, and reports the page count, size, structure
-and links it produced.
+CV. Preview it at `/dev/cv` while `pnpm dev` is running; `pnpm cv` renders the
+same route to a tagged PDF with the Chromium that Playwright installs, and
+reports the page count, size, structure and links it produced.
 
-To change the CV: edit `src/content/cv.ts`, check `/dev/cv`, run `pnpm cv`.
+### Publishing a new version
+
+`pnpm cv` writes to `docs/cv/`, which is git-ignored: a PDF, a markdown draft of
+the same content, and a preview strip rendered at the print width so a bad page
+break is visible without opening the PDF. Nothing there is published.
+
+The published file is `public/adriana-cortes-cv.pdf`, and it gets there by hand:
+
+```bash
+pnpm cv                                             # 1. render to docs/cv/
+open docs/cv/cv-preview.png docs/cv/adriana-cortes-cv.pdf   # 2. review
+cp docs/cv/adriana-cortes-cv.pdf public/            # 3. publish, once approved
+```
+
+No script does step 3. The CV carries factual claims about a person's career,
+so a human reads the document before it replaces the one being handed to
+employers — a build that regenerated it would publish an unreviewed edit.
+
+The filename is `cv.meta.fileName` in `src/content/cv.ts`, which is also where
+the masthead's download link gets its `href`. Renaming the file means editing
+that field and re-running the steps above; `tests/cv.spec.ts` fails if the
+published PDF and the markup disagree.
+
+To change the CV: edit `src/content/cv.ts`, check `/dev/cv`, run `pnpm cv`, then
+publish as above.
 
 ## Structure
 

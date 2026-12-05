@@ -48,13 +48,27 @@ const { items, columns = 1, class: className } = Astro.props;
     background: var(--accent-mark);
   }
 
+  /* Multi-column rather than grid: grid rows share a height, so a tall item
+     opens a gap beside every short one. Columns flow independently. */
   .bullets--2col {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: block;
+    columns: 2;
+    column-gap: var(--s-8);
+  }
+
+  .bullets--2col li {
+    break-inside: avoid;
+  }
+
+  /* Spacing cannot come from `gap` outside grid. Trailing rather than leading,
+     so no margin lands at the top of the second column. */
+  .bullets--2col li:not(:last-child) {
+    margin-bottom: var(--bullets-gap, 10px);
   }
 
   @media (max-width: 1023px) {
     .bullets--2col {
-      grid-template-columns: minmax(0, 1fr);
+      columns: 1;
     }
   }
 </style>

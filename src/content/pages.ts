@@ -49,7 +49,7 @@ export const accessibility: AccessibilityPage = {
       heading: "What I have not checked",
       paragraphs: [
         "I have not tested the site with screen readers across platforms, and nobody else has tested it for me. WCAG 2.2 AA is the target I built against, not a conformance claim I can make.",
-        "The CV download is not available yet, so that control is present but inactive.",
+        "The CV downloads as a tagged PDF with its document language set, but I have not tested that document with assistive technology.",
       ],
     },
   ],
