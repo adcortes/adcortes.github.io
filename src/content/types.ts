@@ -34,6 +34,12 @@ export interface Link {
   context?: string;
   /** A destination that is intended to exist but does not yet. */
   provisional?: boolean;
+  /**
+   * Saves the destination instead of navigating to it. Same-origin only — the
+   * attribute is ignored cross-origin, so a link that leaves this site would
+   * silently navigate instead.
+   */
+  download?: boolean;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { masthead } from "../src/content/profile";
+import { downloadCv, masthead } from "../src/content/profile";
 import { format, normalise, resolveTokens } from "./support/contrast";
 
 test("the masthead is a labelled region with the page's only h1", async ({ page }) => {
@@ -43,12 +43,17 @@ test("the portrait is square, eager and described", async ({ page }) => {
   ).toBe(true);
 });
 
-test("the CV action is not a link while the file does not exist", async ({ page }) => {
+test("the CV action is a same-tab download of the published PDF", async ({ page }) => {
   await page.goto("/");
 
-  const cv = page.getByText("Download CV");
+  const cv = page.locator(".masthead").getByRole("link", { name: downloadCv.label });
   await expect(cv).toBeVisible();
-  await expect(cv).toHaveJSProperty("tagName", "SPAN");
+  await expect(cv).toHaveAttribute("href", downloadCv.href!);
+  await expect(cv).toHaveAttribute("download", "");
+
+  /* The file is served from this origin, which is what makes `download`
+     effective at all: the attribute is ignored cross-origin. */
+  await expect(cv).not.toHaveAttribute("target", "_blank");
 
   /* The page-wide ban on `href="#"` now lives in tests/anchors.spec.ts, as the
      gate on the temporary project-link placeholders. Here the subject is the

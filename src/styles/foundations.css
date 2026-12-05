@@ -282,8 +282,8 @@ button:disabled {
 }
 
 /* The filled pill: the masthead's Download CV and the 404 page's way back.
-   It renders as a span while its destination does not exist, which is why the
-   interactive states are on `a.btn`. */
+   Interactive states are on `a.btn`, because Link renders a span for a
+   destination that does not exist yet. */
 .btn {
   display: inline-flex;
   align-items: center;

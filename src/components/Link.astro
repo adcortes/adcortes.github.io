@@ -37,6 +37,7 @@ const markExternal = link.external && !Astro.slots.has("after");
   href={link.href}
   target={link.external ? "_blank" : undefined}
   rel={link.external ? "noopener" : undefined}
+  download={link.download || undefined}
 >
   <slot />
   {labelHidden ? <span class="sr-only">{link.label}</span> : link.label}
