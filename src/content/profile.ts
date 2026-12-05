@@ -70,9 +70,9 @@ export const profile: Profile = {
     accent: "how we live and what we create.",
   },
   paragraphs: [
-    "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to usability and human-computer interaction. That curiosity led me into frontend development, where I found my place between design and technology.",
-    "Over the years, I've held different roles — designer, UX engineer, UI developer and tech lead — but I've always enjoyed staying hands-on. In my freelance and personal projects, I'm now exploring AI-assisted development to build products end to end.",
-    "Genuinely interested in how nature can inspire the way we design — from digital products to our surroundings and the communities we live in.",
+    "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to <strong>usability and human-computer interaction</strong>. That curiosity led me into frontend development, where I found my place between design and technology.",
+    "Over the years, I've held different roles — designer, UX engineer, UI developer and tech lead — but I've always enjoyed staying hands-on. In my freelance and personal projects, I'm exploring <strong>AI-assisted development</strong> to build products end to end.",
+    "<b>Genuinely interested in how nature can inspire the way we design — from digital products to our surroundings and the communities we live in.</b>",
   ],
   glance: [
     { label: "Based in", value: ["Barcelona, Spain"] },

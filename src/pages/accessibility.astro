@@ -2,6 +2,7 @@
 /* Each block renders a list or prose, never both, as the content shape allows. */
 import FloatingControls from "../components/FloatingControls.astro";
 import Footer from "../components/Footer.astro";
+import Icon from "../components/Icon.astro";
 import Link from "../components/Link.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { accessibility } from "../content/pages";
@@ -13,6 +14,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <main class="section" id="content">
     <article class="container">
       <div class="statement">
+        <Link link={accessibility.back} class="statement__back">
+          <Icon name="arrow-left" size={15} />
+        </Link>
         <h1 class="statement__heading">{accessibility.heading}</h1>
         <p class="statement__intro">{accessibility.intro}</p>
 
@@ -48,6 +52,36 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 <style>
   .statement {
     max-width: 68ch;
+  }
+
+  /* 44px tall for the touch target; the negative top margin keeps the heading
+     at the optical position it had before the link was added. */
+  .statement :global(.statement__back) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    margin-top: calc(var(--s-2) * -1);
+    margin-bottom: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .statement :global(.statement__back:hover) {
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .statement :global(.statement__back) svg {
+      transition: transform 0.2s ease;
+    }
+
+    .statement :global(.statement__back:hover) svg,
+    .statement :global(.statement__back:focus-visible) svg {
+      transform: translateX(-2px);
+    }
   }
 
   .statement__heading {

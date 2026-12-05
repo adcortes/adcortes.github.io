@@ -12,7 +12,7 @@ import SectionHeading from "./SectionHeading.astro";
         {profile.statement.lead} <span class="statement__accent">{profile.statement.accent}</span>
       </p>
       <div class="profile__text">
-        {profile.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {profile.paragraphs.map((paragraph) => <p set:html={paragraph} />)}
       </div>
     </div>
 
@@ -62,6 +62,15 @@ import SectionHeading from "./SectionHeading.astro";
     font-size: var(--fs-body);
     line-height: 1.7;
     color: var(--text-muted);
+  }
+
+  /* `:global` because the emphasis arrives through `set:html`, and Astro
+     scopes only the elements it compiles — a scoped selector never matches it.
+     Same treatment as the timeline's <strong>: the lift out of the muted
+     colour carries the emphasis, so the weight stays moderate. */
+  .profile__text :global(strong) {
+    color: var(--text);
+    font-weight: 600;
   }
 
   .glance {

@@ -43,6 +43,16 @@ export interface Link {
 }
 
 /**
+ * Copy carrying inline markup, rendered with `set:html` rather than escaped.
+ * Only `<strong>` and `<em>` belong here: a block element or a `style`
+ * attribute would break the component's layout or be dropped by the CSP.
+ *
+ * Safe only because every string so typed is authored in this directory. A
+ * value from anywhere else must not be given this type.
+ */
+export type RichText = string;
+
+/**
  * Two words, the second one accented. The design uses coloured type in exactly
  * two places — the name and the closing fragment of the Profile statement —
  * so this is two fields rather than a general rich-text model.
@@ -101,7 +111,7 @@ export interface GlanceItem {
 export interface Profile {
   label: string;
   statement: AccentedText;
-  paragraphs: string[];
+  paragraphs: RichText[];
   /** Accessible name of the "At a glance" card. */
   glanceLabel: string;
   /** The "At a glance" card: short facts drawn from the prose beside it. */
@@ -381,6 +391,8 @@ export interface AccessibilityBlock {
  */
 export interface AccessibilityPage extends PageMeta {
   heading: string;
+  /** Above the heading: the only way back from this page besides the wordmark. */
+  back: Link;
   intro: string;
   blocks: AccessibilityBlock[];
   feedback: {

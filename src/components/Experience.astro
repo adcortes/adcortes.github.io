@@ -28,13 +28,14 @@ const { current, timeline } = experience;
       <p class="company__intro reveal">{current.intro}</p>
 
       <ol class="roles" aria-label={experience.rolesLabel}>
-        {current.roles.map((role) => (
+        {current.roles.map((role, index) => (
           <li class="role reveal">
             <div class="role__head">
               <p class="role__dates">{role.period}</p>
               <h4 class="role__title">{role.title}</h4>
             </div>
-            <Bullets items={role.bullets} class="role__bullets" />
+            {/* The current role spans the grid, so its longer list takes two columns. */}
+            <Bullets items={role.bullets} columns={index === 0 ? 2 : 1} class="role__bullets" />
           </li>
         ))}
       </ol>
@@ -108,7 +109,7 @@ const { current, timeline } = experience;
   .roles {
     margin-top: var(--s-6);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -116,6 +117,12 @@ const { current, timeline } = experience;
     background: var(--card);
     border-radius: var(--radius-sm);
     padding: 20px 20px 22px;
+  }
+
+  /* Chronology drives the layout: the current role takes the full width above
+     the two earlier ones, which share the row below it. */
+  .role:first-child {
+    grid-column: 1 / -1;
   }
 
   .role__dates {

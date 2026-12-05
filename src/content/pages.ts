@@ -23,6 +23,7 @@ export const accessibility: AccessibilityPage = {
   description:
     "How this site was built for keyboard, screen-reader and magnified use, what has been tested, and what has not.",
   heading: "Accessibility",
+  back: { label: "Back to home", href: "/" },
   intro:
     "I build interfaces for a living and accessibility is part of that work, so it would be odd to skip it on my own site. Here is what is in place, what I have checked, and what I have not.",
   blocks: [
@@ -42,13 +43,13 @@ export const accessibility: AccessibilityPage = {
       heading: "What I have checked",
       paragraphs: [
         "An automated test suite checks: document structure, horizontal overflow at six viewport widths and two text sizes, and the colour contrast of each text pair in all four palette and mode combinations.",
-        "By hand, I have gone through the page with the keyboard only, read the heading order and landmarks, and confirmed it works with JavaScript switched off.",
+        "I have manually tested keyboard navigation, heading order and landmarks, screen reader navigation using VoiceOver on macOS, and functionality with JavaScript disabled.",
       ],
     },
     {
       heading: "What I have not checked",
       paragraphs: [
-        "I have not tested the site with screen readers across platforms, and nobody else has tested it for me. WCAG 2.2 AA is the target I built against, not a conformance claim I can make.",
+        "I have not tested the site across different screen readers, operating systems or with other users. WCAG 2.2 AA is the target I built against, not a conformance claim I can make.",
         "The CV downloads as a tagged PDF with its document language set, but I have not tested that document with assistive technology.",
       ],
     },
