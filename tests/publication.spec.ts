@@ -27,8 +27,8 @@ test("robots.txt points at the sitemap index and blocks nothing", async ({ reque
   expect(body).toContain("User-agent: *");
   expect(body).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
 
-  /* A Disallow would stop a crawler fetching the page, and therefore stop it
-     reading the noindex the home page still carries. */
+  /* A Disallow would stop a crawler fetching a page, and therefore stop it
+     reading the 404's noindex. */
   expect(body).not.toContain("Disallow");
 });
 
@@ -60,25 +60,20 @@ test("canonical and Open Graph URLs use the production domain", async ({ page })
   }
 });
 
-/*
- * One switch, every page. Written against `published` rather than against
- * `false`, so it keeps asserting the right thing after the flip instead of
- * failing as the first symptom of a successful launch.
- */
-test("every real page follows the publication switch", async ({ page }) => {
+test("the publication switch is on", () => {
+  expect(published, "the site is live; only an intended unpublish turns this off").toBe(true);
+});
+
+test("every real page is indexable", async ({ page }) => {
   for (const route of ["/", "/accessibility"]) {
     await page.goto(route);
-    const robots = page.locator('meta[name="robots"]');
-
-    if (published) await expect(robots).toHaveCount(0);
-    else await expect(robots, `${route} must not be indexable before launch`).toHaveAttribute(
-      "content",
-      /noindex/,
-    );
+    await expect(
+      page.locator('meta[name="robots"]'),
+      `${route} must not carry a robots meta`,
+    ).toHaveCount(0);
   }
 });
 
-/* An error response stays out of the index permanently. */
 test("the 404 is noindex whatever the publication switch says", async ({ page }) => {
   await page.goto("/404");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

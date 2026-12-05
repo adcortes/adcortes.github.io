@@ -3,8 +3,8 @@ import type { APIRoute } from "astro";
 /*
  * Generated rather than a file in public/, so the domain stays in one place.
  *
- * Nothing is disallowed, deliberately: pages are kept out of the index with
- * `noindex`, and a crawler has to be allowed to fetch a page to read it.
+ * Nothing is disallowed, deliberately: indexability is decided per page by
+ * `published`, and a crawler has to be allowed to fetch a page to read it.
  */
 export const GET: APIRoute = ({ site }) => {
   const body = [

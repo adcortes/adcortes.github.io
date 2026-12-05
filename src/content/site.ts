@@ -26,11 +26,10 @@ export const meta: SiteMeta = {
 };
 
 /*
- * The publication switch. BaseLayout turns it into each page's `noindex`, so
- * flipping it is the whole of going live. The 404 opts out of it and stays
- * unindexable either way.
+ * The publication switch. BaseLayout turns it into each page's `noindex`. The
+ * 404 opts out of it and stays unindexable either way.
  */
-export const published = false;
+export const published = true;
 
 /* The full stop is a separate field because it is the one coloured glyph in
    the wordmark, and the only part a component styles differently. */
