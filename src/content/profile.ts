@@ -50,8 +50,7 @@ export const masthead: Masthead = {
      describes what the photograph shows rather than repeating the name. */
   portraitAlt: "Adriana Cortes, smiling, outdoors",
   lead: "I work with product teams, designers and frontend developers to build fast, reliable and maintainable interfaces.",
-  intro:
-    "I enjoy turning ideas into well-crafted digital experiences with a focus on usability, accessibility and interface quality.",
+  intro: "With attention to detail in structure, behaviour, accessibility and visual consistency.",
   actions,
 };
 
@@ -71,7 +70,7 @@ export const profile: Profile = {
   },
   paragraphs: [
     "I started my career as a graphic designer in Rio de Janeiro, where I was introduced to <strong>usability and human-computer interaction</strong>. That curiosity led me into frontend development, where I found my place between design and technology.",
-    "Over the years, I've held different roles — designer, UX engineer, UI developer and tech lead — but I've always enjoyed staying hands-on. In my freelance and personal projects, I'm exploring <strong>AI-assisted development</strong> to build products end to end.",
+    "Over the years, I've held different roles — designer, UX engineer, UI developer and tech lead — but I've always enjoyed staying hands-on. With <b>AI-assisted development</b>, I'm exploring more of the process in my freelance and personal projects, <b>from design and frontend to backend development</b>.",
     "<b>Genuinely interested in how nature can inspire the way we design — from digital products to our surroundings and the communities we live in.</b>",
   ],
   glance: [

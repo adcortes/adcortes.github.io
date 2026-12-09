@@ -21,7 +21,7 @@ export const work: WorkSection = {
       context: "Professional work · Newshore / FLYR",
       title: "Airline booking & disruption products",
       summary:
-        "White-label airline booking platforms and operational tools covering flight search, reservations, check-in and disruption management.",
+        "Airline Internet Booking Engine (IBE) and operational tools supporting the passenger journey.",
       contributions: [
         "UX definition, wireframing and interface design for passenger and operational workflows.",
         "Design and development of reusable Angular components and multi-brand design systems.",
@@ -32,10 +32,16 @@ export const work: WorkSection = {
         "Collaboration with product, design and engineering teams to define and implement new features.",
       ],
       stack: ["Angular", "TypeScript", "SCSS", "Angular Material", "Storybook", "Umbraco", "Figma"],
-      practices: ["Design Systems", "Web Accessibility", "Developer Experience", "AI-assisted Development"],
+      practices: [
+        "Design Systems",
+        "Web Accessibility",
+        "Developer Experience",
+        "AI-assisted Development",
+      ],
       artwork: {
         id: "airline",
-        label: "Illustration: a boarding pass from Barcelona to Amsterdam, with its outline behind it",
+        label:
+          "Illustration: a boarding pass from Barcelona to Amsterdam, with its outline behind it",
         route: { from: "BCN", to: "AMS" },
         price: "€148",
       },
@@ -72,7 +78,8 @@ export const work: WorkSection = {
       practices: ["Product Design", "UX Engineering", "Accessibility", "AI-assisted Development"],
       artwork: {
         id: "kosmos",
-        label: "Illustration: a weekly appointment schedule with one day and one appointment selected",
+        label:
+          "Illustration: a weekly appointment schedule with one day and one appointment selected",
         days: ["M", "T", "W", "T", "F"],
         times: ["09:30", "10:15", "11:00"],
       },
@@ -87,7 +94,7 @@ export const work: WorkSection = {
         { label: "GitHub", context: "Email Foundry repository", external: true, provisional: true },
       ],
       summary:
-        "A reusable development framework for building responsive, accessible and multi-brand HTML emails, informed by my professional experience with email development.",
+        "A reusable development framework for building responsive, accessible and multi-brand HTML emails.",
       contributions: [
         "Modular email architecture with reusable components and configurable design tokens.",
         "Separation of content, presentation and brand configuration.",
@@ -96,11 +103,17 @@ export const work: WorkSection = {
         "AI-assisted development supported by structured documentation and shared engineering guidelines.",
       ],
       stack: ["MJML", "TypeScript", "Zod", "Vitest", "Playwright"],
-      practices: ["Component Architecture", "Design Systems", "Email Accessibility", "Developer Experience"],
+      practices: [
+        "Component Architecture",
+        "Design Systems",
+        "Email Accessibility",
+        "Developer Experience",
+      ],
       note: "The first reference implementation focuses on airline transactional emails, with an architecture designed to support other industries and use cases.",
       artwork: {
         id: "email-foundry",
-        label: "Illustration: an email layout built from modules, with one module lifted out of its slot",
+        label:
+          "Illustration: an email layout built from modules, with one module lifted out of its slot",
       },
     },
   ],
