@@ -1,12 +1,16 @@
 import { email } from "./profile";
-import type { AccessibilityPage, NotFoundPage } from "./types";
+import type { NotFoundPage, StatementPage } from "./types";
 
 /*
- * Copy for the two pages outside the single-page document.
+ * Copy for the pages outside the single-page document.
  *
- * The statement claims conformance with nothing: WCAG 2.2 AA is named as the
- * target, and the gaps are named too. Anything added here has to be true of
- * the shipped site.
+ * The accessibility statement claims conformance with nothing: WCAG 2.2 AA is
+ * named as the target, and the gaps are named too. Anything added here has to
+ * be true of the shipped site.
+ *
+ * The privacy statement carries the same burden, against two sources: what
+ * Cloudflare documents its beacon recording, and what src/scripts/appearance.js
+ * actually writes to localStorage. A change to either is a change here.
  */
 
 export const notFound: NotFoundPage = {
@@ -18,7 +22,7 @@ export const notFound: NotFoundPage = {
   home: { label: "Back to the home page", href: "/" },
 };
 
-export const accessibility: AccessibilityPage = {
+export const accessibility: StatementPage = {
   title: "Accessibility — Adriana Cortes",
   description:
     "How this site was built for keyboard, screen-reader and magnified use, what has been tested, and what has not.",
@@ -61,4 +65,51 @@ export const accessibility: AccessibilityPage = {
     tail: ". I read every message and I would rather know.",
   },
   reviewed: "Last reviewed December 2026",
+};
+
+export const privacy: StatementPage = {
+  title: "Privacy — Adriana Cortes",
+  description:
+    "The analytics this site uses, the preferences your browser keeps, and the third parties involved.",
+  heading: "Privacy",
+  back: { label: "Back to home", href: "/" },
+  intro: "This website does not use advertising, user accounts or contact forms.",
+  blocks: [
+    {
+      heading: "Website analytics",
+      /* Split around the link so it renders through Link.astro and gets the ↗
+         and the hidden "(opens in a new tab)" like every other external link. */
+      linked: {
+        lead: "I use",
+        link: {
+          label: "Cloudflare Web Analytics",
+          href: "https://www.cloudflare.com/web-analytics/",
+          external: true,
+        },
+        tail: " to understand website traffic and performance.",
+      },
+      paragraphs: [
+        "Analytics include page views, referring websites, countries, device types, browsers and performance metrics.",
+        "Cloudflare Web Analytics does not use tracking cookies or browser fingerprinting to identify visitors.",
+      ],
+    },
+    {
+      heading: "Appearance preferences",
+      paragraphs: [
+        "Your colour palette, light or dark mode, and text size preferences are saved locally in your browser.",
+        "These preferences are not sent to any server and can be removed by clearing your browser's site data.",
+      ],
+    },
+    {
+      heading: "Third-party services",
+      paragraphs: ["Cloudflare provides website analytics, and GitHub Pages hosts this website."],
+    },
+  ],
+  feedback: {
+    heading: "Contact",
+    lead: "For privacy-related questions, email",
+    link: { ...email, label: "hello@adcortes.com" },
+    tail: ".",
+  },
+  reviewed: "Last reviewed: December 2026",
 };

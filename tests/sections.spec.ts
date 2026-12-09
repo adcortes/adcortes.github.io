@@ -153,24 +153,28 @@ test("the footer links the accessibility statement, credits and profile links", 
   }
 });
 
-test("every external link opens in a new tab and says so, twice", async ({ page }) => {
-  await page.goto("/");
+/* /privacy too: its Cloudflare link is the only external link the site makes
+   inside running prose, where the ↗ has to sit mid-sentence. */
+for (const route of ["/", "/privacy"]) {
+  test(`every external link opens in a new tab and says so, twice · ${route}`, async ({ page }) => {
+    await page.goto(route);
 
-  const external = page.locator('a[target="_blank"]');
-  const count = await external.count();
-  expect(count).toBeGreaterThan(0);
+    const external = page.locator('a[target="_blank"]');
+    const count = await external.count();
+    expect(count).toBeGreaterThan(0);
 
-  for (let index = 0; index < count; index += 1) {
-    const link = external.nth(index);
-    await expect(link).toHaveAttribute("rel", /noopener/);
-    /* To assistive technology, through the accessible name. */
-    await expect(link).toContainText("(opens in a new tab)");
-    /* And on screen, with the ↗. Link.astro draws it as `.external-mark`
-       everywhere except the contact rows, which draw one of their own at the
-       right of every row — see the note in Link.astro. */
-    await expect(link.locator(".external-mark, .contact__arrow")).toHaveCount(1);
-  }
-});
+    for (let index = 0; index < count; index += 1) {
+      const link = external.nth(index);
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      /* To assistive technology, through the accessible name. */
+      await expect(link).toContainText("(opens in a new tab)");
+      /* And on screen, with the ↗. Link.astro draws it as `.external-mark`
+         everywhere except the contact rows, which draw one of their own at the
+         right of every row — see the note in Link.astro. */
+      await expect(link.locator(".external-mark, .contact__arrow")).toHaveCount(1);
+    }
+  });
+}
 
 test("the ↗ marks nothing that stays in this tab", async ({ page }) => {
   await page.goto("/");

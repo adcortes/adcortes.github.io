@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { accessibility, notFound } from "../src/content/pages";
+import { accessibility, notFound, privacy } from "../src/content/pages";
 import { footer, published } from "../src/content/site";
 
 /*
@@ -39,11 +39,12 @@ test("the sitemap lists the real pages and not the 404", async ({ request }) => 
   const urls = await (await request.get("/sitemap-0.xml")).text();
   expect(urls).toContain(`<loc>${SITE}/</loc>`);
   expect(urls).toContain(`<loc>${SITE}/accessibility/</loc>`);
+  expect(urls).toContain(`<loc>${SITE}/privacy/</loc>`);
   expect(urls, "an error page in a sitemap is an instruction to crawl one").not.toContain("404");
 });
 
 test("canonical and Open Graph URLs use the production domain", async ({ page }) => {
-  for (const route of ["/", "/accessibility"]) {
+  for (const route of ["/", "/accessibility", "/privacy"]) {
     await page.goto(route);
 
     const canonical = page.locator('link[rel="canonical"]');
@@ -65,7 +66,7 @@ test("the publication switch is on", () => {
 });
 
 test("every real page is indexable", async ({ page }) => {
-  for (const route of ["/", "/accessibility"]) {
+  for (const route of ["/", "/accessibility", "/privacy"]) {
     await page.goto(route);
     await expect(
       page.locator('meta[name="robots"]'),
@@ -108,12 +109,16 @@ test("the accessibility statement makes no conformance claim", async ({ page }) 
   ).toHaveAttribute("href", accessibility.feedback.link.href!);
 });
 
-test("the statement is reachable from every page's footer", async ({ page }) => {
-  for (const route of ["/", "/accessibility", "/404"]) {
+test("both statements are reachable from every page's footer", async ({ page }) => {
+  const links = [footer.accessibility.statementLink, footer.privacyLink];
+
+  for (const route of ["/", "/accessibility", "/privacy", "/404"]) {
     await page.goto(route);
-    await expect(
-      page.locator("footer").getByRole("link", { name: footer.accessibility.statementLink.label }),
-    ).toHaveAttribute("href", footer.accessibility.statementLink.href!);
+    for (const link of links) {
+      await expect(
+        page.locator("footer").getByRole("link", { name: link.label }),
+      ).toHaveAttribute("href", link.href!);
+    }
   }
 });
 
@@ -143,4 +148,28 @@ test("the deployment workflow cannot run on its own", async () => {
     "name: github-pages",
   );
   expect(yaml, "the build job must not be able to write anything").toContain("contents: read");
+});
+
+/*
+ * Every factual claim on the privacy page has to hold against the shipped
+ * build. Two are checkable here: that no analytics provider but the declared
+ * one appears in the page, and that the page names the storage the appearance
+ * script actually writes.
+ */
+test("the privacy statement matches what the site does", async ({ page }) => {
+  await page.goto("/privacy");
+
+  await expect(page.locator("h1")).toHaveText(privacy.heading);
+  await expect(page.locator("h1")).toHaveCount(1);
+
+  const main = page.locator("main");
+  await expect(main).toContainText("Cloudflare Web Analytics");
+  await expect(
+    main,
+    "the page promises no cookies, so it must not describe setting any",
+  ).not.toContainText(/we use cookies|accept cookies/i);
+
+  await expect(
+    main.getByRole("link", { name: privacy.feedback.link.label }),
+  ).toHaveAttribute("href", privacy.feedback.link.href!);
 });

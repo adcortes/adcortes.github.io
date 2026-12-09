@@ -281,6 +281,8 @@ export interface AccessibilityNote {
 
 export interface FooterContent {
   accessibility: AccessibilityNote;
+  /** The privacy statement, beside the accessibility one. */
+  privacyLink: Link;
   copyright: string;
   /** "Designed & built by" — the credit, then the link that completes it. */
   byline: string;
@@ -303,6 +305,15 @@ export interface SiteMeta {
   siteName: string;
   /** Alternative text for the Open Graph card in public/og-card.png. */
   shareImageAlt: string;
+}
+
+/**
+ * Cloudflare Web Analytics. `beaconToken` is the value from the dashboard's JS
+ * snippet: it identifies the site, not the visitor, and is public by design —
+ * it ships in every page it measures.
+ */
+export interface Analytics {
+  beaconToken: string;
 }
 
 /** One choice in the palette selector. `id` is the value stored and applied. */
@@ -360,8 +371,8 @@ export interface AppearanceLabels {
 }
 
 /*
- * The two standalone pages. Both carry their own document title and
- * description, because BaseLayout's defaults describe the home page.
+ * The standalone pages. Each carries its own document title and description,
+ * because BaseLayout's defaults describe the home page.
  */
 
 export interface PageMeta {
@@ -377,24 +388,40 @@ export interface NotFoundPage extends PageMeta {
   home: Link;
 }
 
-/** One block of the accessibility statement: a heading, then prose or a list. */
-export interface AccessibilityBlock {
+/**
+ * A paragraph carrying one inline link. Split into the copy either side of it
+ * rather than held as markup, so the link renders through Link.astro and keeps
+ * the external-tab treatment every other link on the site gets.
+ */
+export interface LinkedParagraph {
+  lead: string;
+  link: Link;
+  tail: string;
+}
+
+/** One block of a statement page: a heading, then prose or a list. */
+export interface StatementBlock {
   heading: string;
+  /** Rendered first, above `paragraphs`. */
+  linked?: LinkedParagraph;
   paragraphs?: string[];
   items?: string[];
 }
 
 /**
- * The accessibility statement. It says what was built and what was checked,
- * and claims conformance with nothing: `reviewed` is the date of the last
- * pass, not a certification date.
+ * A statement page: the accessibility statement and the privacy statement.
+ * Both read as the same document — intro, blocks, a way to get in touch, and
+ * the date it was last gone through — so both render through Statement.astro.
+ * Neither claims anything that is not checkable against the shipped site.
+ *
+ * `reviewed` is the date of the last pass, not a certification date.
  */
-export interface AccessibilityPage extends PageMeta {
+export interface StatementPage extends PageMeta {
   heading: string;
   /** Above the heading: the only way back from this page besides the wordmark. */
   back: Link;
   intro: string;
-  blocks: AccessibilityBlock[];
+  blocks: StatementBlock[];
   feedback: {
     heading: string;
     lead: string;
@@ -403,3 +430,4 @@ export interface AccessibilityPage extends PageMeta {
   };
   reviewed: string;
 }
+

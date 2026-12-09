@@ -1,5 +1,6 @@
 import { email, github, linkedin } from "./profile";
 import type {
+  Analytics,
   AppearanceDefaults,
   AppearanceLabels,
   FooterContent,
@@ -30,6 +31,18 @@ export const meta: SiteMeta = {
  * 404 opts out of it and stays unindexable either way.
  */
 export const published = true;
+
+/*
+ * Cloudflare Web Analytics, from the dashboard's JS snippet. Not a secret: it
+ * is readable in the HTML of every page it measures, so it is configuration
+ * rather than an environment variable the Pages workflow would have to carry.
+ *
+ * BaseLayout renders the beacon only in the deploying build, so neither local
+ * browsing nor the test suite is counted. See src/layouts/BaseLayout.astro.
+ */
+export const analytics: Analytics = {
+  beaconToken: "346f92e70e5940fdb8364c403af190db",
+};
 
 /* The full stop is a separate field because it is the one coloured glyph in
    the wordmark, and the only part a component styles differently. */
@@ -134,6 +147,7 @@ export const footer: FooterContent = {
   copyright: "© 2026 Adriana Cortes",
   byline: "Designed & built by adcortes",
   bylineLink: repository,
+  privacyLink: { label: "Privacy", href: "/privacy" },
   accessibility: {
     statementLink: { label: "Accessibility statement", href: "/accessibility" },
     barrier: {

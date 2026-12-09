@@ -99,16 +99,17 @@ test("the root element resolves to the configured appearance with nothing stored
   const root = await page.evaluate(() => ({
     palette: document.documentElement.dataset.palette,
     mode: document.documentElement.dataset.mode,
-    /* An external script would mean a second copy of the logic, or a request
-       standing before first paint. All three head scripts are injected
-       inline: appearance, menu and scroll. */
-    external: [...document.querySelectorAll("script[src]")].length,
+    /* An external script in the head would mean a second copy of the logic, or
+       a request standing before first paint. All three head scripts are
+       injected inline: appearance, menu and scroll. The analytics beacon is
+       external, which is exactly why it sits in the body instead. */
+    externalInHead: document.head.querySelectorAll("script[src]").length,
     inline: document.querySelectorAll("script:not([src])").length,
   }));
 
   expect(root.palette).toBe(appearanceDefaults.palette);
   expect(root.mode).toBe(appearanceDefaults.mode);
-  expect(root.external).toBe(0);
+  expect(root.externalInHead).toBe(0);
   expect(root.inline).toBe(3);
   expect((await request.get("/scripts/appearance.js")).status()).toBe(404);
 });
