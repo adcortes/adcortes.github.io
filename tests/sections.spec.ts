@@ -154,8 +154,9 @@ test("the footer links the accessibility statement, credits and profile links", 
 });
 
 /* /privacy too: its Cloudflare link is the only external link the site makes
-   inside running prose, where the ↗ has to sit mid-sentence. */
-for (const route of ["/", "/privacy"]) {
+   inside running prose, where the ↗ has to sit mid-sentence. /email-foundry
+   because the showcase draws one of its own, outside Link.astro. */
+for (const route of ["/", "/privacy", "/email-foundry"]) {
   test(`every external link opens in a new tab and says so, twice · ${route}`, async ({ page }) => {
     await page.goto(route);
 

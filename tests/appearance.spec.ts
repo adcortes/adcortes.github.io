@@ -871,11 +871,11 @@ test("the configured text size is one the control can step to", async ({ page })
  * Appearance is site-wide: the same three controls on every page, one instance
  * of each — a second copy would be a second tab stop for one preference.
  *
- * Every width, because below 640px the pill collapses into the home page's
- * menu panel and the standalone pages have no menu to open.
+ * Every width, because below 640px the pill collapses into the menu panel on
+ * the pages that have one, and the statement pages have no menu to open.
  */
 
-const ROUTES = ["/", "/404", "/accessibility", "/privacy"] as const;
+const ROUTES = ["/", "/404", "/accessibility", "/privacy", "/email-foundry"] as const;
 
 const VIEWPORTS = [
   { label: "mobile", width: 390, height: 800 },
@@ -901,9 +901,10 @@ for (const route of ROUTES) {
       await expect(mode).toBeVisible();
       await expect(palette).toBeVisible();
 
-      /* On the home page below 640px the pill is behind the menu button; that
-         button is the home page's and does not exist elsewhere. */
-      const behindMenu = route === "/" && viewport.width < 640;
+      /* Below 640px the pill is behind the menu button on the two pages that
+         carry the home header. The rest have no menu, so theirs stays on
+         screen. */
+      const behindMenu = (route === "/" || route === "/email-foundry") && viewport.width < 640;
       if (behindMenu) {
         await expect(sizer).toBeHidden();
         await page.locator("[data-menu-toggle]").click();
@@ -939,7 +940,7 @@ test("the back-to-top is the home page's alone", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-back-to-top]")).toHaveCount(1);
 
-  for (const route of ["/404", "/accessibility", "/privacy"]) {
+  for (const route of ["/404", "/accessibility", "/privacy", "/email-foundry"]) {
     await page.goto(route);
     await expect(page.locator("[data-back-to-top]")).toHaveCount(0);
     await expect(page.locator('a[href="#top"]')).toHaveCount(0);

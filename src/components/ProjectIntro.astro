@@ -1,0 +1,118 @@
+---
+/*
+ * The intro and nothing else: a project page composes its own body sections.
+ * A shared ProjectLayout can come when a second page shows what they share.
+ */
+import type { ProjectIntroContent } from "../content/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+  intro: ProjectIntroContent;
+  /** The H1's id, for the landmark's `aria-labelledby`. */
+  id: string;
+}
+
+const { intro, id } = Astro.props;
+---
+
+<div class="project-intro">
+  <div class="container grid-12">
+    <a class="project-intro__back" href={intro.back.href}>
+      <Icon name="arrow-left" size={15} />
+      {intro.back.label}
+    </a>
+
+    <div class="project-intro__title-block">
+      <p class="project-intro__context">{intro.context}</p>
+      <h1 class="project-intro__title" id={id}>{intro.title}</h1>
+    </div>
+
+    <p class="project-intro__lead">{intro.lead}</p>
+  </div>
+</div>
+
+<style>
+  .project-intro {
+    padding-block: var(--s-10) 0;
+  }
+
+  /* Its own row, so the two columns below stay bottom aligned to each other
+     rather than to the link. */
+  .project-intro__back {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    justify-self: start;
+    gap: 10px;
+    min-height: 44px;
+    margin-bottom: var(--s-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .project-intro__back:hover {
+    color: var(--text);
+  }
+
+  .project-intro__title-block {
+    grid-column: 1 / span 6;
+  }
+
+  .project-intro__lead {
+    grid-column: 7 / span 6;
+    align-self: end;
+    padding-bottom: var(--s-2);
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+
+  .project-intro__context {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+
+  .project-intro__title {
+    margin-top: var(--s-2);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-display);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 1023px) {
+    .project-intro {
+      padding-block: var(--s-8) 0;
+    }
+
+    .project-intro__title-block,
+    .project-intro__lead {
+      grid-column: 1 / -1;
+    }
+
+    .project-intro__lead {
+      margin-top: var(--s-5);
+      padding-bottom: 0;
+    }
+  }
+
+  /* The context label is dropped so the content below arrives sooner; the
+     card the visitor came from already stated it. */
+  @media (max-width: 639px) {
+    .project-intro {
+      padding-block: var(--s-6) 0;
+    }
+
+    .project-intro__context {
+      display: none;
+    }
+
+    .project-intro__lead {
+      margin-top: var(--s-4);
+    }
+  }
+</style>
