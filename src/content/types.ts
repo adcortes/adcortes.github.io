@@ -472,6 +472,8 @@ export interface EmailIndustry {
 /** `{…}` templates are filled where they are rendered, so a second language
     can reorder them. */
 export interface EmailShowcaseLabels {
+  /** Names the section when the selector presents the example names instead. */
+  examplesHeading: string;
   exampleLegend: string;
   versionLegend: string;
   widthLegend: string;
@@ -508,7 +510,6 @@ export interface ExplanationCard {
 export interface EmailFoundryPage extends PageMeta {
   intro: ProjectIntroContent;
   showcase: {
-    heading: string;
     labels: EmailShowcaseLabels;
     defaults: EmailShowcaseDefaults;
     industries: EmailIndustry[];

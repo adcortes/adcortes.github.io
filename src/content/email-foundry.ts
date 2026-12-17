@@ -21,9 +21,8 @@ export const emailFoundry: EmailFoundryPage = {
   },
 
   showcase: {
-    heading: "Showcase",
-
     labels: {
+      examplesHeading: "Email examples",
       exampleLegend: "Example",
       versionLegend: "Version",
       widthLegend: "Preview width",

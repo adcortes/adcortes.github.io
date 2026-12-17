@@ -76,6 +76,44 @@ test("the home header is here, pointing back at the home page's sections", async
   await expect(page.locator('a[href="#top"]')).toHaveCount(0);
 });
 
+/* No numbered SectionHeading here: each section is named by the content it
+   already shows, and the number would be a third thing to read. */
+test("the sections are named by plain h2s, with no numbers", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await ready(page);
+
+  const outline = await page.evaluate(() =>
+    [...document.querySelectorAll("h1,h2,h3")].map((heading) => ({
+      level: Number(heading.tagName[1]),
+      text: heading.textContent!.trim(),
+    })),
+  );
+
+  expect(outline.map((entry) => `${entry.level} ${entry.text}`)).toEqual([
+    "1 Email Foundry",
+    `2 ${example.title}`,
+    `2 ${emailFoundry.explanation.heading}`,
+    ...emailFoundry.explanation.cards.map((card) => `3 ${card.title}`),
+  ]);
+
+  await expect(page.locator(".section-heading")).toHaveCount(0);
+
+  for (const [index, id] of ["showcase-title", "explain-title"].entries()) {
+    await expect(page.locator("main section").nth(index)).toHaveAttribute("aria-labelledby", id);
+    await expect(page.locator(`#${id}`)).toHaveRole("heading");
+  }
+});
+
+/* The number is gone, so the title starts where the grid does. */
+test("the explanation heading is flush with the content grid", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await ready(page);
+
+  const heading = (await page.locator(".explain__heading").boundingBox())!;
+  const card = (await page.locator(".explain__card").first().boundingBox())!;
+  expect(heading.x).toBeCloseTo(card.x, 0);
+});
+
 test("the rail names the versions and nothing else", async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   await ready(page);
@@ -84,6 +122,7 @@ test("the rail names the versions and nothing else", async ({ page }) => {
   await expect(group.getByRole("radio")).toHaveCount(versions.length);
   await expect(group.locator(".ef-opt__body")).toHaveText(versions.map((entry) => entry.name));
 
+  await expect(page.locator("h2").first()).toHaveText(example.title);
   await expect(page.locator(".ef-about__desc")).toHaveText(example.description);
   await expect(page.locator(".ef-about__note")).toHaveText(example.note!);
 });

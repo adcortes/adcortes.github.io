@@ -5,12 +5,14 @@ import Icon from "../Icon.astro";
 import { resolveRenders } from "./renders";
 
 interface Props {
+  /** The section's `aria-labelledby` target. */
+  headingId: string;
   industries: EmailIndustry[];
   labels: EmailShowcaseLabels;
   defaults: EmailShowcaseDefaults;
 }
 
-const { industries, labels, defaults } = Astro.props;
+const { headingId, industries, labels, defaults } = Astro.props;
 
 const industry = industries[0]!;
 const examples = industry.examples.filter((example) => !example.draft);
@@ -59,11 +61,18 @@ const modeOptions = [
   <div class="ef-rail">
     <p class="label ef-industry">{industry.label}</p>
 
-    {/* With a selector, the chosen option already names the example — so this
-        heading is the no-scripting fallback and the stylesheet drops it. */}
-    <h3 class:list={["ef-example-title", hasExampleChoice && "ef-example-title--replaced"]}>
-      {defaultExample.title}
-    </h3>
+    {/* The selector presents the example names, so the heading does not
+        repeat them — it names the section instead. */}
+    {hasExampleChoice ? (
+      <Fragment>
+        <h2 class="sr-only" id={headingId}>{labels.examplesHeading}</h2>
+        {/* Without scripting the selector is absent, so the active example
+            still needs naming on screen. */}
+        <p class="ef-example-title ef-example-title--fallback">{defaultExample.title}</p>
+      </Fragment>
+    ) : (
+      <h2 class="ef-example-title" id={headingId}>{defaultExample.title}</h2>
+    )}
 
     {hasExampleChoice && (
       <Fragment>
@@ -284,7 +293,7 @@ const modeOptions = [
     letter-spacing: -0.02em;
   }
 
-  .ef[data-ef-ready] .ef-example-title--replaced {
+  .ef[data-ef-ready] .ef-example-title--fallback {
     display: none;
   }
 

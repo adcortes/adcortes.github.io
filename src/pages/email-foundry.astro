@@ -3,7 +3,6 @@ import FloatingControls from "../components/FloatingControls.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import ProjectIntro from "../components/ProjectIntro.astro";
-import SectionHeading from "../components/SectionHeading.astro";
 import Showcase from "../components/email-foundry/Showcase.astro";
 import { emailFoundry } from "../content/email-foundry";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -17,11 +16,10 @@ const { intro, showcase, explanation } = emailFoundry;
   <main id="content">
     <ProjectIntro intro={intro} id="project-title" />
 
-    <section class="section showcase" aria-labelledby="showcase-title">
+    <section class="section" aria-labelledby="showcase-title">
       <div class="container">
-        <SectionHeading number="01" title={showcase.heading} id="showcase-title" />
-
         <Showcase
+          headingId="showcase-title"
           industries={showcase.industries}
           labels={showcase.labels}
           defaults={showcase.defaults}
@@ -33,7 +31,7 @@ const { intro, showcase, explanation } = emailFoundry;
         needs. */}
     <section class="section explain" data-surface="experience" aria-labelledby="explain-title">
       <div class="container grid-12">
-        <SectionHeading number="02" title={explanation.heading} id="explain-title" />
+        <h2 class="explain__heading" id="explain-title">{explanation.heading}</h2>
         <p class="explain__lead">{explanation.lead}</p>
 
         <ul class="explain__cards">
@@ -54,23 +52,23 @@ const { intro, showcase, explanation } = emailFoundry;
 </BaseLayout>
 
 <style>
-  /* `:global` because the heading is SectionHeading's element: a scoped
-     selector carries this page's id and would not match it. */
-  .showcase :global(.section-heading) {
-    margin-bottom: var(--s-8);
-  }
-
   .explain {
     row-gap: var(--s-8);
   }
 
-  .explain :global(.section-heading) {
-    grid-column: 1 / span 5;
-    align-items: start;
+  /* Not SectionHeading: this page's sections carry no number, so the title is
+     flush with the grid. */
+  .explain__heading {
+    grid-column: 1 / span 6;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h2);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
 
   .explain__lead {
-    grid-column: 6 / span 7;
+    grid-column: 7 / span 6;
     font-size: var(--fs-lead);
     line-height: 1.6;
   }
@@ -104,7 +102,7 @@ const { intro, showcase, explanation } = emailFoundry;
   }
 
   @media (max-width: 1023px) {
-    .explain :global(.section-heading),
+    .explain__heading,
     .explain__lead,
     .explain__cards {
       grid-column: 1 / -1;
@@ -122,20 +120,6 @@ const { intro, showcase, explanation } = emailFoundry;
   }
 
   @media (max-width: 639px) {
-    .showcase :global(.section-heading) {
-      /* "Airlines" is the label here. Hidden, not removed: the landmark keeps
-         its name and the heading order is unbroken. */
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-
     .explain__card {
       padding: var(--s-6) var(--s-5) var(--s-6);
     }
