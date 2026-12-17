@@ -40,11 +40,12 @@ test("the sitemap lists the real pages and not the 404", async ({ request }) => 
   expect(urls).toContain(`<loc>${SITE}/</loc>`);
   expect(urls).toContain(`<loc>${SITE}/accessibility/</loc>`);
   expect(urls).toContain(`<loc>${SITE}/privacy/</loc>`);
+  expect(urls).toContain(`<loc>${SITE}/email-foundry/</loc>`);
   expect(urls, "an error page in a sitemap is an instruction to crawl one").not.toContain("404");
 });
 
 test("canonical and Open Graph URLs use the production domain", async ({ page }) => {
-  for (const route of ["/", "/accessibility", "/privacy"]) {
+  for (const route of ["/", "/accessibility", "/privacy", "/email-foundry"]) {
     await page.goto(route);
 
     const canonical = page.locator('link[rel="canonical"]');
@@ -66,7 +67,7 @@ test("the publication switch is on", () => {
 });
 
 test("every real page is indexable", async ({ page }) => {
-  for (const route of ["/", "/accessibility", "/privacy"]) {
+  for (const route of ["/", "/accessibility", "/privacy", "/email-foundry"]) {
     await page.goto(route);
     await expect(
       page.locator('meta[name="robots"]'),
@@ -112,7 +113,7 @@ test("the accessibility statement makes no conformance claim", async ({ page }) 
 test("both statements are reachable from every page's footer", async ({ page }) => {
   const links = [footer.accessibility.statementLink, footer.privacyLink];
 
-  for (const route of ["/", "/accessibility", "/privacy", "/404"]) {
+  for (const route of ["/", "/accessibility", "/privacy", "/email-foundry", "/404"]) {
     await page.goto(route);
     for (const link of links) {
       await expect(

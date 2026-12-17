@@ -1,14 +1,15 @@
 # Icons
 
-Fourteen inline SVGs, all rendered through `src/components/Icon.astro`, which
+Sixteen inline SVGs, all rendered through `src/components/Icon.astro`, which
 sets `aria-hidden="true" focusable="false"` on every one of them. They are
 inlined rather than linked so they inherit `currentColor` and recolour with the
 palette.
 
 ## Drawn for this site
 
-`arrow-left`, `arrow-up`, `arrow-up-right`, `check`, `close`, `download`,
-`email`, `menu`, `palette`, `text-larger`, `text-smaller`, `theme`.
+`arrow-left`, `arrow-up`, `arrow-up-right`, `check`, `close`, `desktop`,
+`download`, `email`, `menu`, `mobile`, `palette`, `text-larger`,
+`text-smaller`, `theme`.
 
 Original work, no third-party rights, same licence as the rest of this
 repository.

@@ -431,3 +431,91 @@ export interface StatementPage extends PageMeta {
   reviewed: string;
 }
 
+
+/** The opening block of a project page. */
+export interface ProjectIntroContent {
+  back: Link;
+  context: string;
+  title: string;
+  lead: string;
+}
+
+export interface EmailVersion {
+  id: string;
+  name: string;
+  /**
+   * Standalone render per email colour mode, as a site-root path under
+   * public/. The portfolio build never reads the Email Foundry repository; a
+   * file that is not committed yet renders as the placeholder instead.
+   */
+  sources: { light: string; dark: string };
+}
+
+export interface EmailExample {
+  id: string;
+  title: string;
+  description: string;
+  /** Qualifies this example alone, so it travels with it rather than with the page. */
+  note?: string;
+  /** Kept out of the visitor-facing choices until its copy and renders land. */
+  draft?: boolean;
+  /** The first entry is the default selection. */
+  versions: EmailVersion[];
+}
+
+export interface EmailIndustry {
+  id: string;
+  label: string;
+  examples: EmailExample[];
+}
+
+/** `{…}` templates are filled where they are rendered, so a second language
+    can reorder them. */
+export interface EmailShowcaseLabels {
+  exampleLegend: string;
+  versionLegend: string;
+  widthLegend: string;
+  widthDesktop: string;
+  widthMobile: string;
+  modeLegend: string;
+  modeLight: string;
+  modeDark: string;
+  previewLabel: string;
+  previewLink: string;
+  /** Template · "of {version}". */
+  previewLinkContext: string;
+  /** Template · names the iframe for assistive technology. */
+  frameTitle: string;
+  placeholder: string;
+  /**
+   * Template · the one live announcement. Switching example also changes the
+   * version, which no native control announces.
+   */
+  exampleStatus: string;
+}
+
+/** The version default is not here: it is each example's first entry. */
+export interface EmailShowcaseDefaults {
+  width: "desktop" | "mobile";
+  mode: "light" | "dark";
+}
+
+export interface ExplanationCard {
+  title: string;
+  text: string;
+}
+
+export interface EmailFoundryPage extends PageMeta {
+  intro: ProjectIntroContent;
+  showcase: {
+    heading: string;
+    labels: EmailShowcaseLabels;
+    defaults: EmailShowcaseDefaults;
+    industries: EmailIndustry[];
+  };
+  explanation: {
+    heading: string;
+    lead: string;
+    cards: ExplanationCard[];
+  };
+}

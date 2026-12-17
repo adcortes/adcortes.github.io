@@ -8,9 +8,11 @@ import type { WorkSection } from "./types";
  * Project links exist only where a public destination has been confirmed. The
  * airline work is client work: no public deployment or repository is assumed.
  *
- * Kosmos's and Email Foundry's links stay `provisional` with no `href` until
- * their destinations are confirmed: Work.astro renders only links that have
- * one, so they are absent rather than dead.
+ * Kosmos's links stay `provisional` with no `href` until their destinations
+ * are confirmed, as does Email Foundry's repository: Work.astro renders only
+ * links that have one, so they are absent rather than dead. Email Foundry has
+ * "Project page" instead of "Live project" — a framework has no live site, and
+ * one placeholder for that destination is enough.
  */
 export const work: WorkSection = {
   label: "Selected Work",
@@ -90,7 +92,7 @@ export const work: WorkSection = {
       status: "In development",
       title: "Email Foundry",
       links: [
-        { label: "Live project", context: "Email Foundry", external: true, provisional: true },
+        { label: "Project page", context: "Email Foundry", href: "/email-foundry" },
         { label: "GitHub", context: "Email Foundry repository", external: true, provisional: true },
       ],
       summary:

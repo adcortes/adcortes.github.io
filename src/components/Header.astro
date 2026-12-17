@@ -3,6 +3,19 @@ import { nav, ui, wordmark } from "../content/site";
 import AppearanceControls from "./AppearanceControls.astro";
 import Icon from "./Icon.astro";
 
+interface Props {
+  /**
+   * Set on a page outside the single-page document, where the nav's fragments
+   * match no element: they become full URLs to the home page, and the wordmark
+   * goes to `/` rather than to a `#top` that is not there.
+   */
+  awayFromHome?: boolean;
+}
+
+const { awayFromHome = false } = Astro.props;
+
+const navHref = (href: string) => (awayFromHome ? `/${href}` : href);
+
 /*
  * Keep one nav to avoid duplicate tab stops across breakpoints.
  *
@@ -25,7 +38,11 @@ import Icon from "./Icon.astro";
       container; the hairline below still stops at the gutter. */}
   <div class="site-header__inner container">
     <div class="site-header__bar" data-header-bar>
-      <a class="wordmark" href="#top" aria-label={wordmark.label}>
+      <a
+        class="wordmark"
+        href={awayFromHome ? "/" : "#top"}
+        aria-label={awayFromHome ? wordmark.homeLabel : wordmark.label}
+      >
         {wordmark.text}<span class="wordmark__dot">{wordmark.dot}</span>
       </a>
 
@@ -46,7 +63,7 @@ import Icon from "./Icon.astro";
       <nav class="site-nav" id="primary-nav" aria-label={ui.nav}>
         <ul class="site-nav__list">
           {nav.map((item) => (
-            <li><a href={item.href}>{item.label}</a></li>
+            <li><a href={navHref(item.href)}>{item.label}</a></li>
           ))}
         </ul>
       </nav>

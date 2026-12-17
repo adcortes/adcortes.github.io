@@ -49,6 +49,25 @@
   --swatch-warm-5: var(--warm-blush-75);
 }
 
+/*
+ * The email preview's stage, paper and ink — outside the four combinations for
+ * the same reason as the swatches above: they follow the EMAIL's colour mode,
+ * a page-level setting of its own, not [data-palette] or [data-mode]. Neutral
+ * in both directions, so the same email reads the same way on either palette.
+ *
+ * The showcase maps each pair to one name under [data-email-mode], so the
+ * component still reads a single token. tests/contrast.spec.ts measures all
+ * four pairs, because no palette combination reaches them.
+ */
+:root {
+  --email-stage-light: #e9ecef;
+  --email-stage-dark: #1c1e22;
+  --email-paper-light: #ffffff;
+  --email-paper-dark: #16181c;
+  --email-ink-light: #4a4f57;
+  --email-ink-dark: #a8aeb8;
+}
+
 /* Earth · light */
 [data-palette="earth"][data-mode="light"] {
   /* Page and text */

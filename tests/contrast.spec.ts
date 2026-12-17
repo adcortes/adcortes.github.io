@@ -5,8 +5,8 @@ import { FLOOR, format, ratio, resolveTokens, type Requirement, type Rgba } from
 /*
  * Colour contrast, measured in a browser against the real production build.
  *
- * Thirty text and non-text pairs across all four palette x mode
- * combinations: 120 ratios, measured from the pixels the engine actually
+ * Thirty-four text and non-text pairs across all four palette x mode
+ * combinations: 136 ratios, measured from the pixels the engine actually
  * resolves, each asserted two ways:
  *
  *   1. it meets its WCAG floor — 4.5 for text, 3 for non-text indicators, and
@@ -86,6 +86,12 @@ const PAIRS: readonly Pair[] = [
   { label: "Artwork label on ticket", fg: "--art-ink", bg: "--art-ticket", requirement: "text", documented: [12.93, 12.93, 11.72, 11.72] },
   { label: "Artwork label on paper", fg: "--art-ink", bg: "--art-paper", requirement: "text", documented: [13.52, 13.52, 12.25, 12.25] },
   { label: "Artwork label on soft fill", fg: "--art-ink", bg: "--art-soft", requirement: "text", documented: [11.66, 11.66, 11.03, 11.03] },
+  /* The email preview follows its own colour mode, not the palette, so each
+     row documents one ratio four times. Nothing else reaches these. */
+  { label: "Preview text on email paper · light", fg: "--email-ink-light", bg: "--email-paper-light", requirement: "text", documented: [8.24, 8.24, 8.24, 8.24] },
+  { label: "Preview text on email paper · dark", fg: "--email-ink-dark", bg: "--email-paper-dark", requirement: "text", documented: [7.97, 7.97, 7.97, 7.97] },
+  { label: "Preview text on stage · light", fg: "--email-ink-light", bg: "--email-stage-light", requirement: "text", documented: [6.95, 6.95, 6.95, 6.95] },
+  { label: "Preview text on stage · dark", fg: "--email-ink-dark", bg: "--email-stage-dark", requirement: "text", documented: [7.48, 7.48, 7.48, 7.48] },
   /* Decorative: the word reads without its full stop, and the tag borders
      carry no information. Measured and reported, never floored. */
   { label: "Wordmark dot vs page", fg: "--wordmark-dot", bg: "--page", requirement: "decorative", documented: [1.99, 10.3, 2.13, 8.61] },

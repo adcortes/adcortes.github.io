@@ -26,14 +26,20 @@ import { analytics, published } from "../src/content/site";
  */
 
 const BEACON = "https://static.cloudflareinsights.com/beacon.min.js";
-const PAGES = ["index.html", "accessibility/index.html", "privacy/index.html", "404.html"];
+const PAGES = [
+  "index.html",
+  "accessibility/index.html",
+  "privacy/index.html",
+  "email-foundry/index.html",
+  "404.html",
+];
 
 /*
  * The reason the rest of this suite can run offline and leaves the live
  * account alone. A regression here would be invisible: the site would keep
  * working and the test run would quietly start reporting itself as traffic.
  */
-for (const route of ["/", "/accessibility", "/privacy", "/404"]) {
+for (const route of ["/", "/accessibility", "/privacy", "/email-foundry", "/404"]) {
   test(`no beacon in a local build · ${route}`, async ({ request }) => {
     const html = await (await request.get(route)).text();
 
@@ -125,12 +131,14 @@ test.describe("the deploying build", () => {
 
       /* The site's own scripts keep their hashes: `resources` replaces Astro's
          default sources for the directive, so losing 'self' would block every
-         one of them and nothing else here would notice. */
+         one of them and nothing else here would notice. Nine because Vite
+         inlines the email showcase's module, and the hash set is the build's
+         rather than the page's — so every page carries it. */
       expect(scriptSrc).toContain("'self'");
       expect(
         [...scriptSrc.matchAll(/'sha256-/g)],
         "the injected head scripts' digests must survive the added origin",
-      ).toHaveLength(8);
+      ).toHaveLength(9);
       expect(meta![1]!).not.toContain("unsafe-inline");
     });
   }

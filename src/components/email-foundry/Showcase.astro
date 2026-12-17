@@ -1,0 +1,638 @@
+---
+import { ui } from "../../content/site";
+import type { EmailIndustry, EmailShowcaseDefaults, EmailShowcaseLabels } from "../../content/types";
+import Icon from "../Icon.astro";
+import { resolveRenders } from "./renders";
+
+interface Props {
+  industries: EmailIndustry[];
+  labels: EmailShowcaseLabels;
+  defaults: EmailShowcaseDefaults;
+}
+
+const { industries, labels, defaults } = Astro.props;
+
+const industry = industries[0]!;
+const examples = industry.examples.filter((example) => !example.draft);
+const defaultExample = examples[0]!;
+const hasExampleChoice = examples.length > 1;
+
+const renders = resolveRenders(examples);
+const sourceFor = (exampleId: string, versionId: string, mode: "light" | "dark") =>
+  renders.get(`${exampleId}/${versionId}`)?.[mode] ?? "";
+
+const defaultVersion = defaultExample.versions[0]!;
+const defaultSource = sourceFor(defaultExample.id, defaultVersion.id, defaults.mode);
+
+const widthOptions = [
+  { id: "desktop", label: labels.widthDesktop, icon: "desktop" as const },
+  { id: "mobile", label: labels.widthMobile, icon: "mobile" as const },
+];
+
+const modeOptions = [
+  { id: "light", label: labels.modeLight },
+  { id: "dark", label: labels.modeDark },
+];
+---
+
+<div
+  class="ef grid-12"
+  data-ef
+  data-ef-default-width={defaults.width}
+  data-ef-default-mode={defaults.mode}
+>
+  {/* Every version's render paths, for the script to swap between. */}
+  <ul class="ef-data" hidden data-ef-renders>
+    {examples.flatMap((example) =>
+      example.versions.map((version) => (
+        <li
+          data-example={example.id}
+          data-version={version.id}
+          data-name={version.name}
+          data-light={sourceFor(example.id, version.id, "light")}
+          data-dark={sourceFor(example.id, version.id, "dark")}
+        />
+      )),
+    )}
+  </ul>
+
+  <div class="ef-rail">
+    <p class="label ef-industry">{industry.label}</p>
+
+    {/* With a selector, the chosen option already names the example — so this
+        heading is the no-scripting fallback and the stylesheet drops it. */}
+    <h3 class:list={["ef-example-title", hasExampleChoice && "ef-example-title--replaced"]}>
+      {defaultExample.title}
+    </h3>
+
+    {hasExampleChoice && (
+      <Fragment>
+        <fieldset class="ef-choice ef-controls">
+          <legend class="label">{labels.exampleLegend}</legend>
+          {examples.map((example) => (
+            <label class="ef-opt">
+              <input
+                class="sr-only"
+                type="radio"
+                name="ef-example"
+                value={example.id}
+                checked={example.id === defaultExample.id}
+                data-ef-example
+              />
+              <span class="ef-opt__body">
+                <span class="ef-opt__mark" aria-hidden="true"></span>
+                <span>{example.title}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div class="ef-picker ef-controls">
+          <label class="label" for="ef-example-select">{labels.exampleLegend}</label>
+          <select id="ef-example-select" class="ef-select" data-ef-example-select>
+            {examples.map((example) => (
+              <option value={example.id} selected={example.id === defaultExample.id}>
+                {example.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </Fragment>
+    )}
+
+    {examples.map((example) => (
+      <div class="ef-about" data-ef-about={example.id} hidden={example.id !== defaultExample.id}>
+        <p class="ef-about__desc">{example.description}</p>
+        {example.note && <p class="ef-about__note">{example.note}</p>}
+      </div>
+    ))}
+
+    {/* One group per example, because the version lists differ. The inactive
+        ones are `hidden`, which also takes them out of the tab order. */}
+    {examples.map((example) =>
+      example.versions.length > 1 && (
+        <Fragment>
+          <fieldset
+            class="ef-choice ef-controls"
+            data-ef-version-group={example.id}
+            hidden={example.id !== defaultExample.id}
+          >
+            <legend class="label">{labels.versionLegend}</legend>
+            {example.versions.map((version) => (
+              <label class="ef-opt">
+                <input
+                  class="sr-only"
+                  type="radio"
+                  name={`ef-version-${example.id}`}
+                  value={version.id}
+                  checked={version.id === example.versions[0]!.id}
+                  data-ef-version
+                  data-ef-for={example.id}
+                />
+                <span class="ef-opt__body">
+                  <span class="ef-opt__mark" aria-hidden="true"></span>
+                  <span>{version.name}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div
+            class="ef-picker ef-controls"
+            data-ef-version-picker={example.id}
+            hidden={example.id !== defaultExample.id}
+          >
+            <label class="label" for={`ef-version-select-${example.id}`}>
+              {labels.versionLegend}
+            </label>
+            <select
+              id={`ef-version-select-${example.id}`}
+              class="ef-select"
+              data-ef-version-select
+              data-ef-for={example.id}
+            >
+              {example.versions.map((version) => (
+                <option value={version.id} selected={version.id === example.versions[0]!.id}>
+                  {version.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </Fragment>
+      ),
+    )}
+  </div>
+
+  <div class="ef-stage-col">
+    <figure class="ef-preview" aria-labelledby="ef-preview-label">
+      <div class="ef-toolbar">
+        <span class="label ef-toolbar__name" id="ef-preview-label">{labels.previewLabel}</span>
+
+        <div class="ef-toolbar__settings ef-controls">
+          {/* A visible legend would crowd the toolbar, so the group is named
+              for assistive technology alone. */}
+          <fieldset class="ef-width" data-ef-width-group>
+            <legend class="sr-only">{labels.widthLegend}</legend>
+            <div class="ef-seg">
+              {widthOptions.map((option) => (
+                <label class="ef-seg__option">
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name="ef-width"
+                    value={option.id}
+                    checked={option.id === defaults.width}
+                    data-ef-width
+                  />
+                  <span class="ef-seg__body">
+                    <Icon name={option.icon} size={16} />
+                    {option.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="sr-only">{labels.modeLegend}</legend>
+            <div class="ef-seg">
+              {modeOptions.map((option) => (
+                <label class="ef-seg__option">
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name="ef-mode"
+                    value={option.id}
+                    checked={option.id === defaults.mode}
+                    data-ef-mode
+                  />
+                  <span class="ef-seg__body">{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        {defaultSource && (
+          <a class="ef-open" href={defaultSource} target="_blank" rel="noopener" data-ef-open>
+            {labels.previewLink}
+            {/* Link.astro's treatment, hand-rolled: the version half is
+                rewritten by the script. */}
+            <span class="sr-only">
+              {" "}<span data-ef-open-context data-ef-template={labels.previewLinkContext}>{
+                labels.previewLinkContext.replace("{version}", defaultVersion.name)
+              }</span> {ui.newTab}
+            </span>
+            <span class="external-mark"><Icon name="arrow-up-right" size={13} /></span>
+          </a>
+        )}
+      </div>
+
+      <div class="ef-stage" data-ef-stage data-email-mode={defaults.mode}>
+        <div class="ef-view" data-ef-view>
+          {defaultSource ? (
+            <iframe
+              class="ef-frame"
+              data-ef-frame
+              title={labels.frameTitle.replace("{version}", defaultVersion.name)}
+              src={defaultSource}
+              loading="lazy"
+            />
+          ) : (
+            <p class="ef-placeholder">{labels.placeholder}</p>
+          )}
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-ef-status data-ef-template={labels.exampleStatus}></p>
+</div>
+
+<script>
+  import "./showcase";
+</script>
+
+<style>
+  .ef {
+    row-gap: var(--s-8);
+    align-items: start;
+  }
+
+  .ef-data {
+    display: none;
+  }
+
+  /*
+   * Absent without scripting, not inert — the site's rule. showcase.ts sets
+   * the flag once its listeners are attached, so a failure before that still
+   * leaves the default example rendered.
+   */
+  .ef-controls {
+    display: none;
+  }
+
+  .ef-industry {
+    margin-bottom: var(--s-3);
+  }
+
+  .ef-example-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h3);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .ef[data-ef-ready] .ef-example-title--replaced {
+    display: none;
+  }
+
+  .ef-about {
+    margin-top: var(--s-3);
+  }
+
+  .ef-about__desc {
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .ef-about__note {
+    margin-top: var(--s-2);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* ---- Rail choices ---------------------------------------------------- */
+
+  .ef-choice {
+    margin-top: var(--s-6);
+    padding: 0;
+    border: 0;
+  }
+
+  .ef-choice legend {
+    padding: 0;
+    margin-bottom: 10px;
+  }
+
+  .ef-opt {
+    display: block;
+    cursor: pointer;
+  }
+
+  .ef-opt + .ef-opt {
+    margin-top: 6px;
+  }
+
+  /*
+   * Mark, border and fill, so selection never rests on colour alone. The inset
+   * shadow is the second pixel of the 2px border: a real one would shift the
+   * row's contents as it is selected.
+   */
+  .ef-opt__body {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 44px;
+    padding: 8px var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.3;
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+
+  .ef-opt:hover .ef-opt__body {
+    background: var(--hover);
+  }
+
+  .ef-opt input:checked + .ef-opt__body {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+    background: var(--card);
+  }
+
+  /* The ring belongs on what is drawn, not on the visually hidden input. */
+  .ef-opt input:focus-visible + .ef-opt__body {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .ef-opt__mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border: 1px solid var(--text-muted);
+    border-radius: 50%;
+  }
+
+  .ef-opt input:checked + .ef-opt__body .ef-opt__mark {
+    border-color: var(--text);
+  }
+
+  .ef-opt input:checked + .ef-opt__body .ef-opt__mark::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .ef-picker {
+    flex-direction: column;
+    gap: 6px;
+    margin-top: var(--s-5);
+  }
+
+  /* Full width, because "flyadeal · Branded template" must not truncate at
+     320px. */
+  .ef-select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-body);
+  }
+
+  /* ---- Preview --------------------------------------------------------- */
+
+  /* The container the width control is decided by: the preview area as a
+     whole, which is what the handoff's viewport figures measure. */
+  .ef-preview {
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .ef-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ef-toolbar__name {
+    flex: none;
+    margin-right: auto;
+  }
+
+  .ef[data-ef-ready] .ef-toolbar__settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .ef-toolbar fieldset {
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .ef-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 1px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+  }
+
+  .ef-seg__option {
+    display: block;
+    cursor: pointer;
+  }
+
+  .ef-seg__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .ef-seg__option:hover .ef-seg__body {
+    background: var(--hover);
+  }
+
+  .ef-seg input:checked + .ef-seg__body {
+    background: var(--button-bg);
+    color: var(--button-text);
+  }
+
+  .ef-seg input:checked + .ef-seg__body :global(svg) {
+    stroke: var(--button-icon);
+  }
+
+  .ef-seg input:focus-visible + .ef-seg__body {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .ef-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+
+  /* Only where both widths fit — see the container query below. */
+  .ef-width {
+    display: none;
+  }
+
+  /* Mapped once here, so everything below reads one name. These follow the
+     EMAIL's colour mode, never the site's. */
+  .ef-stage {
+    padding: var(--s-7) var(--s-5);
+    background: var(--email-stage);
+    transition: background-color var(--dur-theme) ease;
+  }
+
+  .ef-stage[data-email-mode="light"] {
+    --email-stage: var(--email-stage-light);
+    --email-paper: var(--email-paper-light);
+    --email-ink: var(--email-ink-light);
+  }
+
+  .ef-stage[data-email-mode="dark"] {
+    --email-stage: var(--email-stage-dark);
+    --email-paper: var(--email-paper-dark);
+    --email-ink: var(--email-ink-dark);
+  }
+
+  .ef-view {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  /* showcase.ts replaces this with the document's own height. The literal is
+     what an unscripted page shows, where nothing can be measured. */
+  .ef-frame {
+    display: block;
+    width: 100%;
+    height: 900px;
+    border: 0;
+    background: var(--email-paper);
+  }
+
+  .ef-placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+    padding: var(--s-9) var(--s-6);
+    border: 1px dashed color-mix(in oklab, var(--email-ink) 45%, transparent);
+    border-radius: var(--radius-xs);
+    background: var(--email-paper);
+    color: var(--email-ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* THE ONE THRESHOLD. Below it the email is responsive at the full width and
+     Desktop / Mobile is not offered. */
+  @container (min-width: 650px) {
+    .ef-width {
+      display: block;
+    }
+
+    .ef-view {
+      width: 600px;
+    }
+
+    .ef-stage[data-ef-width="mobile"] .ef-view {
+      width: 375px;
+    }
+  }
+
+  /* ---- Layout ---------------------------------------------------------- */
+
+  @media (min-width: 1024px) {
+    .ef-rail {
+      grid-column: 1 / span 4;
+      /* The handoff gives `top: var(--s-6)`, which parks the rail under the
+         sticky header. Header height added, as Selected Work's artwork does. */
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+      align-self: start;
+    }
+
+    .ef-stage-col {
+      grid-column: 5 / span 8;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .ef-rail,
+    .ef-stage-col {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* `:not([hidden])` because an inactive example's group carries `hidden`, and
+     a bare class selector would outrank it. */
+  @media (min-width: 640px) {
+    .ef[data-ef-ready] .ef-choice:not([hidden]) {
+      display: block;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .ef {
+      row-gap: var(--s-6);
+    }
+
+    .ef[data-ef-ready] .ef-picker:not([hidden]) {
+      display: flex;
+    }
+
+    /* Full-bleed, so the email has the screen's width; the toolbar takes the
+       gutter back to stay aligned with the rail above it. */
+    .ef-preview {
+      margin-inline: calc(var(--gutter) * -1);
+      border-inline: 0;
+      border-radius: 0;
+    }
+
+    .ef-toolbar {
+      padding-inline: var(--gutter);
+    }
+
+    .ef-stage {
+      padding: var(--s-5) 0;
+    }
+
+    .ef-placeholder {
+      min-height: 220px;
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
+</style>

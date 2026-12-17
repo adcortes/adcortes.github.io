@@ -45,6 +45,17 @@ Install Chromium before running the tests or generating the CV:
 pnpm exec playwright install chromium
 ```
 
+## Email previews
+
+The Email Foundry project page previews generated emails from static files under
+`public/email-foundry/`. The portfolio build reads nothing from the Email
+Foundry repository: the renders are copied in, one standalone HTML file per
+version and colour mode, at the paths listed in `src/content/email-foundry.ts`.
+
+A version whose file is missing falls back to a placeholder, and the "Open full
+browser preview" link is not rendered at all, so adding artwork is a matter of
+dropping the files in — no component changes.
+
 ## Deployment
 
 Hosted on GitHub Pages with a custom domain and manual deployment through GitHub Actions.
