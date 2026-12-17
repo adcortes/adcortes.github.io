@@ -52,9 +52,12 @@ The Email Foundry project page previews generated emails from static files under
 Foundry repository: the renders are copied in, one standalone HTML file per
 version and colour mode, at the paths listed in `src/content/email-foundry.ts`.
 
-A version whose file is missing falls back to a placeholder, and the "Open full
-browser preview" link is not rendered at all, so adding artwork is a matter of
-dropping the files in — no component changes.
+A version and colour mode whose file is missing shows a short unavailable
+message instead, so adding a render is a matter of dropping the file in — no
+component changes. Each exported email links to itself through its own "View in
+browser" link, and its images resolve relatively against
+`public/email-foundry/assets/`; the fictitious links in those exports carry no
+`href`, so nothing in a demo navigates.
 
 ## Deployment
 

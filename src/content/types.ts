@@ -446,7 +446,7 @@ export interface EmailVersion {
   /**
    * Standalone render per email colour mode, as a site-root path under
    * public/. The portfolio build never reads the Email Foundry repository; a
-   * file that is not committed yet renders as the placeholder instead.
+   * file that is not committed yet shows the unavailable message instead.
    */
   sources: { light: string; dark: string };
 }
@@ -483,12 +483,10 @@ export interface EmailShowcaseLabels {
   modeLight: string;
   modeDark: string;
   previewLabel: string;
-  previewLink: string;
-  /** Template · "of {version}". */
-  previewLinkContext: string;
   /** Template · names the iframe for assistive technology. */
   frameTitle: string;
-  placeholder: string;
+  /** Shown in place of the email when the selected version and mode has no file. */
+  unavailable: string;
   /**
    * Template · the one live announcement. Switching example also changes the
    * version, which no native control announces.

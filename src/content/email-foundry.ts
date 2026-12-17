@@ -1,12 +1,9 @@
 import type { EmailFoundryPage } from "./types";
 
-/*
- * NO RENDER UNDER `sources` EXISTS YET, so every version falls back to the
- * placeholder and the full-preview link is absent rather than dead. Dropping
- * the files in at these paths is the whole of the change; see README.md.
- */
+/* A version and mode whose file is not committed shows the unavailable message
+   instead; dropping the file in at its path is the whole of the change. */
 
-const RENDERS = "/email-foundry/airlines";
+const RENDERS = "/email-foundry";
 
 export const emailFoundry: EmailFoundryPage = {
   title: "Email Foundry — Adriana Cortes",
@@ -32,10 +29,8 @@ export const emailFoundry: EmailFoundryPage = {
       modeLight: "Light",
       modeDark: "Dark",
       previewLabel: "Email preview",
-      previewLink: "Open full browser preview",
-      previewLinkContext: "of {version}",
       frameTitle: "{version}, shown in the email preview",
-      placeholder: "Placeholder · final email artwork to come",
+      unavailable: "This version is not available yet",
       exampleStatus: "{example}, showing {version}",
     },
 

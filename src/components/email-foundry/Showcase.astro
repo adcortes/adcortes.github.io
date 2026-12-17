@@ -1,5 +1,4 @@
 ---
-import { ui } from "../../content/site";
 import type { EmailIndustry, EmailShowcaseDefaults, EmailShowcaseLabels } from "../../content/types";
 import Icon from "../Icon.astro";
 import { resolveRenders } from "./renders";
@@ -221,35 +220,23 @@ const modeOptions = [
             </div>
           </fieldset>
         </div>
-
-        {defaultSource && (
-          <a class="ef-open" href={defaultSource} target="_blank" rel="noopener" data-ef-open>
-            {labels.previewLink}
-            {/* Link.astro's treatment, hand-rolled: the version half is
-                rewritten by the script. */}
-            <span class="sr-only">
-              {" "}<span data-ef-open-context data-ef-template={labels.previewLinkContext}>{
-                labels.previewLinkContext.replace("{version}", defaultVersion.name)
-              }</span> {ui.newTab}
-            </span>
-            <span class="external-mark"><Icon name="arrow-up-right" size={13} /></span>
-          </a>
-        )}
       </div>
 
       <div class="ef-stage" data-ef-stage data-email-mode={defaults.mode}>
         <div class="ef-view" data-ef-view>
-          {defaultSource ? (
-            <iframe
-              class="ef-frame"
-              data-ef-frame
-              title={labels.frameTitle.replace("{version}", defaultVersion.name)}
-              src={defaultSource}
-              loading="lazy"
-            />
-          ) : (
-            <p class="ef-placeholder">{labels.placeholder}</p>
-          )}
+          {/* Both are always rendered: showcase.ts swaps them as the selected
+              version and mode gains or loses a committed file. */}
+          <iframe
+            class="ef-frame"
+            data-ef-frame
+            title={labels.frameTitle.replace("{version}", defaultVersion.name)}
+            src={defaultSource || undefined}
+            hidden={!defaultSource}
+            loading="lazy"
+          />
+          <p class="ef-unavailable" data-ef-unavailable hidden={Boolean(defaultSource)}>
+            {labels.unavailable}
+          </p>
         </div>
       </div>
     </figure>
@@ -500,15 +487,6 @@ const modeOptions = [
     outline-offset: 3px;
   }
 
-  .ef-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 36px;
-    font-size: var(--fs-small);
-    font-weight: 600;
-  }
-
   /* Only where both widths fit — see the container query below. */
   .ef-width {
     display: none;
@@ -549,7 +527,7 @@ const modeOptions = [
     background: var(--email-paper);
   }
 
-  .ef-placeholder {
+  .ef-unavailable {
     display: grid;
     place-items: center;
     min-height: 320px;
@@ -563,6 +541,12 @@ const modeOptions = [
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+  }
+
+  /* The `display` values above would otherwise outrank the UA's `[hidden]`. */
+  .ef-frame[hidden],
+  .ef-unavailable[hidden] {
+    display: none;
   }
 
   /* THE ONE THRESHOLD. Below it the email is responsive at the full width and
@@ -638,7 +622,7 @@ const modeOptions = [
       padding: var(--s-5) 0;
     }
 
-    .ef-placeholder {
+    .ef-unavailable {
       min-height: 220px;
       border-inline: 0;
       border-radius: 0;

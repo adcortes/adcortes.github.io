@@ -36,8 +36,6 @@ const start = (root: HTMLElement) => {
   const widthRadios = [...root.querySelectorAll<HTMLInputElement>("[data-ef-width]")];
   const modeRadios = [...root.querySelectorAll<HTMLInputElement>("[data-ef-mode]")];
   const status = root.querySelector<HTMLElement>("[data-ef-status]");
-  const openLink = root.querySelector<HTMLAnchorElement>("[data-ef-open]");
-  const openContext = root.querySelector<HTMLElement>("[data-ef-open-context]");
 
   const first = exampleRadios.find((radio) => radio.checked)?.value ?? [...versionsOf.keys()][0];
   if (!first) return;
@@ -51,6 +49,7 @@ const start = (root: HTMLElement) => {
   let mode: Mode = isMode(root.dataset.efDefaultMode ?? "") ? (root.dataset.efDefaultMode as Mode) : "light";
 
   const frame = view.querySelector<HTMLIFrameElement>("[data-ef-frame]");
+  const unavailable = view.querySelector<HTMLElement>("[data-ef-unavailable]");
   const titleTemplate = frame?.title.replace(names.get(`${example}/${version}`) ?? "", "{version}") ?? "";
 
   /*
@@ -100,23 +99,27 @@ const start = (root: HTMLElement) => {
     }
     for (const radio of modeRadios) radio.checked = radio.value === mode;
 
+    /* Derived here rather than trusted from the markup, so a combination with
+       no committed file is cleared whichever way it was reached. */
     const source = sources.get(key)?.[mode] ?? "";
-    if (openLink) {
-      openLink.hidden = !source;
-      if (source) openLink.href = source;
-    }
-    if (openContext) {
-      openContext.textContent = (openContext.dataset.efTemplate ?? "").replace("{version}", name);
+    if (unavailable) unavailable.hidden = Boolean(source);
+
+    if (!frame) return;
+    frame.hidden = !source;
+
+    if (!source) {
+      frame.removeAttribute("src");
+      frame.style.height = "";
+      view.style.minHeight = "";
+      return;
     }
 
-    if (frame && source) {
-      frame.title = titleTemplate.replace("{version}", name);
-      if (frame.getAttribute("src") !== source) {
-        /* Held until the new document reports its own, so nothing below the
-           preview jumps. */
-        view.style.minHeight = `${view.getBoundingClientRect().height}px`;
-        frame.setAttribute("src", source);
-      }
+    frame.title = titleTemplate.replace("{version}", name);
+    if (frame.getAttribute("src") !== source) {
+      /* Held until the new document reports its own, so nothing below the
+         preview jumps. */
+      view.style.minHeight = `${view.getBoundingClientRect().height}px`;
+      frame.setAttribute("src", source);
     }
   };
 

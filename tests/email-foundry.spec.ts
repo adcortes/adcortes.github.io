@@ -5,9 +5,9 @@ import { emailFoundry } from "../src/content/email-foundry";
 import { work } from "../src/content/work";
 
 /*
- * The real email renders do not exist yet, so everything that depends on them
- * is skipped rather than asserted against a placeholder: a test that passes
- * because the feature is absent is worse than no test.
+ * Only some version/mode combinations have a committed render, so what the
+ * suite asserts is derived from `resolveRenders` rather than assumed: a test
+ * that passes because a file is absent is worse than no test.
  */
 
 const ROUTE = "/email-foundry";
@@ -19,8 +19,19 @@ const published = examples.filter((example) => !example.draft);
 const example = published[0]!;
 const versions = example.versions;
 
+const MODES = ["light", "dark"] as const;
+
 const renders = resolveRenders(published);
-const hasRenders = [...renders.values()].some((entry) => entry.light || entry.dark);
+const sourceFor = (versionId: string, mode: (typeof MODES)[number]) =>
+  renders.get(`${example.id}/${versionId}`)?.[mode] ?? "";
+
+const combinations = versions.flatMap((entry) =>
+  MODES.map((mode) => ({ version: entry, mode, source: sourceFor(entry.id, mode) })),
+);
+const availableCombos = combinations.filter((entry) => entry.source);
+const missingCombos = combinations.filter((entry) => !entry.source);
+const hasRenders = availableCombos.length > 0;
+const defaultSource = sourceFor(versions[0]!.id, showcase.defaults.mode);
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -275,9 +286,9 @@ for (const [label, viewport, controls] of [
   ["desktop", DESKTOP, [`ef-version-${example.id}`, "ef-width", "ef-mode"]],
   ["phone", PHONE, ["SELECT", "ef-mode"]],
 ] as const) {
-  /* With a render the link and the frame itself follow the settings, which is
-     the order the handoff states. */
-  const expected = hasRenders ? [...controls, "A", "IFRAME"] : [...controls];
+  /* The frame itself follows the settings; it leaves the tab order with the
+     email when the selected combination has no render. */
+  const expected = defaultSource ? [...controls, "IFRAME"] : [...controls];
 
   test(`the tab order is the visible controls alone · ${label}`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -308,6 +319,9 @@ test("the controls carry names only", async ({ page }) => {
   await expect(showcaseRegion).not.toContainText("Independent portfolio concept");
   await expect(showcaseRegion).not.toContainText("Preview settings stay the same");
   await expect(page.locator(".ef-dots, [data-ef-meta]")).toHaveCount(0);
+  /* "Open full browser preview" was removed: each export links to itself. */
+  await expect(page.locator("[data-ef-open], .ef-open")).toHaveCount(0);
+  await expect(showcaseRegion).not.toContainText("Open full browser preview");
 });
 
 test.describe("with JavaScript disabled", () => {
@@ -320,58 +334,224 @@ test.describe("with JavaScript disabled", () => {
     await expect(page.locator(".ef-example-title")).toHaveText(example.title);
     await expect(stage(page)).toHaveAttribute("data-email-mode", showcase.defaults.mode);
 
+    const frame = page.locator("[data-ef-frame]");
+    if (defaultSource) {
+      await expect(frame).toHaveAttribute("src", defaultSource);
+      await expect(page.locator("[data-ef-unavailable]")).toBeHidden();
+    } else {
+      await expect(frame).toBeHidden();
+      await expect(page.locator("[data-ef-unavailable]")).toBeVisible();
+    }
+
     for (const selector of [".ef-choice", ".ef-picker", ".ef-toolbar__settings"]) {
       await expect(page.locator(selector).first()).toBeHidden();
     }
   });
 });
 
-test("the full-preview link appears only where a render exists", async ({ page }) => {
-  await page.setViewportSize(DESKTOP);
-  await ready(page);
-
-  await expect(page.locator("[data-ef-open]")).toHaveCount(hasRenders ? 1 : 0);
-});
-
 test.describe("real renders", () => {
   test.skip(!hasRenders, "no email renders are committed under public/ yet");
   test.use({ viewport: DESKTOP });
 
-  test("the full preview follows the selected version and mode", async ({ page }) => {
-    await ready(page);
+  const fileOf = (source: string) => source.split("/").pop()!;
 
-    for (const entry of versions) {
-      await chooseVersion(page, entry.id);
-      for (const mode of ["light", "dark"] as const) {
-        await chooseMode(page, mode);
-        await expect(page.locator("[data-ef-open]")).toHaveAttribute("href", entry.sources[mode]);
-      }
-    }
-  });
+  const frame = (page: Page) => page.locator("[data-ef-frame]");
+  const message = (page: Page) => page.locator("[data-ef-unavailable]");
 
-  /* The page scrolls, never the preview: the frame is as tall as the document
-     inside it, at every width and for every version. */
-  test("the preview frame takes its document's height", async ({ page }) => {
+  const showing = async (page: Page, combo: (typeof combinations)[number]) => {
+    await chooseVersion(page, combo.version.id);
+    await chooseMode(page, combo.mode);
+  };
+
+  /* The page scrolls, never the preview: the frame is exactly as tall as the
+     document inside it — no inner scrollbar, and no slack carried over from a
+     wider layout, which is the half that only a shrink exposes. */
+  test("the preview frame takes its document's height, at either width", async ({ page }) => {
     await ready(page);
 
     const fits = async () =>
-      page.locator("[data-ef-frame]").evaluate((frame) => {
-        const node = frame as HTMLIFrameElement;
-        const inner = node.contentDocument?.documentElement;
-        if (!inner) return false;
-        return inner.scrollHeight <= node.getBoundingClientRect().height + 2;
+      frame(page).evaluate((node) => {
+        const doc = (node as HTMLIFrameElement).contentDocument;
+        if (!doc?.body) return false;
+        const height = node.getBoundingClientRect().height;
+        return doc.documentElement.scrollHeight <= height + 2 && doc.body.scrollHeight >= height - 2;
       });
 
-    await expect.poll(fits).toBe(true);
+    for (const combo of availableCombos) {
+      await showing(page, combo);
+      await expect(frame(page)).toHaveAttribute("src", combo.source);
 
-    await chooseWidth(page, "mobile");
-    await expect.poll(fits).toBe(true);
-
-    for (const entry of versions.slice(1)) {
-      await chooseVersion(page, entry.id);
+      await expect.poll(fits).toBe(true);
+      await chooseWidth(page, "mobile");
+      await expect.poll(fits).toBe(true);
+      await chooseWidth(page, "desktop");
       await expect.poll(fits).toBe(true);
     }
   });
+
+  test("each export's View in browser link opens that exact document", async ({
+    page,
+    context,
+  }) => {
+    await ready(page);
+
+    for (const combo of availableCombos) {
+      await showing(page, combo);
+
+      const link = page
+        .frameLocator("[data-ef-frame]")
+        .getByRole("link", { name: /View in browser/ });
+
+      /* Relative to the export's own location, so it resolves on the live site
+         and on the preview server alike. */
+      await expect(link).toHaveAttribute("href", fileOf(combo.source));
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener");
+      await expect(link).toHaveAccessibleName(/\(opens in a new tab\)/);
+
+      const [opened] = await Promise.all([context.waitForEvent("page"), link.click()]);
+      await opened.waitForLoadState();
+      expect(new URL(opened.url()).pathname).toBe(combo.source);
+      await opened.close();
+    }
+  });
+
+  test("the demo's fictitious links do not navigate", async ({ page, context }) => {
+    const combo = availableCombos[0]!;
+    await ready(page);
+    await showing(page, combo);
+
+    const demo = page.frameLocator("[data-ef-frame]");
+    const hrefs = await demo
+      .locator("a")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")).filter(Boolean));
+
+    /* The export's own "View in browser" is the only destination left. */
+    expect(hrefs).toEqual([fileOf(combo.source)]);
+
+    const location = () => demo.locator("body").evaluate(() => document.location.href);
+    const before = await location();
+
+    const cta = demo.locator("a:not([href])").first();
+    await expect(cta).toBeVisible();
+
+    const popup = page.waitForEvent("popup", { timeout: 1000 }).catch(() => null);
+    await cta.click();
+
+    expect(await popup).toBeNull();
+    expect(await location()).toBe(before);
+    expect(context.pages()).toHaveLength(1);
+  });
+
+  /* Dark and the custom layout arrive separately, so an incomplete set has to
+     stay usable — and recover when a combination that has a render is chosen. */
+  test.describe("partial availability", () => {
+    test.skip(missingCombos.length === 0, "every combination has a render");
+
+    test("a missing combination clears the email, and returning loads it again", async ({
+      page,
+    }) => {
+      const available = availableCombos[0]!;
+      const missing = missingCombos[0]!;
+
+      await ready(page);
+      await chooseWidth(page, "mobile");
+      await showing(page, available);
+      await expect(frame(page)).toHaveAttribute("src", available.source);
+      await expect(message(page)).toBeHidden();
+
+      await showing(page, missing);
+      await expect(message(page)).toBeVisible();
+      await expect(message(page)).toHaveText(labels.unavailable);
+      await expect(frame(page)).toBeHidden();
+      expect(await frame(page).evaluate((node) => node.hasAttribute("src"))).toBe(false);
+
+      /* The settings and the focus the visitor left behind survive the swap. */
+      await expect(stage(page)).toHaveAttribute("data-ef-width", "mobile");
+      await expect(page.locator(`[data-ef-mode][value="${missing.mode}"]`)).toBeFocused();
+
+      await showing(page, available);
+      await expect(message(page)).toBeHidden();
+      await expect(frame(page)).toBeVisible();
+      await expect(frame(page)).toHaveAttribute("src", available.source);
+      await expect(stage(page)).toHaveAttribute("data-ef-width", "mobile");
+    });
+
+    test("a missing default still lets an available combination load", async ({ page }) => {
+      const rescue = availableCombos.find((entry) => entry.version.id !== versions[0]!.id);
+      test.skip(!rescue, "no render outside the default version");
+
+      /*
+       * The default combination does have a render, so its path is blanked in
+       * the data rows before the module reads them. `document` is the observed
+       * node because an init script runs before `documentElement` exists.
+       */
+      await page.addInitScript((mode) => {
+        new MutationObserver((_records, observer) => {
+          const row = document.querySelector("[data-ef-renders] li");
+          if (!row) return;
+          row.setAttribute(`data-${mode}`, "");
+          observer.disconnect();
+        }).observe(document, { childList: true, subtree: true });
+      }, showcase.defaults.mode);
+
+      await ready(page);
+      const row = page.locator("[data-ef-renders] li").first();
+      expect(await row.getAttribute(`data-${showcase.defaults.mode}`), "fixture did not run").toBe(
+        "",
+      );
+
+      await expect(message(page)).toBeVisible();
+      await expect(frame(page)).toBeHidden();
+
+      await showing(page, rescue!);
+      await expect(message(page)).toBeHidden();
+      await expect(frame(page)).toBeVisible();
+      await expect(frame(page)).toHaveAttribute("src", rescue!.source);
+    });
+  });
+});
+
+/*
+ * Frozen URLs. QA emails that have already been sent fetch these ten files from
+ * the live site, so they must keep resolving wherever the showcase's own assets
+ * move; six of them are no longer used by any committed render.
+ */
+const SENT_QA_ASSETS = [
+  "/email-foundry/assets/white-label/footer-logo.png",
+  "/email-foundry/assets/white-label/logo.png",
+  "/email-foundry/assets/white-label/rewards-program-logo.png",
+  "/email-foundry/assets/white-label/icons/icon-cabin-bag.png",
+  "/email-foundry/assets/white-label/icons/icon-checked-bag.png",
+  "/email-foundry/assets/white-label/icons/icon-clock-closes.png",
+  "/email-foundry/assets/white-label/icons/icon-clock-status.png",
+  "/email-foundry/assets/white-label/icons/icon-personal-item.png",
+  "/email-foundry/assets/white-label/icons/icon-priority.png",
+  "/email-foundry/assets/white-label/icons/icon-seat.png",
+];
+
+test("the asset URLs that sent QA emails already fetch still resolve", async ({ request }) => {
+  for (const path of SENT_QA_ASSETS) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
+
+test("every image in a committed render loads", async ({ page }) => {
+  test.skip(!hasRenders, "no email renders are committed under public/ yet");
+
+  for (const combo of availableCombos) {
+    await page.goto(combo.source);
+    expect(await page.locator("img").count(), combo.source).toBeGreaterThan(0);
+
+    const broken = await page
+      .locator("img")
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => !(node as HTMLImageElement).naturalWidth)
+          .map((node) => node.getAttribute("src")),
+      );
+    expect(broken, combo.source).toEqual([]);
+  }
 });
 
 /* Asserted against the data, not the page: an absent link renders nothing. */
